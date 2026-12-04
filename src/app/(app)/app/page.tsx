@@ -2,32 +2,27 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
-import { UserMenu } from "@/components/user-menu";
 import {
+  getInstrukturById,
   getPembayaranBySiswa,
   getSesiBySiswa,
   getSiswaById,
 } from "@/lib/domain";
-import type { Siswa } from "@/lib/domain";
-import { getPackageById } from "@/lib/catalog-data";
+import type { EnrollmentStatus, Siswa } from "@/lib/domain";
+import { getBranchById, getPackageById } from "@/lib/catalog-data";
 import { formatIDR, formatDate } from "@/lib/format";
 import { getMySiswaId } from "@/lib/auth/siswa-id";
-
-/*
- * Dasbor Siswa — halaman Beranda area siswa (/app). Menampilkan jadwal sesi
- * dan status pembayaran siswa dari modul domain.
- *
- * Shell <AppShell/> di layout menyediakan: <main> kontainer, header desktop
- * (wordmark + nav + UserButton), dan bottom nav mobile. Halaman ini hanya
- * bertanggung jawab atas kontennya.
- *
- * Demo: in development the signed-in user is mapped to seed siswa "siswa-001";
- * in production the siswa id is derived from the Clerk userId.
- *
- * Auth: gate the auth() call on NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY so local
- * dev and `next build` pre-render work without Clerk keys, mirroring the
- * pattern in /app/kartu/unduh/route.ts.
- */
+import { EmptyState, PageHeader, StatusBadge } from "@/components/ui";
+import {
+  buttonClasses,
+  cardClasses,
+  FOCUS_RING,
+  formatPaymentMethod,
+  getEnrollmentStatusUI,
+  getPaymentStatusUI,
+  getSesiStatusUI,
+  resolveEffectiveEnrollmentStatus,
+} from "@/lib/ui";
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
@@ -35,19 +30,17 @@ export const metadata: Metadata = {
   title: "Dasbor Siswa — Kursus Mengemudi Pulung",
 };
 
-const ENROLLMENT_LABEL: Record<string, string> = {
-  menunggu_bayar: "Menunggu Pembayaran",
-  menunggu_konfirmasi: "Menunggu Konfirmasi Admin",
-  terkonfirmasi: "Pendaftaran Terkonfirmasi",
-  jadwal_dipilih: "Jadwal Sudah Dipilih",
-  selesai: "Kursus Selesai",
-};
-
-const PAYMENT_LABEL: Record<string, string> = {
-  pending: "Menunggu Verifikasi",
-  terverifikasi: "Terverifikasi",
-  ditolak: "Ditolak",
-};
+const ENROLLMENT_STEPS: readonly {
+  key: EnrollmentStatus;
+  label: string;
+  fullLabel: string;
+}[] = [
+  { key: "menunggu_bayar", label: "Bayar", fullLabel: "Menunggu Pembayaran" },
+  { key: "menunggu_konfirmasi", label: "Cek", fullLabel: "Cek Pembayaran" },
+  { key: "terkonfirmasi", label: "Aktif", fullLabel: "Pendaftaran Aktif" },
+  { key: "jadwal_dipilih", label: "Jadwal", fullLabel: "Jadwal Dipilih" },
+  { key: "selesai", label: "Selesai", fullLabel: "Kursus Selesai" },
+];
 
 export default async function SiswaDashboardPage() {
   let userId: string | null = null;
@@ -56,10 +49,6 @@ export default async function SiswaDashboardPage() {
     userId = clerkAuth.userId;
   }
   const siswaId = getMySiswaId(userId);
-  // Production-only fail-closed: getMySiswaId returns a clerk-derived id that
-  // has no row in the siswa table until the prodmigration epic ships. Map only
-  // the expected unknown-siswa TypeError to a clean 404; rethrow anything else
-  // so operational failures surface as 500s instead of being masked.
   let siswa: Siswa;
   try {
     siswa = getSiswaById(siswaId);
@@ -73,160 +62,364 @@ export default async function SiswaDashboardPage() {
     throw err;
   }
   const pkg = getPackageById(siswa.packageId);
+  const branch = getBranchById(siswa.branchId);
   const sessions = getSesiBySiswa(siswaId);
+  const bookedSessions = sessions.filter((s) => s.status === "dipesan");
   const payments = getPembayaranBySiswa(siswaId);
   const latestPayment = payments[payments.length - 1];
 
-  // Tampilkan tautan bayar jika belum ada pembayaran atau pembayaran terakhir
-  // ditolak — siswa perlu mencoba kembali dari halaman pembayaran.
+  // Reconcile display progress with live booked sessions / pending payment via shared helper
+  const effectiveStatus = resolveEffectiveEnrollmentStatus(
+    siswa.enrollmentStatus,
+    {
+      bookedSesiCount: bookedSessions.length,
+      hasPendingPayment: latestPayment?.status === "pending",
+    },
+  );
+
+  const statusUi = getEnrollmentStatusUI(effectiveStatus);
   const showPaymentLink =
     !latestPayment || latestPayment.status === "ditolak";
   const paymentLinkLabel =
     latestPayment?.status === "ditolak" ? "Coba Lagi Bayar" : "Bayar Sekarang";
+  const currentStepIdx = Math.max(
+    0,
+    ENROLLMENT_STEPS.findIndex((s) => s.key === effectiveStatus),
+  );
 
   return (
     <div className="flex flex-col gap-8">
-      {/*
-        Bilah UserMenu khusus mobile. Pada desktop (lg+) header AppShell sudah
-        menyediakan menu profil — di-hide di sini untuk menghindari duplikat
-        (spec #59: "Clerk UserButton di header melayani profil"). Mobile tidak
-        punya header, jadi menu profil perlu tetap tersedia untuk sign-out.
-      */}
-      <div className="mb-2 flex justify-end lg:hidden">
-        <UserMenu />
-      </div>
+      <PageHeader
+        eyebrow="Portal Siswa"
+        title={`Halo, ${siswa.fullName.split(" ")[0]}!`}
+        description={`${pkg.name} · Cabang ${branch.name} — pantau progres latihan dan pembayaranmu.`}
+        action={
+          <Link
+            href="/app/cara-pakai"
+            className={`-ml-2 inline-flex min-h-11 sm:ml-0 sm:min-h-9 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-primary-dark transition hover:bg-primary/10 hover:text-primary ${FOCUS_RING.light}`}
+          >
+            Panduan aplikasi <span aria-hidden="true">→</span>
+          </Link>
+        }
+      />
 
-      <header>
-        <h1 className="text-2xl font-bold text-neutral-900">
-          Halo, {siswa.fullName.split(" ")[0]}!
-        </h1>
-        <p className="mt-1 text-sm text-neutral-600">
-          {pkg.name} — pantau jadwal dan status pembayaran kursus Anda.
-        </p>
-      </header>
-
+      {/* Enrollment status card with clear 5-step progress visualization */}
       <section
         aria-labelledby="status-heading"
-        className="rounded-2xl border border-primary/20 bg-primary/5 p-4"
+        className={cardClasses("default", "p-5 sm:p-6")}
       >
-        <h2 id="status-heading" className="sr-only">
-          Status pendaftaran
-        </h2>
-        <p className="text-xs uppercase tracking-wide text-primary">
-          Status Pendaftaran
-        </p>
-        <p className="mt-1 text-lg font-bold text-neutral-900">
-          {ENROLLMENT_LABEL[siswa.enrollmentStatus] ?? siswa.enrollmentStatus}
-        </p>
-        {showPaymentLink && (
-          <Link
-            href={`/catalog/${siswa.packageId}/payment`}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white transition hover:bg-accent-dark"
-          >
-            {paymentLinkLabel}
-            <svg
-              className="h-3.5 w-3.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              viewBox="0 0 24 24"
-              aria-hidden="true"
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2
+              id="status-heading"
+              className="text-xs font-semibold uppercase tracking-wider text-primary-dark"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-          </Link>
-        )}
-      </section>
-
-      <section aria-labelledby="schedule-heading">
-        <h2
-          id="schedule-heading"
-          className="mb-3 text-base font-bold text-neutral-900"
-        >
-          Jadwal Sesi Anda
-        </h2>
-        {sessions.length === 0 ? (
-          <p className="rounded-xl border border-neutral-200 bg-white p-4 text-sm text-neutral-500">
-            Belum ada sesi terjadwal. Jadwal dapat dipilih setelah pembayaran
-            terkonfirmasi.
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {sessions.map((sesi) => (
-              <li
-                key={sesi.id}
-                className="rounded-xl border border-neutral-200 bg-white p-4"
-              >
-                <p className="text-sm font-semibold text-neutral-900">
-                  {formatDate(sesi.date)}
-                </p>
-                <p className="mt-0.5 text-xs text-neutral-500">
-                  {sesi.startTime}–{sesi.endTime} WIB
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {/*
-        Tautan Cara Pakai — /app/cara-pakai BUKAN tab bottom nav (spec #59),
-        tetap di-link dari Beranda. Diletakkan setelah jadwal karena alur
-        pakai relevan setelah siswa melihat sesi mereka.
-      */}
-      <Link
-        href="/app/cara-pakai"
-        className="inline-flex w-fit items-center text-sm font-medium text-primary hover:text-primary-dark"
-      >
-        Cara pakai aplikasi →
-      </Link>
-
-      {latestPayment ? (
-        <section aria-labelledby="payment-heading">
-          <h2
-            id="payment-heading"
-            className="mb-3 text-base font-bold text-neutral-900"
-          >
-            Status Pembayaran
-          </h2>
-          <div className="rounded-xl border border-neutral-200 bg-white p-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-sm font-semibold text-neutral-900">
-                  {pkg.name}
-                </p>
-                <p className="mt-0.5 text-xs text-neutral-500">
-                  {latestPayment.method.toUpperCase()} · {latestPayment.createdAt}
-                </p>
-              </div>
-              <span className="flex-shrink-0 text-sm font-bold text-neutral-900">
-                {formatIDR(latestPayment.amountIdr)}
-              </span>
-            </div>
-            <p
-              className={`mt-3 text-xs font-medium ${
-                latestPayment.status === "ditolak"
-                  ? "text-accent"
-                  : "text-primary"
-              }`}
-            >
-              {PAYMENT_LABEL[latestPayment.status] ?? latestPayment.status}
+              Status Pendaftaran
+            </h2>
+            <p className="mt-1 font-display text-2xl font-bold uppercase tracking-[0.01em] text-neutral-900 sm:text-3xl">
+              {statusUi.longLabel}
             </p>
-            {latestPayment.status === "ditolak" && (
-              <Link
-                href={`/catalog/${siswa.packageId}/payment`}
-                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-accent underline underline-offset-2 hover:text-accent-dark"
-              >
-                Coba lagi bayar →
-              </Link>
-            )}
           </div>
+          <StatusBadge tone={statusUi.tone} dot>
+            Tahap {currentStepIdx + 1} dari {ENROLLMENT_STEPS.length}
+          </StatusBadge>
+        </div>
+
+        {/* Visual progress bar: completed (solid primary + check), active (bordered half-fill + active dot), upcoming (WCAG 1.4.11 neutral-500 border) */}
+        <ol
+          aria-label="Tahapan pendaftaran"
+          className="mt-6 grid grid-cols-5 gap-2 sm:gap-3"
+        >
+          {ENROLLMENT_STEPS.map((step, idx) => {
+            const completed = idx < currentStepIdx;
+            const current = idx === currentStepIdx;
+            const stateLabel = completed
+              ? "selesai"
+              : current
+                ? "saat ini"
+                : "belum";
+            return (
+              <li
+                key={step.key}
+                aria-current={current ? "step" : undefined}
+                className="flex flex-col gap-2"
+              >
+                <span className="sr-only">
+                  Tahap {idx + 1}: {step.fullLabel} ({stateLabel})
+                </span>
+                {current ? (
+                  <div
+                    aria-hidden="true"
+                    className="h-2.5 overflow-hidden rounded-full border-2 border-primary bg-primary/15"
+                  >
+                    <div className="h-full w-3/5 bg-primary" />
+                  </div>
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className={`h-2.5 rounded-full transition ${
+                      completed
+                        ? "bg-primary"
+                        : "border border-neutral-500 bg-neutral-100"
+                    }`}
+                  />
+                )}
+                <div aria-hidden="true" className="flex items-center gap-1">
+                  {completed ? (
+                    <svg
+                      className="h-3.5 w-3.5 flex-shrink-0 text-primary-dark"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={3}
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M5 13l4 4L19 7"
+                      />
+                    </svg>
+                  ) : current ? (
+                    <span className="h-2 w-2 flex-shrink-0 rounded-full bg-primary" />
+                  ) : null}
+                  <span
+                    className={`text-xs leading-tight sm:text-[13px] ${
+                      current
+                        ? "font-bold text-primary-dark"
+                        : completed
+                          ? "font-semibold text-neutral-800"
+                          : "font-medium text-neutral-600"
+                    }`}
+                  >
+                    {step.label}
+                  </span>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+
+        {showPaymentLink ? (
+          <div className="mt-5 border-t border-neutral-200 pt-4">
+            <Link
+              href={`/catalog/${siswa.packageId}/payment`}
+              className={buttonClasses({ variant: "accent", size: "md" })}
+            >
+              {paymentLinkLabel} →
+            </Link>
+          </div>
+        ) : null}
+      </section>
+
+      {/* Equalized 2-column grid: Schedule + Payment */}
+      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2 lg:gap-8">
+        <section
+          aria-labelledby="schedule-heading"
+          className="flex flex-col"
+        >
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2
+              id="schedule-heading"
+              className="font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900"
+            >
+              Jadwal Sesi Kamu
+            </h2>
+            <Link
+              href="/app/jadwal"
+              className={`inline-flex min-h-11 sm:min-h-9 items-center gap-1 rounded-md px-1 text-[13px] font-semibold text-primary-dark hover:text-primary hover:underline ${FOCUS_RING.light}`}
+            >
+              Atur jadwal <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+
+          {sessions.length === 0 ? (
+            <EmptyState
+              className="flex flex-1 flex-col justify-center"
+              description="Belum ada sesi terjadwal. Jadwal dapat dipilih setelah pembayaran terkonfirmasi."
+              action={
+                <Link
+                  href="/app/jadwal"
+                  className={buttonClasses({ variant: "primary", size: "sm" })}
+                >
+                  Lihat Slot Tersedia
+                </Link>
+              }
+            />
+          ) : (
+            <ul className="flex flex-1 flex-col gap-3">
+              {sessions.map((sesi) => {
+                const instruktur = getInstrukturById(sesi.instrukturId);
+                const sesiBranch = getBranchById(sesi.branchId);
+                const sesiUi = getSesiStatusUI(sesi.status);
+                return (
+                  <li
+                    key={sesi.id}
+                    className={cardClasses(
+                      "default",
+                      "flex flex-1 flex-col justify-between p-5",
+                    )}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="text-base font-bold text-neutral-900">
+                          {formatDate(sesi.date)}
+                        </p>
+                        <p className="mt-1 text-sm font-medium tabular-nums text-neutral-700">
+                          {sesi.startTime}–{sesi.endTime} WIB
+                        </p>
+                      </div>
+                      <StatusBadge tone={sesiUi.tone} dot>
+                        {sesiUi.label}
+                      </StatusBadge>
+                    </div>
+
+                    <div className="mt-4 flex min-h-7 flex-wrap items-center justify-between gap-2 border-t border-neutral-200 pt-3.5 text-[13px] text-neutral-700">
+                      <span>
+                        {instruktur.fullName} · Cabang {sesiBranch.name}
+                      </span>
+                      <span className="font-semibold tabular-nums text-primary-dark">
+                        {bookedSessions.length} dari {pkg.sessionCount} sesi
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </section>
-      ) : null}
+
+        {latestPayment ? (
+          <section
+            aria-labelledby="payment-heading"
+            className="flex flex-col"
+          >
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2
+                id="payment-heading"
+                className="font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900"
+              >
+                Status Pembayaran
+              </h2>
+              <Link
+                href="/app/invoice"
+                className={`inline-flex min-h-11 sm:min-h-9 items-center gap-1 rounded-md px-1 text-[13px] font-semibold text-primary-dark hover:text-primary hover:underline ${FOCUS_RING.light}`}
+              >
+                Lihat invoice <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+
+            <div
+              className={cardClasses(
+                "default",
+                "flex flex-1 flex-col justify-between p-5",
+              )}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-base font-bold text-neutral-900">
+                    {pkg.name}
+                  </p>
+                  <p className="mt-1 text-sm text-neutral-600">
+                    {formatPaymentMethod(latestPayment.method)} ·{" "}
+                    {formatDate(latestPayment.createdAt)}
+                  </p>
+                </div>
+                <span className="flex-shrink-0 font-display text-2xl font-bold leading-none tabular-nums text-neutral-900">
+                  {formatIDR(latestPayment.amountIdr)}
+                </span>
+              </div>
+
+              <div className="mt-4 flex min-h-7 flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-3.5">
+                {(() => {
+                  const payUi = getPaymentStatusUI(latestPayment.status);
+                  return (
+                    <StatusBadge tone={payUi.tone} dot>
+                      {payUi.label}
+                    </StatusBadge>
+                  );
+                })()}
+
+                {latestPayment.status === "ditolak" ? (
+                  <Link
+                    href={`/catalog/${siswa.packageId}/payment`}
+                    className={`inline-flex min-h-11 sm:min-h-7 items-center rounded-md px-1 text-[13px] font-semibold text-accent-dark underline underline-offset-4 hover:text-accent ${FOCUS_RING.light}`}
+                  >
+                    Coba lagi bayar →
+                  </Link>
+                ) : (
+                  <span className="text-[13px] text-neutral-600">
+                    {latestPayment.verifiedAt
+                      ? `Diverifikasi ${formatDate(latestPayment.verifiedAt)}`
+                      : "Menunggu pengecekan admin"}
+                  </span>
+                )}
+              </div>
+            </div>
+          </section>
+        ) : null}
+      </div>
+
+      {/* Quick action bar — elevates primary student tasks & removes bottom whitespace */}
+      <section aria-labelledby="aksi-cepat-heading">
+        <h2
+          id="aksi-cepat-heading"
+          className="mb-3 font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900"
+        >
+          Aksi Cepat
+        </h2>
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+          <Link
+            href="/app/jadwal"
+            className={`${cardClasses("interactive", "flex min-h-16 items-center justify-between gap-3 p-4")} ${FOCUS_RING.light}`}
+          >
+            <div>
+              <p className="text-sm font-bold text-neutral-900">
+                Pilih Jadwal Latihan
+              </p>
+              <p className="mt-0.5 text-[13px] text-neutral-600">
+                Pesan slot instruktur di cabangmu
+              </p>
+            </div>
+            <span aria-hidden="true" className="text-base font-bold text-primary-dark">
+              →
+            </span>
+          </Link>
+
+          <Link
+            href="/app/kartu"
+            className={`${cardClasses("interactive", "flex min-h-16 items-center justify-between gap-3 p-4")} ${FOCUS_RING.light}`}
+          >
+            <div>
+              <p className="text-sm font-bold text-neutral-900">
+                Unduh Kartu Siswa
+              </p>
+              <p className="mt-0.5 text-[13px] text-neutral-600">
+                Tunjukkan kartu PDF saat sesi latihan
+              </p>
+            </div>
+            <span aria-hidden="true" className="text-base font-bold text-primary-dark">
+              →
+            </span>
+          </Link>
+
+          <Link
+            href="/catalog"
+            className={`${cardClasses("interactive", "flex min-h-16 items-center justify-between gap-3 p-4")} ${FOCUS_RING.light}`}
+          >
+            <div>
+              <p className="text-sm font-bold text-neutral-900">
+                Lihat Katalog Paket
+              </p>
+              <p className="mt-0.5 text-[13px] text-neutral-600">
+                Bandingkan silabus Manual, Matic &amp; Kombinasi
+              </p>
+            </div>
+            <span aria-hidden="true" className="text-base font-bold text-primary-dark">
+              →
+            </span>
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

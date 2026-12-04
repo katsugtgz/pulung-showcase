@@ -23,6 +23,7 @@ import {
   getBranchCluster,
 } from "@/lib/catalog-data";
 import { formatIDR, formatDate } from "@/lib/format";
+import { SESI_STATUS_UI } from "@/lib/ui";
 
 // ---------------------------------------------------------------------------
 // Internal helpers
@@ -99,9 +100,9 @@ const PAYMENT_STATUS_LABEL: Record<string, string> = {
 };
 
 const SESI_STATUS_LABEL: Record<string, string> = {
-  tersedia: "Tersedia",
-  dipesan: "Dipesan",
-  selesai: "Selesai",
+  tersedia: SESI_STATUS_UI.tersedia.label,
+  dipesan: SESI_STATUS_UI.dipesan.label,
+  selesai: SESI_STATUS_UI.selesai.label,
 };
 
 const METHOD_LABEL: Record<string, string> = {

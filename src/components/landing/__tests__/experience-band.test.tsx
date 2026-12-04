@@ -72,22 +72,19 @@ describe("ExperienceBand", () => {
   });
 
   /*
-   * Polarity contract — band must use bg-primary to count as the dark
-   * polarity surface (design-contract §5). The class is asserted
-   * structurally so a future token rename (e.g. bg-brand) can update one
-   * place without silent drift.
+   * Polarity contract — ExperienceBand uses light white surface + primary-dark
+   * KPI numerals so the landing page stays strictly within design-contract §5's
+   * maximum of two primary blue bands (Hero + FinalCta/Footer).
    */
-  it("uses the primary surface (dark polarity band contract)", () => {
+  it("uses the light white surface with primary-dark numerals (design-contract §5 max 2 blue bands)", () => {
     const { container } = render(<ExperienceBand />);
     const section = container.querySelector("section");
     expect(section).not.toBeNull();
-    expect(section!.className).toMatch(/bg-primary\b/);
-    // Body text on bg-primary must be white or white/90+ for WCAG AA.
-    const headings = container.querySelectorAll("h2, p, dd, dt");
-    for (const el of Array.from(headings)) {
-      const cls = el.getAttribute("class") ?? "";
-      // Every text element on the dark band must use the white family.
-      expect(cls).toMatch(/text-white/);
+    expect(section!.className).toMatch(/bg-white\b/);
+    const stats = container.querySelectorAll("dd");
+    expect(stats.length).toBe(4);
+    for (const el of Array.from(stats)) {
+      expect(el.className).toContain("text-primary-dark");
     }
   });
 });

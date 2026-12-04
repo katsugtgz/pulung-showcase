@@ -4,17 +4,18 @@
  */
 
 import type { SesiStatus } from "@/lib/domain";
+import { badgeClasses, SESI_STATUS_UI } from "@/lib/ui";
 
 export const SESI_STATUS_LABEL: Record<SesiStatus, string> = {
-  tersedia: "Tersedia",
-  dipesan: "Dipesan",
-  selesai: "Selesai",
+  tersedia: SESI_STATUS_UI.tersedia.label,
+  dipesan: SESI_STATUS_UI.dipesan.label,
+  selesai: SESI_STATUS_UI.selesai.label,
 };
 
 export const SESI_STATUS_BADGE: Record<SesiStatus, string> = {
-  tersedia: "bg-green-100 text-green-700",
-  dipesan: "bg-amber-100 text-amber-700",
-  selesai: "bg-neutral-100 text-neutral-500",
+  tersedia: badgeClasses(SESI_STATUS_UI.tersedia.tone),
+  dipesan: badgeClasses(SESI_STATUS_UI.dipesan.tone),
+  selesai: badgeClasses(SESI_STATUS_UI.selesai.tone),
 };
 
 /*

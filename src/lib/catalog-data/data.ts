@@ -71,7 +71,7 @@ export const clusters: readonly Cluster[] = [
   },
   {
     id: "cluster_b_manyar_pusat",
-    region: "Surabaya Pusat & Timur (Manyar / Bratang / Ngagel)",
+    region: "Surabaya Pusat & Timur (Manyar / Bratang / Ngagel / Pucang)",
     whatsapp: "+62 812-3253-1989",
     instagram: "@pulungkursusmengemudi",
   },

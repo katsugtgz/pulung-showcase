@@ -22,6 +22,7 @@ export {
   CalendarIcon,
   CheckIcon,
   ChevronDownIcon,
+  ForwardArrowIcon,
   InstagramIcon,
   ManualTransmissionIcon,
   MaticTransmissionIcon,

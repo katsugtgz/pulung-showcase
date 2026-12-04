@@ -1,14 +1,11 @@
 import Link from "next/link";
 import { getPackages } from "@/lib/catalog-data";
 import type { TransmissionType } from "@/lib/catalog-data";
+import { getSamplePriceDisclaimer } from "@/lib/copy";
 import { formatIDR } from "@/lib/format";
-import { Reveal } from "@/components/landing";
-
-/*
- * Katalog Paket (terlindungi). Halaman ini menampilkan ketiga paket kursus
- * (Manual, Matic, Kombinasi) dengan harga contoh. Dilindungi oleh Clerk auth
- * di (protected)/layout.tsx (auth.protect()).
- */
+import { CheckIcon, transmissionIconByKey } from "@/components/landing";
+import { PageHeader } from "@/components/ui";
+import { FOCUS_RING } from "@/lib/ui";
 
 const TRANSMISSION_LABEL: Record<TransmissionType, string> = {
   manual: "Manual",
@@ -18,109 +15,180 @@ const TRANSMISSION_LABEL: Record<TransmissionType, string> = {
 
 export default function CatalogPage() {
   const packages = getPackages();
+  const sampleDisclaimer = getSamplePriceDisclaimer();
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-md bg-neutral-50 lg:max-w-6xl">
-      {/* Header */}
-      <header className="rounded-b-3xl bg-primary px-5 pb-6 pt-8 text-white shadow-md lg:px-10 lg:pb-12 lg:pt-16">
-        <p className="text-sm font-medium text-white/80">Kursus Mengemudi Pulung</p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight lg:text-4xl">Katalog Paket</h1>
-        <p className="mt-2 max-w-2xl text-sm text-white/80 lg:text-base">
-          Pilih paket belajar mengemudi yang sesuai untuk Anda.
-        </p>
-      </header>
+    <div className="flex flex-col gap-8">
+      <PageHeader
+        eyebrow="Kursus Mengemudi Pulung"
+        title="Katalog Paket"
+        description="Pilih paket Manual, Matic, atau Kombinasi dengan armada Full AC sesuai kebutuhanmu."
+      />
 
-      {/* Package list */}
-      <section className="px-5 py-6 lg:px-10 lg:py-12" aria-label="Daftar paket kursus">
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {packages.map((pkg) => (
-            <li key={pkg.id}>
-              <Reveal>
-              <article className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm">
-                <div className="p-5">
-                  {/* Title row */}
-                  <div className="mb-3 flex items-center justify-between gap-2">
-                    <h2 className="text-lg font-bold text-neutral-900">
-                      {pkg.name}
-                    </h2>
-                    <span className="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+      {/* Aligned 3-column package grid matching public landing grammar */}
+      <section aria-label="Daftar paket kursus">
+        <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {packages.map((pkg) => {
+            const isMixed = pkg.transmission === "mixed";
+            const TransmissionIcon = transmissionIconByKey(pkg.transmission);
+            return (
+              <li key={pkg.id} className="h-full">
+                <article
+                  className={
+                    isMixed
+                      ? "flex h-full flex-col overflow-hidden rounded-2xl border-2 border-primary bg-primary-dark p-6 text-white shadow-xl shadow-primary/20 transition duration-200 hover:-translate-y-0.5"
+                      : "flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white p-6 text-neutral-900 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-md"
+                  }
+                >
+                  <div className="mb-4 flex min-h-8 items-center justify-between gap-2">
+                    <span
+                      className={
+                        isMixed
+                          ? "inline-flex items-center gap-1.5 rounded-md border border-white/40 bg-primary px-2.5 py-1 font-display text-[13px] font-semibold uppercase tracking-[0.08em] text-white"
+                          : "inline-flex items-center gap-1.5 rounded-md border border-neutral-300 bg-neutral-100 px-2.5 py-1 font-display text-[13px] font-semibold uppercase tracking-[0.08em] text-neutral-900"
+                      }
+                    >
+                      <TransmissionIcon className="h-3.5 w-3.5" />
                       {TRANSMISSION_LABEL[pkg.transmission]}
                     </span>
+
+                    {isMixed ? (
+                      <span className="rounded-full bg-white px-2.5 py-1 font-display text-xs font-bold uppercase tracking-[0.08em] text-primary-dark">
+                        2 Transmisi
+                      </span>
+                    ) : null}
                   </div>
 
-                  {/* Key facts */}
-                  <dl className="mb-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-                    <div className="flex flex-col">
-                      <dt className="text-xs text-neutral-500">Jumlah Sesi</dt>
-                      <dd className="font-semibold text-neutral-800">
-                        {pkg.sessionCount}x pertemuan
+                  <h2
+                    className={`font-display text-[1.3rem] font-bold uppercase leading-[1.15] tracking-[0.01em] ${
+                      isMixed ? "text-white" : "text-neutral-900"
+                    }`}
+                  >
+                    {pkg.name}
+                  </h2>
+
+                  <dl
+                    className={`my-5 grid grid-cols-3 divide-x border-y py-3.5 text-center ${
+                      isMixed
+                        ? "divide-white/25 border-white/25"
+                        : "divide-neutral-200 border-neutral-200"
+                    }`}
+                  >
+                    <div className="px-1">
+                      <dt
+                        className={`text-xs font-semibold uppercase tracking-wider ${
+                          isMixed ? "text-white/95" : "text-neutral-600"
+                        }`}
+                      >
+                        Sesi
+                      </dt>
+                      <dd
+                        className={`mt-1.5 font-display text-xl font-bold leading-none tabular-nums ${
+                          isMixed ? "text-white" : "text-neutral-900"
+                        }`}
+                      >
+                        {pkg.sessionCount}x
                       </dd>
                     </div>
-                    <div className="flex flex-col">
-                      <dt className="text-xs text-neutral-500">Durasi</dt>
-                      <dd className="font-semibold text-neutral-800">
+                    <div className="px-1">
+                      <dt
+                        className={`text-xs font-semibold uppercase tracking-wider ${
+                          isMixed ? "text-white/95" : "text-neutral-600"
+                        }`}
+                      >
+                        Durasi
+                      </dt>
+                      <dd
+                        className={`mt-1.5 font-display text-xl font-bold leading-none tabular-nums ${
+                          isMixed ? "text-white" : "text-neutral-900"
+                        }`}
+                      >
                         {pkg.durationHours} jam
                       </dd>
                     </div>
-                    <div className="col-span-2 flex flex-col">
-                      <dt className="text-xs text-neutral-500">Kendaraan</dt>
-                      <dd className="font-semibold text-neutral-800">
-                        {pkg.vehicle}
+                    <div className="px-1">
+                      <dt
+                        className={`text-xs font-semibold uppercase tracking-wider ${
+                          isMixed ? "text-white/95" : "text-neutral-600"
+                        }`}
+                      >
+                        Armada
+                      </dt>
+                      <dd
+                        className={`mt-1.5 font-display text-xl font-bold leading-none ${
+                          isMixed ? "text-white" : "text-neutral-900"
+                        }`}
+                      >
+                        {pkg.vehicle.replace(/^Mobil\s+/, "")}
                       </dd>
                     </div>
                   </dl>
 
-                  {/* Features */}
-                  <ul className="mb-4 flex flex-col gap-1.5">
+                  <ul className="mb-6 flex flex-col gap-2.5">
                     {pkg.features.map((feature) => (
                       <li
                         key={feature}
-                        className="flex items-start gap-2 text-sm text-neutral-600"
+                        className={`flex items-start gap-2.5 text-sm leading-snug ${
+                          isMixed ? "text-white" : "text-neutral-700"
+                        }`}
                       >
-                        <svg
-                          className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary"
-                          fill="currentColor"
-                          viewBox="0 0 20 20"
-                          aria-hidden="true"
-                        >
-                          <path
-                            clipRule="evenodd"
-                            d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
-                            fillRule="evenodd"
-                          />
-                        </svg>
+                        <CheckIcon
+                          className={`mt-0.5 h-4 w-4 flex-shrink-0 ${
+                            isMixed ? "text-white" : "text-primary-dark"
+                          }`}
+                        />
                         <span>{feature}</span>
                       </li>
                     ))}
                   </ul>
 
-                  {/* Price + CTA */}
-                  <div className="flex items-end justify-between gap-3 border-t border-neutral-100 pt-4">
+                  <div
+                    className={`mt-auto flex items-end justify-between gap-3 border-t pt-5 ${
+                      isMixed ? "border-white/25" : "border-neutral-200"
+                    }`}
+                  >
                     <div className="flex flex-col">
-                      <span className="text-xs text-neutral-500">
-                        Harga contoh
+                      <span
+                        className={`text-xs font-semibold uppercase tracking-wide ${
+                          isMixed ? "text-white/95" : "text-neutral-600"
+                        }`}
+                      >
+                        Mulai dari
                       </span>
-                      <span className="text-xl font-bold text-neutral-900">
+                      <span
+                        className={`mt-1 font-display text-3xl font-bold leading-none tracking-[0.01em] tabular-nums ${
+                          isMixed ? "text-white" : "text-neutral-900"
+                        }`}
+                      >
                         {formatIDR(pkg.priceIdr)}
                       </span>
-                      <span className="text-[10px] italic text-neutral-400">
-                        *harga contoh
+                      <span
+                        className={`mt-1 text-xs italic ${
+                          isMixed ? "text-white/95" : "text-neutral-600"
+                        }`}
+                      >
+                        {sampleDisclaimer}
                       </span>
                     </div>
+
                     <Link
                       href={`/catalog/${pkg.id}`}
-                      className="rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-accent-dark"
+                      aria-label={`Lihat detail ${pkg.name}`}
+                      className={
+                        isMixed
+                          ? `inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-primary-dark shadow-xs transition hover:bg-neutral-100 active:scale-[0.98] ${FOCUS_RING.dark}`
+                          : `inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-primary-dark active:scale-[0.98] ${FOCUS_RING.light}`
+                      }
                     >
-                      Daftar
+                      Lihat Detail
                     </Link>
                   </div>
-                </div>
-              </article>
-              </Reveal>
-            </li>
-          ))}
+                </article>
+              </li>
+            );
+          })}
         </ul>
       </section>
-    </main>
+    </div>
   );
 }

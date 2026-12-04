@@ -49,13 +49,11 @@ describe("Packages section", () => {
 
   it("renders a transmission label chip per package", () => {
     render(<Packages />);
-    // "Campuran" aligns with location-picker.tsx + copy module convention
-    // (caraKerjaSteps, FAQ). Catalog pages use "Kombinasi" for the product
-    // name; the transmission TYPE label is "Campuran" everywhere on landing.
+    // Unified naming across landing and /catalog ("Kombinasi" for mixed).
     const expected: Record<TransmissionType, string> = {
       manual: "Manual",
       matic: "Matic",
-      mixed: "Campuran",
+      mixed: "Kombinasi",
     };
     for (const pkg of getPackages()) {
       expect(screen.getByText(expected[pkg.transmission])).toBeInTheDocument();
@@ -92,9 +90,9 @@ describe("Packages section", () => {
     }
   });
 
-  it("renders a 'Pelajari' link to the catalog detail page per package", () => {
+  it("renders a uniquely-labeled 'Pelajari' link to the catalog detail page per package (WCAG 2.4.4)", () => {
     render(<Packages />);
-    const links = screen.getAllByRole("link", { name: "Pelajari" });
+    const links = screen.getAllByRole("link", { name: /^Pelajari / });
     expect(links).toHaveLength(getPackages().length);
     for (let i = 0; i < getPackages().length; i++) {
       expect(links[i]).toHaveAttribute("href", `/catalog/${getPackages()[i].id}`);
@@ -126,20 +124,8 @@ describe("Packages section", () => {
     void within;
   });
 
-  it("keeps the gear-shift cue and hides the requested package stickers", () => {
+  it("keeps all three package cards symmetric without lone decorative raster stickers", () => {
     const { container } = render(<Packages />);
-
-    // gear_shift in manual card
-    const gearShiftImg = container.querySelector('img[src*="gear_shift.jpg"]') as HTMLImageElement;
-    expect(gearShiftImg).toBeInTheDocument();
-    expect(gearShiftImg.alt).toBe("");
-    expect(gearShiftImg.closest('[aria-hidden="true"]')).not.toBeNull();
-
-    expect(
-      container.querySelector('img[src*="drivers_license.jpg"]'),
-    ).not.toBeInTheDocument();
-    expect(
-      container.querySelector('img[src*="key_fob.jpg"]'),
-    ).not.toBeInTheDocument();
+    expect(container.querySelectorAll('img[src*="stickers"]')).toHaveLength(0);
   });
 });

@@ -1,16 +1,15 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Callout, EmptyState, StatusBadge } from "@/components/ui";
+import {
+  buttonClasses,
+  cardClasses,
+  inputClasses,
+  labelClasses,
+  SESI_STATUS_UI,
+} from "@/lib/ui";
 import { pindahkanSesiAction, batalkanSesiAdminAction } from "./actions";
-
-/*
- * Komponen klien untuk halaman kelola jadwal siswa (admin, Slice 20).
- * Server Component meneruskan data yang sudah diformat ke sini.
- */
-
-// ---------------------------------------------------------------------------
-// Tipe shared (diekspor agar page.tsx bisa membentuk prop yang sesuai)
-// ---------------------------------------------------------------------------
 
 export interface BookedSesiDisplay {
   id: string;
@@ -31,10 +30,6 @@ export interface BookableSesiOption {
   startTime: string;
   endTime: string;
 }
-
-// ---------------------------------------------------------------------------
-// BookedSesiCard
-// ---------------------------------------------------------------------------
 
 interface BookedSesiCardProps {
   sesi: BookedSesiDisplay;
@@ -71,45 +66,38 @@ function BookedSesiCard({ sesi, bookableOptions }: BookedSesiCardProps) {
   }
 
   return (
-    <li className="rounded-xl border border-neutral-200 bg-white p-4">
-      {/* Info booking */}
-      <div className="mb-3">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-sm font-semibold text-neutral-900">
-              {sesi.siswaName}
-            </p>
-            <p className="mt-0.5 text-xs text-neutral-500">
-              {sesi.dateFormatted} · {sesi.startTime}–{sesi.endTime} WIB
-            </p>
-            <p className="mt-0.5 text-xs text-neutral-400">
-              {sesi.instrukturName} · {sesi.branchName}
-            </p>
-          </div>
-          <span className="flex-shrink-0 rounded-md bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700">
-            Dipesan
-          </span>
+    <li className={cardClasses("default", "p-5")}>
+      <div className="mb-3.5 flex items-start justify-between gap-3">
+        <div>
+          <p className="text-sm font-bold text-neutral-900">{sesi.siswaName}</p>
+          <p className="mt-0.5 text-xs font-medium tabular-nums text-neutral-700">
+            {sesi.dateFormatted} · {sesi.startTime}–{sesi.endTime} WIB
+          </p>
+          <p className="mt-0.5 text-xs text-neutral-600">
+            {sesi.instrukturName} · {sesi.branchName}
+          </p>
         </div>
+        <StatusBadge
+          tone={SESI_STATUS_UI.dipesan.tone}
+          dot
+          className="flex-shrink-0"
+        >
+          {SESI_STATUS_UI.dipesan.label}
+        </StatusBadge>
       </div>
 
-      {/* Error feedback */}
       {error ? (
-        <p
-          role="alert"
-          className="mb-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600"
-        >
-          {error}
-        </p>
+        <div className="mb-3.5">
+          <Callout tone="error" role="alert">
+            {error}
+          </Callout>
+        </div>
       ) : null}
 
-      {/* Aksi */}
       {isReassigning ? (
-        <form onSubmit={handlePindahkan} className="flex flex-col gap-3">
+        <form onSubmit={handlePindahkan} className="flex flex-col gap-3.5">
           <div>
-            <label
-              htmlFor={`target-${sesi.id}`}
-              className="mb-1 block text-xs font-semibold text-neutral-700"
-            >
+            <label htmlFor={`target-${sesi.id}`} className={labelClasses()}>
               Pilih slot tujuan
             </label>
             <select
@@ -117,7 +105,7 @@ function BookedSesiCard({ sesi, bookableOptions }: BookedSesiCardProps) {
               value={selectedTarget}
               onChange={(e) => setSelectedTarget(e.target.value)}
               required
-              className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+              className={inputClasses()}
             >
               <option value="">— Pilih slot —</option>
               {bookableOptions.map((opt) => (
@@ -128,7 +116,7 @@ function BookedSesiCard({ sesi, bookableOptions }: BookedSesiCardProps) {
               ))}
             </select>
             {bookableOptions.length === 0 ? (
-              <p className="mt-1 text-[11px] text-neutral-400">
+              <p className="mt-1.5 text-xs text-neutral-600">
                 Tidak ada slot tersedia saat ini.
               </p>
             ) : null}
@@ -137,7 +125,7 @@ function BookedSesiCard({ sesi, bookableOptions }: BookedSesiCardProps) {
             <button
               type="submit"
               disabled={isPending || !selectedTarget}
-              className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
+              className={buttonClasses({ variant: "primary", size: "sm" })}
             >
               {isPending ? "Memindahkan…" : "Pindahkan"}
             </button>
@@ -148,7 +136,7 @@ function BookedSesiCard({ sesi, bookableOptions }: BookedSesiCardProps) {
                 setSelectedTarget("");
                 setError(null);
               }}
-              className="rounded-lg border border-neutral-300 px-4 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50"
+              className={buttonClasses({ variant: "outline", size: "sm" })}
             >
               Batal
             </button>
@@ -159,7 +147,7 @@ function BookedSesiCard({ sesi, bookableOptions }: BookedSesiCardProps) {
           <button
             type="button"
             onClick={() => setIsReassigning(true)}
-            className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-50"
+            className={buttonClasses({ variant: "outline", size: "sm" })}
           >
             Pindahkan
           </button>
@@ -167,7 +155,10 @@ function BookedSesiCard({ sesi, bookableOptions }: BookedSesiCardProps) {
             type="button"
             onClick={handleBatalkan}
             disabled={isPending}
-            className="rounded-lg bg-[#D22B3A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+            className={buttonClasses({
+              variant: "danger-outline",
+              size: "sm",
+            })}
           >
             {isPending ? "Membatalkan…" : "Batalkan"}
           </button>
@@ -176,10 +167,6 @@ function BookedSesiCard({ sesi, bookableOptions }: BookedSesiCardProps) {
     </li>
   );
 }
-
-// ---------------------------------------------------------------------------
-// BookedSesiList
-// ---------------------------------------------------------------------------
 
 interface BookedSesiListProps {
   sesiList: BookedSesiDisplay[];
@@ -192,16 +179,18 @@ export function BookedSesiList({
 }: BookedSesiListProps) {
   if (sesiList.length === 0) {
     return (
-      <p className="rounded-xl border border-neutral-200 bg-white p-4 text-sm text-neutral-500">
-        Belum ada sesi yang sedang dipesan siswa.
-      </p>
+      <EmptyState description="Belum ada sesi yang sedang dipesan siswa." />
     );
   }
 
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
       {sesiList.map((s) => (
-        <BookedSesiCard key={s.id} sesi={s} bookableOptions={bookableOptions} />
+        <BookedSesiCard
+          key={s.id}
+          sesi={s}
+          bookableOptions={bookableOptions}
+        />
       ))}
     </ul>
   );

@@ -1,31 +1,13 @@
 import type { Metadata } from "next";
 import { auth } from "@clerk/nextjs/server";
-import {
-  getSesiBySiswa,
-  getInstrukturById,
-} from "@/lib/domain";
+import { getSesiBySiswa, getInstrukturById } from "@/lib/domain";
 import { getBookableSesi } from "@/lib/jadwal-booking";
 import { getBranchById } from "@/lib/catalog-data";
 import { formatDate } from "@/lib/format";
 import { getMySiswaId } from "@/lib/auth/siswa-id";
+import { PageHeader, StatusBadge } from "@/components/ui";
 import { BookableSlotList, MyBookingList } from "./components";
 import type { SesiDisplay } from "./components";
-
-/*
- * Halaman pilih jadwal siswa (Slice 20).
- * Server Component — mengambil data dan meneruskannya ke Client Component.
- *
- * Demo: in development the signed-in user is mapped to seed siswa "siswa-001";
- * in production the siswa id is derived from the Clerk userId.
- *
- * Auth dijaga oleh layout (app) dan proxy.ts — pengguna yang mencapai halaman
- * ini pasti sudah login.
- *
- * Auth: gate the auth() call on NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY (same
- * pattern as /app/kartu/unduh/route.ts) so local dev / build pre-render
- * works without Clerk keys. getSesiBySiswa returns [] for an unknown siswa
- * id, so no notFound() gate is needed here (the page simply renders empty).
- */
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
@@ -46,7 +28,6 @@ function toSesiDisplay(
   };
 }
 
-/** Kelompokkan sesi per tanggal (ascending, lexicographic on YYYY-MM-DD). */
 function groupByDate(sesiList: SesiDisplay[]) {
   const map = new Map<
     string,
@@ -83,34 +64,41 @@ export default async function JadwalSiswaPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <header>
-        <h1 className="text-2xl font-bold text-neutral-900">Pilih Jadwal</h1>
-        <p className="mt-1 text-sm text-neutral-600">
-          Pilih slot jadwal yang tersedia untuk sesi mengemudi Anda.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Penjadwalan Sesi"
+        title="Pilih Jadwal"
+        description="Pilih slot jadwal yang tersedia untuk sesi mengemudi kamu bersama instruktur Pulung."
+      />
 
-      {/* Booking aktif */}
-      <section aria-labelledby="my-booking-heading">
-        <h2
-          id="my-booking-heading"
-          className="mb-3 text-base font-bold text-neutral-900"
-        >
-          Jadwal Saya
-        </h2>
-        <MyBookingList bookings={myBookings} />
-      </section>
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+        {/* Active bookings */}
+        <section aria-labelledby="my-booking-heading">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2
+              id="my-booking-heading"
+              className="font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900"
+            >
+              Jadwal Kamu
+            </h2>
+            <StatusBadge tone="primary">{myBookings.length} aktif</StatusBadge>
+          </div>
+          <MyBookingList bookings={myBookings} />
+        </section>
 
-      {/* Slot tersedia */}
-      <section aria-labelledby="available-heading">
-        <h2
-          id="available-heading"
-          className="mb-3 text-base font-bold text-neutral-900"
-        >
-          Slot Tersedia
-        </h2>
-        <BookableSlotList groups={groups} />
-      </section>
+        {/* Available slots */}
+        <section aria-labelledby="available-heading">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2
+              id="available-heading"
+              className="font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900"
+            >
+              Slot Tersedia
+            </h2>
+            <StatusBadge tone="success">{bookable.length} slot</StatusBadge>
+          </div>
+          <BookableSlotList groups={groups} />
+        </section>
+      </div>
     </div>
   );
 }

@@ -50,7 +50,7 @@ afterEach(cleanup);
 describe("SESI_STATUS_LABEL", () => {
   it("maps every SesiStatus to an Indonesian label", () => {
     expect(SESI_STATUS_LABEL.tersedia).toBe("Tersedia");
-    expect(SESI_STATUS_LABEL.dipesan).toBe("Dipesan");
+    expect(SESI_STATUS_LABEL.dipesan).toBe("Terjadwal");
     expect(SESI_STATUS_LABEL.selesai).toBe("Selesai");
   });
 

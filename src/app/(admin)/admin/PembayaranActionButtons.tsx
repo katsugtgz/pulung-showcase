@@ -1,15 +1,12 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
+import { Callout } from "@/components/ui";
+import { buttonClasses } from "@/lib/ui";
 import {
   konfirmasiPembayaranAction,
   tolakPembayaranAction,
 } from "./pembayaran-actions";
-
-/*
- * Tombol aksi konfirmasi/tolak pembayaran untuk panel admin. Komponen client
- * yang memanggil server actions; halaman induk (/admin) tetap Server Component.
- */
 
 interface PembayaranActionButtonsProps {
   pembayaranId: string;
@@ -20,22 +17,27 @@ export default function PembayaranActionButtons({
 }: PembayaranActionButtonsProps) {
   const [isPendingKonfirmasi, startKonfirmasi] = useTransition();
   const [isPendingTolak, startTolak] = useTransition();
+  const [confirmingReject, setConfirmingReject] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   function handleKonfirmasi() {
+    setError(null);
+    setConfirmingReject(false);
     startKonfirmasi(async () => {
       const result = await konfirmasiPembayaranAction(pembayaranId);
       if (!result.ok) {
-        // Untuk demo: tampilkan error di console; produksi bisa pakai toast.
-        console.error("Gagal konfirmasi:", result.error);
+        setError(result.error);
       }
     });
   }
 
   function handleTolak() {
+    setError(null);
     startTolak(async () => {
       const result = await tolakPembayaranAction(pembayaranId);
+      setConfirmingReject(false);
       if (!result.ok) {
-        console.error("Gagal menolak:", result.error);
+        setError(result.error);
       }
     });
   }
@@ -43,23 +45,63 @@ export default function PembayaranActionButtons({
   const busy = isPendingKonfirmasi || isPendingTolak;
 
   return (
-    <div className="mt-3 flex gap-2">
-      <button
-        type="button"
-        onClick={handleKonfirmasi}
-        disabled={busy}
-        className="flex-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-primary-dark disabled:opacity-50"
-      >
-        {isPendingKonfirmasi ? "Memproses..." : "Konfirmasi"}
-      </button>
-      <button
-        type="button"
-        onClick={handleTolak}
-        disabled={busy}
-        className="flex-1 rounded-lg border border-accent px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent hover:text-white disabled:opacity-50"
-      >
-        {isPendingTolak ? "Memproses..." : "Tolak"}
-      </button>
+    <div className="mt-4 flex flex-col gap-2.5 border-t border-neutral-200/80 pt-3.5">
+      {error ? (
+        <Callout tone="error" role="alert">
+          {error}
+        </Callout>
+      ) : null}
+
+      {confirmingReject ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5">
+          <p className="text-[13px] font-semibold text-red-900">
+            Yakin ingin menolak pembayaran ini?
+          </p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setConfirmingReject(false)}
+              disabled={busy}
+              className={buttonClasses({ variant: "outline", size: "sm" })}
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              onClick={handleTolak}
+              disabled={busy}
+              className={buttonClasses({ variant: "danger", size: "sm" })}
+            >
+              {isPendingTolak ? "Memproses..." : "Ya, Tolak"}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setConfirmingReject(true)}
+            disabled={busy}
+            className={buttonClasses({
+              variant: "destructive-outline",
+              size: "sm",
+            })}
+          >
+            Tolak
+          </button>
+          <button
+            type="button"
+            onClick={handleKonfirmasi}
+            disabled={busy}
+            className={buttonClasses({
+              variant: "primary",
+              size: "sm",
+            })}
+          >
+            {isPendingKonfirmasi ? "Memproses..." : "Konfirmasi Bayar"}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

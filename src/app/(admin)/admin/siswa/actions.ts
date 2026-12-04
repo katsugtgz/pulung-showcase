@@ -2,8 +2,15 @@
 
 import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
-import { updateSiswa, setEnrollmentStatus } from "@/lib/domain";
+import {
+  getPembayaranBySiswa,
+  getSesiBySiswa,
+  getSiswaById,
+  setEnrollmentStatus,
+  updateSiswa,
+} from "@/lib/domain";
 import type { EnrollmentStatus } from "@/lib/domain";
+import { resolveEffectiveEnrollmentStatus } from "@/lib/ui";
 
 /*
  * Server actions untuk manajemen siswa oleh admin (Slice 18).
@@ -90,6 +97,24 @@ export async function advanceEnrollmentStatusAction(
   }
 
   try {
+    const siswa = getSiswaById(siswaId);
+    const effectiveStatus = resolveEffectiveEnrollmentStatus(
+      siswa.enrollmentStatus,
+      {
+        bookedSesiCount: getSesiBySiswa(siswaId).filter(
+          (s) => s.status === "dipesan",
+        ).length,
+        hasPendingPayment: getPembayaranBySiswa(siswaId).some(
+          (p) => p.status === "pending",
+        ),
+      },
+    );
+    // If stored raw status lags behind reconciled effectiveStatus (e.g. student
+    // already has a booked session or pending payment), step cleanly through
+    // the intermediate state before applying `to`.
+    if (effectiveStatus !== siswa.enrollmentStatus && to !== effectiveStatus) {
+      setEnrollmentStatus(siswaId, effectiveStatus);
+    }
     setEnrollmentStatus(siswaId, to);
 
     revalidatePath("/admin/siswa");

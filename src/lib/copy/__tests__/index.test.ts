@@ -56,7 +56,7 @@ describe("hero copy", () => {
   it("exposes the three required trust-bar items verbatim", () => {
     const labels = getHeroCopy().trustBar.map((t) => t.label);
     expect(labels).toEqual([
-      "Sejak 2000",
+      "Tersedia antar-jemput",
       "Instruktur berpengalaman",
       "Jangkauan seluruh Surabaya",
     ]);

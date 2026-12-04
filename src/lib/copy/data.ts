@@ -39,7 +39,7 @@ export const heroVariants: readonly HeroVariant[] = [
     // sabar (Hotfrog verbatim), Safe Drive Training motto (research brief §1
     // kutipan #3, §4.2), founding year 2000 (Hotfrog).
     headline:
-      "Belajar Nyetir Tenang & Percaya Diri — Bareng Instruktur Sabar, Sejak 2000.",
+      "Belajar Nyetir Tenang & Percaya Diri — Bareng Instruktur Sabar.",
   },
   {
     direction: "cepat",
@@ -61,9 +61,9 @@ export const activeHeroVariant: HeroPasDirection = "trust";
 export const heroSubheadline: string =
   "Belajar mobil manual & matic bersama instruktur berpengalaman dan sabar. Lima cabang, dua klaster, jadwal saling menyesuaikan. Tanya jadwal via WhatsApp — kamu pilih yang pas.";
 
-/** Trust-bar chips (verbatim labels from the slice brief). */
+/** Trust-bar highlights (verified Pulung facts, deduplicated against H1 "Sejak 2000"). */
 export const heroTrustBar: readonly TrustBarItem[] = [
-  { id: "since-2000", label: "Sejak 2000" },
+  { id: "antar-jemput", label: "Tersedia antar-jemput" },
   { id: "experienced-instructors", label: "Instruktur berpengalaman" },
   { id: "all-surabaya", label: "Jangkauan seluruh Surabaya" },
 ] as const;
@@ -78,7 +78,7 @@ export const sectionHeaders: Readonly<Record<Exclude<SectionKey, "hero">, string
   testimonials: "Kata Mereka yang Udah Bisa Nyetir",
   faq: "Masih Ragu? Ini Jawabannya",
   "cara-kerja": "Cara Daftar, Tiga Langkah",
-  "final-cta": "Siap Memulai Kursus Mengemudi Anda?",
+  "final-cta": "Siap Mulai Belajar Mengemudi?",
 } as const;
 
 /** Short body copy per section. */
@@ -87,7 +87,7 @@ export const sectionBody: Readonly<Record<BodySectionKey, string>> = {
     // Verified: manual/matic/campuran (Hotfrog), mobil Full AC (contact.md),
     // instruktur sabar (Hotfrog verbatim). Jumlah pertemuan eksak & harga per
     // paket belum dipublikasikan di sumber mana pun (research brief §2 Q8).
-    "Pilih Manual, Matic, atau Campuran. Semua paket memakai mobil Full AC dengan instruktur sabar yang menemani kamu dari nol sampai percaya diri.",
+    "Pilih Manual, Matic, atau Kombinasi. Semua paket memakai mobil Full AC dengan instruktur sabar yang menemani kamu dari nol sampai percaya diri.",
   testimonials:
     // Placeholder: research brief §1 menemukan NOL kutipan pelanggan yang
     // verbatim dan terverifikasi dari sumber publik. Jangan diisi kutipan
@@ -169,10 +169,10 @@ export const heroCopy: HeroCopy = {
 export const faq: readonly FaqEntry[] = [
   {
     id: "transmisi",
-    question: "Pilih matic, manual, atau campuran?",
-    // Verified: MT/AT/Campuran packages exist (Hotfrog; contact.md).
+    question: "Pilih manual, matic, atau kombinasi?",
+    // Verified: MT/AT/Kombinasi packages exist (Hotfrog; contact.md).
     answer:
-      "Pulung punya paket Manual (MT), Matic (AT), dan Campuran (MT+AT). Pilih Matic kalau ingin belajar cepat tanpa repot kopling, Manual kalau butuh fleksibilitas di segala jenis mobil, atau Campuran untuk menguasai keduanya. Masih bingung? Tanya admin via WhatsApp — kami bantu pilihkan yang pas buat kamu.",
+      "Pulung punya paket Manual (MT), Matic (AT), dan Kombinasi (MT+AT). Pilih Matic kalau ingin belajar cepat tanpa repot kopling, Manual kalau butuh fleksibilitas di segala jenis mobil, atau Kombinasi untuk menguasai keduanya. Masih bingung? Tanya admin via WhatsApp — kami bantu pilihkan yang pas buat kamu.",
   },
   {
     id: "pertemuan",
@@ -236,9 +236,9 @@ export const caraKerjaSteps: readonly CaraKerjaStep[] = [
   {
     id: "pilih-paket",
     title: "Pilih Paket",
-    // Verified: 3 packages MT/AT/Campuran (catalog-data; Hotfrog).
+    // Verified: 3 packages MT/AT/Kombinasi (catalog-data; Hotfrog).
     description:
-      "Tentukan tujuanmu — Manual, Matic, atau Campuran. Setiap paket memakai mobil Full AC dengan instruktur sabar.",
+      "Tentukan tujuanmu — Manual, Matic, atau Kombinasi. Setiap paket memakai mobil Full AC dengan instruktur sabar.",
   },
   {
     id: "pilih-lokasi",
@@ -264,7 +264,7 @@ export const caraKerjaSteps: readonly CaraKerjaStep[] = [
  * prefilled message); no invented claims.
  */
 export const locationTransmissionHelp: string =
-  "Pilih transmisi dulu — pesan WhatsApp-mu otomatis sesuai pilihanmu.";
+  "Pilih transmisi jika ingin pesan WhatsApp otomatis mencantumkan jenis mobil.";
 
 /**
  * Sticky floating CTA copy (issue #50 story #13). Routes to #lokasi so the
@@ -311,7 +311,7 @@ export const credibility: readonly CredibilityItem[] = [
     id: "safe-drive",
     icon: "steer",
     label: "Safe Drive Training",
-    supportingLine: "Motto pengajaran kami",
+    supportingLine: "Fokus keselamatan & percaya diri",
     surface: "primary",
   },
 ] as const;

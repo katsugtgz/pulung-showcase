@@ -1,325 +1,394 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { UserMenu } from "@/components/user-menu";
 import {
   getDomainSummary,
   getPembayaran,
   getPembayaranByStatus,
+  getSesi,
+  getSesiBySiswa,
   getSiswa,
 } from "@/lib/domain";
-import { formatIDR } from "@/lib/format";
-import { getPackageById } from "@/lib/catalog-data";
+import { formatDate, formatIDR } from "@/lib/format";
+import { getBranches, getPackageById } from "@/lib/catalog-data";
+import {
+  EmptyState,
+  PageHeader,
+  StatTile,
+  StatusBadge,
+} from "@/components/ui";
+import {
+  cardClasses,
+  FOCUS_RING,
+  formatPaymentMethod,
+  getEnrollmentStatusUI,
+  getPaymentStatusUI,
+  resolveEffectiveEnrollmentStatus,
+} from "@/lib/ui";
 import PembayaranActionButtons from "./PembayaranActionButtons";
 import { OnboardingChecklist } from "./onboarding-checklist";
-
-/*
- * Dasbor Admin — shell bermerek untuk epik E3/E5. Menampilkan ringkasan
- * operasional dari modul domain (siswa, instruktur, sesi, pembayaran) +
- * notifikasi dan antrean pembayaran yang menunggu konfirmasi (PRD F5) dengan
- * tombol Konfirmasi / Tolak fungsional.
- *
- * Dijaga oleh layout (role 'admin') dan proxy.ts.
- */
 
 export const metadata: Metadata = {
   title: "Dasbor Admin — Kursus Mengemudi Pulung",
 };
 
-const ENROLLMENT_LABEL: Record<string, string> = {
-  menunggu_bayar: "Menunggu Bayar",
-  menunggu_konfirmasi: "Menunggu Konfirmasi",
-  terkonfirmasi: "Terkonfirmasi",
-  jadwal_dipilih: "Jadwal Dipilih",
-  selesai: "Selesai",
-};
-
-const PAYMENT_STATUS_LABEL: Record<string, string> = {
-  pending: "Menunggu",
-  terverifikasi: "Terverifikasi",
-  ditolak: "Ditolak",
-};
-
-interface StatCardProps {
-  label: string;
-  value: number;
-  hint?: string;
-}
-
-function StatCard({ label, value, hint }: StatCardProps) {
-  return (
-    <div className="rounded-xl border border-neutral-200 bg-white p-4">
-      <p className="text-xs uppercase tracking-wide text-neutral-500">{label}</p>
-      <p className="mt-1 text-2xl font-bold text-neutral-900">{value}</p>
-      {hint ? (
-        <p className="mt-0.5 text-[11px] text-neutral-400">{hint}</p>
-      ) : null}
-    </div>
-  );
-}
-
 export default function AdminDashboardPage() {
   const summary = getDomainSummary();
+  const branchCount = getBranches().length;
   const pendingPayments = getPembayaranByStatus("pending");
+  const pendingSiswaIds = new Set(pendingPayments.map((p) => p.siswaId));
   const allPayments = getPembayaran();
   const nonPendingPayments = allPayments.filter((p) => p.status !== "pending");
-  const recentSiswa = getSiswa().slice(0, 5);
+  const allSiswa = getSiswa();
+  const recentSiswa = allSiswa.slice(0, 5);
+  const allSesi = getSesi();
+  const terjadwalCount = allSesi.filter((s) => s.status === "dipesan").length;
+  const tersediaCount = allSesi.filter((s) => s.status === "tersedia").length;
+
+  // Reconcile student counts with /admin/siswa filter definitions so KPIs match directory chips exactly
+  let aktifSiswaCount = 0;
+  let menungguSiswaCount = 0;
+  let selesaiSiswaCount = 0;
+  for (const s of allSiswa) {
+    const eff = resolveEffectiveEnrollmentStatus(s.enrollmentStatus, {
+      bookedSesiCount: getSesiBySiswa(s.id).filter((x) => x.status === "dipesan")
+        .length,
+      hasPendingPayment: pendingSiswaIds.has(s.id),
+    });
+    if (eff === "terkonfirmasi" || eff === "jadwal_dipilih") {
+      aktifSiswaCount += 1;
+    } else if (eff === "menunggu_bayar" || eff === "menunggu_konfirmasi") {
+      menungguSiswaCount += 1;
+    } else if (eff === "selesai") {
+      selesaiSiswaCount += 1;
+    }
+  }
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-2xl bg-neutral-50 px-4 py-8 lg:max-w-5xl">
-      <div className="mb-6 flex items-start justify-between gap-3">
-        <header>
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-            Panel Admin
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-neutral-900">
-            Dasbor Admin
-          </h1>
-          <p className="mt-1 text-sm text-neutral-600">
-            Kelola data siswa, jadwal instruktur, dan konfirmasi pembayaran
-            Kursus Mengemudi Pulung.
-          </p>
-        </header>
-        <UserMenu />
-      </div>
+    <div className="flex flex-col gap-6 lg:gap-8">
+      <PageHeader
+        eyebrow="Ringkasan Operasional"
+        title="Dasbor Admin"
+        description="Pantau antrean konfirmasi pembayaran, status peserta terbaru, dan jadwal instruktur Kursus Mengemudi Pulung."
+      />
 
-      {/* Kartu onboarding pertama login */}
+      {/* Slim collapsible onboarding bar — keeps KPIs & queue above the fold */}
       <OnboardingChecklist />
 
-      {/* Notifikasi pembayaran menunggu konfirmasi */}
-      {pendingPayments.length > 0 && (
+      {/* Pending payment jump banner (visible text matches accessible name — WCAG 2.5.3) */}
+      {pendingPayments.length > 0 ? (
         <a
           href="#pending-heading"
-          className="mb-6 flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm font-semibold text-primary transition hover:bg-primary/10"
-          aria-label={`${pendingPayments.length} pembayaran menunggu konfirmasi — klik untuk lihat antrean`}
+          className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3.5 text-sm font-semibold text-amber-950 transition hover:bg-amber-100/80 ${FOCUS_RING.light}`}
         >
-          <span aria-hidden="true">🔔</span>
-          <span>
-            {pendingPayments.length} pembayaran menunggu konfirmasi
+          <span className="flex items-center gap-3">
+            <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-amber-200/90 text-amber-950">
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"
+                />
+              </svg>
+            </span>
+            <span>
+              {pendingPayments.length} pembayaran menunggu verifikasi admin
+            </span>
           </span>
-          <svg
-            className="ml-auto h-4 w-4 flex-shrink-0"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M19 9l-7 7-7-7"
-            />
-          </svg>
+          <span className="text-[13px] font-bold text-amber-900">
+            Tinjau antrean <span aria-hidden="true">↓</span>
+          </span>
         </a>
-      )}
+      ) : null}
 
-      <section aria-labelledby="stats-heading" className="mb-8">
+      {/* Balanced 4-tile KPI strip (every tile has a hint, zero border-l-4 distortion) */}
+      <section aria-labelledby="stats-heading">
         <h2 id="stats-heading" className="sr-only">
           Ringkasan operasional
         </h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatCard
+        <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+          <StatTile
             label="Total Siswa"
             value={summary.totalSiswa}
-            hint={`${summary.siswaAktif} siswa aktif`}
-          />
-          <StatCard label="Instruktur" value={summary.totalInstruktur} />
-          <StatCard
-            label="Sesi Terjadwal"
-            value={summary.sesiTerjadwal}
-            hint={`dari ${summary.totalSesi} total sesi`}
-          />
-          <StatCard
-            label="Menunggu Konfirmasi"
-            value={summary.pembayaranMenungguKonfirmasi}
-            hint="pembayaran belum diverifikasi"
-          />
-        </div>
-      </section>
-
-      {/* Antrean pembayaran pending dengan tombol aksi */}
-      <section aria-labelledby="pending-heading" className="mb-8">
-        <h2
-          id="pending-heading"
-          className="mb-3 text-base font-bold text-neutral-900"
-        >
-          Pembayaran Menunggu Konfirmasi
-        </h2>
-        {pendingPayments.length === 0 ? (
-          <p className="rounded-xl border border-neutral-200 bg-white p-4 text-sm text-neutral-500">
-            Tidak ada pembayaran menunggu konfirmasi.
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {pendingPayments.map((payment) => {
-              const siswa = getSiswa().find((s) => s.id === payment.siswaId);
-              const pkg = getPackageById(payment.packageId);
-              return (
-                <li
-                  key={payment.id}
-                  className="rounded-xl border border-neutral-200 bg-white p-4"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-semibold text-neutral-900">
-                        {siswa?.fullName ?? "Siswa tidak dikenal"}
-                      </p>
-                      <p className="mt-0.5 text-xs text-neutral-500">
-                        {pkg.name} · {payment.method.toUpperCase()} ·{" "}
-                        {payment.createdAt}
-                      </p>
-                    </div>
-                    <span className="flex-shrink-0 text-sm font-bold text-neutral-900">
-                      {formatIDR(payment.amountIdr)}
-                    </span>
-                  </div>
-                  {/* Tombol aksi — client component */}
-                  <PembayaranActionButtons pembayaranId={payment.id} />
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-
-      {/* Riwayat pembayaran (terverifikasi & ditolak) */}
-      {nonPendingPayments.length > 0 && (
-        <section aria-labelledby="history-heading" className="mb-8">
-          <h2
-            id="history-heading"
-            className="mb-3 text-base font-bold text-neutral-900"
-          >
-            Riwayat Pembayaran
-          </h2>
-          <ul className="flex flex-col gap-2">
-            {nonPendingPayments.map((payment) => {
-              const siswa = getSiswa().find((s) => s.id === payment.siswaId);
-              const pkg = getPackageById(payment.packageId);
-              const isVerified = payment.status === "terverifikasi";
-              return (
-                <li
-                  key={payment.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white p-4"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-neutral-900">
-                      {siswa?.fullName ?? "Siswa tidak dikenal"}
-                    </p>
-                    <p className="mt-0.5 truncate text-xs text-neutral-500">
-                      {pkg.name} · {payment.method.toUpperCase()} ·{" "}
-                      {payment.createdAt}
-                    </p>
-                  </div>
-                  <div className="flex flex-shrink-0 flex-col items-end gap-1">
-                    <span className="text-sm font-bold text-neutral-900">
-                      {formatIDR(payment.amountIdr)}
-                    </span>
-                    <span
-                      className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${
-                        isVerified
-                          ? "bg-green-100 text-green-700"
-                          : "bg-accent/10 text-accent"
-                      }`}
-                    >
-                      {PAYMENT_STATUS_LABEL[payment.status] ?? payment.status}
-                    </span>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-
-      <section aria-labelledby="siswa-heading">
-        <h2
-          id="siswa-heading"
-          className="mb-3 text-base font-bold text-neutral-900"
-        >
-          Siswa Terbaru
-        </h2>
-        <ul className="flex flex-col gap-2">
-          {recentSiswa.map((siswa) => {
-            const pkg = getPackageById(siswa.packageId);
-            return (
-              <li
-                key={siswa.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white p-4"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-neutral-900">
-                    {siswa.fullName}
-                  </p>
-                  <p className="mt-0.5 truncate text-xs text-neutral-500">
-                    {pkg.name} · terdaftar {siswa.createdAt}
-                  </p>
-                </div>
-                <span className="flex-shrink-0 rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
-                  {ENROLLMENT_LABEL[siswa.enrollmentStatus] ??
-                    siswa.enrollmentStatus}
+            hint={
+              <span className="flex flex-col gap-0.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-1.5">
+                <span className="whitespace-nowrap">{aktifSiswaCount} aktif</span>
+                <span className="hidden sm:inline" aria-hidden="true">
+                  ·
                 </span>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      {/* Navigasi cepat ke halaman kelola */}
-      <section aria-labelledby="kelola-heading" className="mb-8">
-        <h2
-          id="kelola-heading"
-          className="mb-3 text-base font-bold text-neutral-900"
-        >
-          Kelola
-        </h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Link
-            href="/admin/siswa"
-            className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm font-semibold text-neutral-900 transition hover:border-primary/30 hover:bg-primary/5"
-          >
-            <svg className="h-4 w-4 flex-shrink-0 text-primary" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            Data Siswa
-          </Link>
-          <Link
-            href="/admin/jadwal-instruktur"
-            className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm font-semibold text-neutral-900 transition hover:border-primary/30 hover:bg-primary/5"
-          >
-            <svg className="h-4 w-4 flex-shrink-0 text-primary" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            Jadwal Instruktur
-          </Link>
-          <Link
-            href="/admin/jadwal-siswa"
-            className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm font-semibold text-neutral-900 transition hover:border-primary/30 hover:bg-primary/5"
-          >
-            <svg className="h-4 w-4 flex-shrink-0 text-primary" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-            </svg>
-            Jadwal Siswa
-          </Link>
-          <Link
-            href="/admin/ekspor"
-            className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm font-semibold text-neutral-900 transition hover:border-primary/30 hover:bg-primary/5"
-          >
-            <svg className="h-4 w-4 flex-shrink-0 text-primary" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            Ekspor Excel
-          </Link>
+                <span className="whitespace-nowrap">
+                  {menungguSiswaCount} menunggu
+                </span>
+                <span className="hidden sm:inline" aria-hidden="true">
+                  ·
+                </span>
+                <span className="whitespace-nowrap">
+                  {selesaiSiswaCount} selesai
+                </span>
+              </span>
+            }
+            accent="primary"
+          />
+          <StatTile
+            label="Instruktur"
+            value={summary.totalInstruktur}
+            hint={`aktif di ${branchCount} cabang`}
+          />
+          <StatTile
+            label="Slot Aktif"
+            value={terjadwalCount + tersediaCount}
+            hint={
+              <span className="flex flex-col gap-0.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-1.5">
+                <span className="whitespace-nowrap">
+                  {terjadwalCount} terjadwal
+                </span>
+                <span className="hidden sm:inline" aria-hidden="true">
+                  ·
+                </span>
+                <span className="whitespace-nowrap">
+                  {tersediaCount} tersedia
+                </span>
+              </span>
+            }
+          />
+          <StatTile
+            label="Verifikasi"
+            value={summary.pembayaranMenungguKonfirmasi}
+            hint="pembayaran menunggu cek"
+            accent={
+              summary.pembayaranMenungguKonfirmasi > 0 ? "warning" : "neutral"
+            }
+          />
         </div>
       </section>
 
-      <footer className="mt-10 border-t border-neutral-200 pt-6">
-        <Link
-          href="/"
-          className="text-sm font-medium text-primary hover:text-primary-dark"
-        >
-          ← Kembali ke beranda
-        </Link>
-      </footer>
-    </main>
+      {/* Main 2-column operational workspace */}
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1.12fr_0.88fr]">
+        {/* Left: Payments queue & history */}
+        <div className="flex flex-col gap-8">
+          <section aria-labelledby="pending-heading">
+            <div className="mb-3 flex min-h-11 sm:min-h-9 items-center justify-between gap-2">
+              <h2
+                id="pending-heading"
+                className="scroll-mt-24 font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900"
+              >
+                Antrean Pembayaran
+              </h2>
+              <StatusBadge
+                tone={pendingPayments.length > 0 ? "warning" : "neutral"}
+                dot
+              >
+                {pendingPayments.length} antrean
+              </StatusBadge>
+            </div>
+
+            {pendingPayments.length === 0 ? (
+              <EmptyState description="Tidak ada pembayaran menunggu konfirmasi." />
+            ) : (
+              <ul className="flex flex-col gap-3.5">
+                {pendingPayments.map((payment) => {
+                  const siswa = allSiswa.find(
+                    (s) => s.id === payment.siswaId,
+                  );
+                  const pkg = getPackageById(payment.packageId);
+                  return (
+                    <li
+                      key={payment.id}
+                      className={cardClasses("warning-outline", "p-5")}
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          {siswa ? (
+                            <Link
+                              href={`/admin/siswa/${siswa.id}`}
+                              className={`rounded-sm text-base font-bold text-neutral-900 hover:text-primary-dark hover:underline ${FOCUS_RING.light}`}
+                            >
+                              {siswa.fullName}
+                            </Link>
+                          ) : (
+                            <p className="text-base font-bold text-neutral-900">
+                              Siswa tidak dikenal
+                            </p>
+                          )}
+                          <p className="mt-1 text-[13px] leading-snug text-neutral-700">
+                            {pkg.name}
+                          </p>
+                          <p className="mt-0.5 text-[13px] text-neutral-600">
+                            {formatPaymentMethod(payment.method)} ·{" "}
+                            {formatDate(payment.createdAt)}
+                          </p>
+                        </div>
+                        <span className="flex-shrink-0 font-display text-2xl font-bold leading-none tabular-nums text-neutral-900">
+                          {formatIDR(payment.amountIdr)}
+                        </span>
+                      </div>
+                      <PembayaranActionButtons pembayaranId={payment.id} />
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          {nonPendingPayments.length > 0 ? (
+            <section aria-labelledby="history-heading">
+              <h2
+                id="history-heading"
+                className="mb-3 font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900"
+              >
+                Riwayat Pembayaran
+              </h2>
+              <ul className="flex flex-col gap-3">
+                {nonPendingPayments.map((payment) => {
+                  const siswa = allSiswa.find(
+                    (s) => s.id === payment.siswaId,
+                  );
+                  const pkg = getPackageById(payment.packageId);
+                  const payUi = getPaymentStatusUI(payment.status);
+                  return (
+                    <li
+                      key={payment.id}
+                      className={cardClasses(
+                        "default",
+                        "flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5",
+                      )}
+                    >
+                      <div className="min-w-0">
+                        {siswa ? (
+                          <Link
+                            href={`/admin/siswa/${siswa.id}`}
+                            className={`rounded-sm text-sm font-bold text-neutral-900 hover:text-primary-dark hover:underline ${FOCUS_RING.light}`}
+                          >
+                            {siswa.fullName}
+                          </Link>
+                        ) : (
+                          <p className="text-sm font-bold text-neutral-900">
+                            Siswa tidak dikenal
+                          </p>
+                        )}
+                        <p className="mt-0.5 text-[13px] text-neutral-700">
+                          {pkg.name}
+                        </p>
+                        <p className="mt-0.5 text-[13px] text-neutral-600">
+                          {formatPaymentMethod(payment.method)} ·{" "}
+                          {formatDate(payment.createdAt)}
+                        </p>
+                      </div>
+                      <div className="flex flex-shrink-0 flex-col items-end gap-1.5">
+                        <span className="font-display text-xl font-bold leading-none tabular-nums text-neutral-900">
+                          {formatIDR(payment.amountIdr)}
+                        </span>
+                        <StatusBadge tone={payUi.tone} dot>
+                          {payUi.label}
+                        </StatusBadge>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ) : null}
+        </div>
+
+        {/* Right: Recent students (canonical semantic StatusBadges) + Quick module links */}
+        <div className="flex flex-col gap-8">
+          <section aria-labelledby="siswa-heading">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h2
+                id="siswa-heading"
+                className="font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900"
+              >
+                Siswa Terbaru
+              </h2>
+              <Link
+                href="/admin/siswa"
+                className={`inline-flex min-h-11 sm:min-h-9 items-center gap-1 rounded-md px-1 text-[13px] font-semibold text-primary-dark hover:text-primary hover:underline ${FOCUS_RING.light}`}
+              >
+                Lihat semua <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+            <ul className="flex flex-col gap-2.5">
+              {recentSiswa.map((siswa) => {
+                const pkg = getPackageById(siswa.packageId);
+                const bookedCount = getSesiBySiswa(siswa.id).filter(
+                  (s) => s.status === "dipesan",
+                ).length;
+                const effectiveStatus = resolveEffectiveEnrollmentStatus(
+                  siswa.enrollmentStatus,
+                  {
+                    bookedSesiCount: bookedCount,
+                    hasPendingPayment: pendingSiswaIds.has(siswa.id),
+                  },
+                );
+                const statusUi = getEnrollmentStatusUI(effectiveStatus);
+                return (
+                  <li key={siswa.id}>
+                    <Link
+                      href={`/admin/siswa/${siswa.id}`}
+                      className={`${cardClasses("interactive", "flex items-start justify-between gap-3 p-4")} ${FOCUS_RING.light}`}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-neutral-900">
+                          {siswa.fullName}
+                        </p>
+                        <p className="mt-0.5 text-[13px] text-neutral-700">
+                          {pkg.name}
+                        </p>
+                        <p className="mt-0.5 text-[13px] text-neutral-600">
+                          Daftar {formatDate(siswa.createdAt)}
+                        </p>
+                      </div>
+                      <StatusBadge
+                        tone={statusUi.tone}
+                        dot
+                        className="flex-shrink-0"
+                      >
+                        {statusUi.label}
+                      </StatusBadge>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+
+          <section aria-labelledby="kelola-heading">
+            <h2
+              id="kelola-heading"
+              className="mb-3 font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900"
+            >
+              Kelola Cepat
+            </h2>
+            <div className="grid grid-cols-2 gap-3">
+              {(
+                [
+                  ["/admin/siswa", "Data Siswa"],
+                  ["/admin/jadwal-instruktur", "Jadwal Instruktur"],
+                  ["/admin/jadwal-siswa", "Jadwal Siswa"],
+                  ["/admin/ekspor", "Ekspor Excel"],
+                ] as const
+              ).map(([href, label]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className={`${cardClasses("interactive", "flex min-h-12 items-center justify-between gap-2 px-4 py-3 text-sm font-semibold text-neutral-900 hover:text-primary-dark")} ${FOCUS_RING.light}`}
+                >
+                  <span>{label}</span>
+                  <span aria-hidden="true" className="text-primary-dark">
+                    →
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
   );
 }

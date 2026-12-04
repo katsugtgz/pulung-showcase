@@ -1,128 +1,121 @@
 import Link from "next/link";
 import { getClusters } from "@/lib/catalog-data";
 import { InstagramIcon, WhatsappIcon } from "@/components/landing/icons";
+import { BrandWordmark } from "@/components/ui";
+import { FOCUS_RING } from "@/lib/ui";
 
-/*
- * Footer — identitas bisnis, kluster admin (WhatsApp + IG), dan kredit demo.
- * Data kluster dari catalog-data; TIDAK ada hardcode nomor/IG di JSX.
- *
- * Redesign "rambu": neutral-900 asphalt. Wordmark plate lockup sama dengan
- * Hero (ADR-004, huruf display kondensasi). Kartu kluster memakai strip kiri
- * marka putus-putus, label kecil bergaya patok. Anchor nav paritas Header.
- */
 const FOOTER_NAV: ReadonlyArray<{ href: string; label: string }> = [
+  { href: "#cara-kerja", label: "Cara Kerja" },
   { href: "#packages", label: "Paket" },
   { href: "#lokasi", label: "Lokasi" },
   { href: "#faq", label: "FAQ" },
 ];
 
+function splitClusterRegion(region: string): { title: string; areas?: string } {
+  const match = region.match(/^([^(]+?)\s*\(([^)]+)\)$/);
+  if (!match) return { title: region };
+  return {
+    title: match[1].trim(),
+    areas: match[2]
+      .split(/[\/,]/)
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .join(" · "),
+  };
+}
+
+/*
+ * Footer — anchored on bg-primary-dark (#185A99), remaining cleanly inside
+ * design-contract §5's primary dark polarity (zero 4th dark charcoal band).
+ */
 export function Footer() {
   const clusters = getClusters();
 
   return (
-    <footer className="relative bg-neutral-900 px-6 pb-8 pt-14 text-neutral-300 lg:px-8 lg:pt-20">
-      {/* Dashed road marking across the top of the footer field */}
-      <div
-        aria-hidden="true"
-        className="road-line-x pointer-events-none absolute left-0 right-0 top-3 opacity-25 [--road-color:#fff]"
-      />
-
+    <footer className="border-t border-white/20 bg-primary-dark px-4 pb-10 pt-14 text-white sm:px-6 lg:px-8 lg:pt-16">
       <div className="mx-auto max-w-md lg:max-w-7xl">
-        {/*
-         * Identitas — wordmark plate lockup (ADR-004): plate putih, badge P
-         * merah, teks display kondensasi. Merah di atas putih ~5:1 (WCAG
-         * large-text lulus).
-         */}
-        <div className="mb-8 flex flex-col items-center gap-3 text-center">
-          <div className="inline-flex select-none items-center gap-2.5 rounded-lg bg-white py-1.5 pl-2 pr-5 shadow-lg shadow-black/30 ring-1 ring-black/5">
-            <span
-              aria-hidden="true"
-              className="flex h-7 w-7 items-center justify-center rounded-md bg-accent font-display text-sm font-bold text-white"
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[0.85fr_1.45fr] lg:items-start">
+          {/* Brand column */}
+          <div className="flex flex-col items-start text-left">
+            <BrandWordmark size="md" surface="dark" />
+            <p className="mt-4 font-display text-sm font-semibold uppercase tracking-[0.16em] text-white">
+              Kursus Mengemudi Surabaya
+            </p>
+            <p className="mt-1.5 text-sm leading-relaxed text-white/90">
+              Safe Drive Training · Berdiri sejak 2000
+            </p>
+
+            {/* Footer nav — visible across mobile & desktop with >=44px targets */}
+            <nav
+              aria-label="Navigasi kaki halaman"
+              className="mt-5 flex flex-wrap gap-x-5 gap-y-1"
             >
-              P
-            </span>
-            <span className="font-display text-2xl font-semibold uppercase tracking-[0.14em] text-neutral-900 lg:text-3xl">
-              PULUNG
-            </span>
+              {FOOTER_NAV.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`inline-flex min-h-11 items-center rounded-md text-sm font-semibold text-white/95 underline-offset-4 transition hover:text-white hover:underline ${FOCUS_RING.dark}`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
           </div>
-          <p className="font-display text-sm font-semibold uppercase tracking-[0.2em] text-neutral-400">
-            Kursus Mengemudi
-          </p>
-          <p className="text-sm text-neutral-400">
-            Safe Drive Training &middot; Berdiri sejak 2000 &middot; Surabaya
-          </p>
-        </div>
 
-        {/*
-         * Anchor nav — paritas dengan Header, hanya desktop.
-         */}
-        <nav
-          aria-label="Navigasi kaki halaman"
-          className="mb-8 hidden justify-center gap-6 lg:flex"
-        >
-          {FOOTER_NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-md px-1 py-2 text-sm font-medium text-neutral-300 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-900"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-
-        {/*
-         * Kontak admin per kluster — semua nomor/IG dari getClusters().
-         * Kartu dengan strip marka putus-putus kiri + nomor display besar.
-         */}
-        <div className="mb-8 grid gap-4 lg:grid-cols-2">
-          {clusters.map((cluster) => (
-            <div
-              key={cluster.id}
-              className="relative overflow-hidden rounded-lg bg-neutral-800 p-5 ring-1 ring-neutral-700/60"
-            >
-              <span
-                aria-hidden="true"
-                className="road-line-y absolute bottom-4 left-0 top-4 [--road-color:var(--color-primary)]"
-              />
-              <div className="pl-4">
-                <p className="font-display text-lg font-bold uppercase tracking-wide text-white">
-                  {cluster.region}
-                </p>
-                <div className="mt-3 flex flex-col gap-1 text-sm">
-                  <a
-                    href={`https://wa.me/${cluster.whatsapp.replace(/\D+/g, "")}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex w-fit items-center gap-2 rounded-md py-2.5 font-display text-base font-semibold tracking-wide text-neutral-200 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-800"
-                  >
-                    <WhatsappIcon className="h-4 w-4" />
-                    <span>{cluster.whatsapp}</span>
-                  </a>
-                  <a
-                    href={`https://instagram.com/${cluster.instagram.replace("@", "")}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex w-fit items-center gap-2 rounded-md py-2.5 text-neutral-300 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-800"
-                  >
-                    <InstagramIcon className="h-4 w-4" />
-                    <span>{cluster.instagram}</span>
-                  </a>
+          {/* Cluster admin directory — crisp solid borders & 2-line hierarchy */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {clusters.map((cluster) => {
+              const { title, areas } = splitClusterRegion(cluster.region);
+              return (
+                <div
+                  key={cluster.id}
+                  className="rounded-2xl border border-white/25 bg-primary/45 p-5"
+                >
+                  <p className="font-display text-lg font-bold uppercase leading-snug tracking-[0.02em] text-white">
+                    {title}
+                  </p>
+                  {areas ? (
+                    <p className="mt-1 text-sm text-white/90">{areas}</p>
+                  ) : null}
+                  <div className="mt-3.5 flex flex-col gap-1 text-sm">
+                    <a
+                      href={`https://wa.me/${cluster.whatsapp.replace(/\D+/g, "")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`inline-flex min-h-11 w-fit items-center gap-2.5 rounded-lg py-1.5 font-display text-base font-semibold tracking-wide text-white transition hover:underline ${FOCUS_RING.dark}`}
+                    >
+                      <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md border border-white/30 bg-[#075E54] text-white">
+                        <WhatsappIcon className="h-4 w-4" />
+                      </span>
+                      <span>{cluster.whatsapp}</span>
+                    </a>
+                    <a
+                      href={`https://instagram.com/${cluster.instagram.replace("@", "")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`inline-flex min-h-11 w-fit items-center gap-2.5 rounded-lg py-1.5 text-white/95 transition hover:text-white hover:underline ${FOCUS_RING.dark}`}
+                    >
+                      <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md border border-white/30 bg-primary-dark text-white">
+                        <InstagramIcon className="h-4 w-4" />
+                      </span>
+                      <span>{cluster.instagram}</span>
+                    </a>
+                  </div>
                 </div>
-              </div>
-            </div>
-          ))}
+              );
+            })}
+          </div>
         </div>
 
-        {/* Akreditasi */}
-        <div className="mb-6 border-t border-neutral-800 pt-4 text-center text-xs uppercase tracking-widest text-neutral-400">
-          <p>Terdaftar KORLANTAS POLRI &amp; Dishub Surabaya</p>
+        {/* Bottom bar: accreditation & credit */}
+        <div className="mt-10 flex flex-col items-start justify-between gap-2 border-t border-white/20 pt-6 text-[13px] text-white/90 sm:flex-row sm:items-center">
+          <p className="font-semibold uppercase tracking-widest text-white">
+            Terdaftar KORLANTAS POLRI &amp; Dishub Surabaya
+          </p>
+          <p>
+            Demo oleh <span className="font-semibold text-white">RW Dev</span>
+          </p>
         </div>
-
-        {/* Kredit */}
-        <p className="text-center text-xs text-neutral-400">
-          Demo oleh <span className="font-semibold text-neutral-300">RW Dev</span>
-        </p>
       </div>
     </footer>
   );

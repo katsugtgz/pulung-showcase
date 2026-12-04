@@ -19,10 +19,9 @@ afterEach(cleanup);
 describe("Header navigation contract", () => {
   it("renders the PULUNG wordmark link to / (the landing root)", () => {
     render(<Header />);
-    // aria-label = "P PULUNG — beranda" matches visible text "P" + "PULUNG"
-    // (Lighthouse label-content-name-mismatch: accessible name must begin
-    // with the full visible text content, including the badge letter).
-    const wordmark = screen.getByLabelText("P PULUNG — beranda");
+    // aria-label = "PULUNG — beranda" matches visible text "PULUNG" (ADR-004:
+    // pure typography wordmark with zero invented monogram/emblem).
+    const wordmark = screen.getByLabelText("PULUNG — beranda");
     expect(wordmark).toHaveAttribute("href", "/");
   });
 
@@ -49,17 +48,16 @@ describe("Header navigation contract", () => {
   });
 
   /*
-   * DOM-order check — anchors in navigation MUST appear in the spec order
-   * (Paket → Cara Kerja → Lokasi → FAQ) so screen-reader traversal matches
-   * the visual reading order. A future refactor that re-sorts the array or
-   * adds a new anchor in the wrong slot should fail this test.
+   * DOM-order check — anchors in navigation MUST appear in page scroll order
+   * (Cara Kerja → Paket → Lokasi → FAQ) so screen-reader traversal matches
+   * the visual reading and vertical section order.
    */
-  it("renders anchors in spec order: Paket → Cara Kerja → Lokasi → FAQ", () => {
+  it("renders anchors in page scroll order: Cara Kerja → Paket → Lokasi → FAQ", () => {
     render(<Header />);
     const nav = screen.getByRole("navigation", { name: "Navigasi utama" });
     const anchors = within(nav).getAllByRole("link");
     const labels = anchors.map((a) => a.textContent?.trim() ?? "");
-    expect(labels).toEqual(["Paket", "Cara Kerja", "Lokasi", "FAQ"]);
+    expect(labels).toEqual(["Cara Kerja", "Paket", "Lokasi", "FAQ"]);
   });
 
   /*

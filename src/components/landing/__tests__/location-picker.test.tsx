@@ -89,7 +89,9 @@ describe("LocationPicker", () => {
       expect(item).toHaveAttribute("hidden");
     }
     expect(
-      screen.getByText("Pilih klaster area di atas untuk melihat cabang yang tersedia."),
+      screen.getByText(
+        "Pilih klaster area terlebih dahulu untuk melihat cabang yang tersedia.",
+      ),
     ).toBeInTheDocument();
   });
 
@@ -232,17 +234,8 @@ describe("LocationPicker", () => {
     }
   });
 
-  it("keeps car_suroboyo and hides the requested Suramadu divider", () => {
+  it("keeps Step 3 free of decorative cartoon raster stickers (design contract §8)", () => {
     const { container } = render(<LocationPicker />);
-
-    // car_suroboyo floating decorator
-    const suroboyoImg = container.querySelector('img[src*="car_suroboyo.jpg"]') as HTMLImageElement;
-    expect(suroboyoImg).toBeInTheDocument();
-    expect(suroboyoImg.alt).toBe("");
-    expect(suroboyoImg.closest('[aria-hidden="true"]')).not.toBeNull();
-
-    expect(
-      container.querySelector('img[src*="car_suramadu.jpg"]'),
-    ).not.toBeInTheDocument();
+    expect(container.querySelectorAll('img[src*="stickers"]')).toHaveLength(0);
   });
 });

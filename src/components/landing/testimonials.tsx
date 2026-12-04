@@ -1,37 +1,39 @@
+import Image from "next/image";
 import {
   getSectionBody,
   getSectionHeader,
   getTestimonials,
 } from "@/lib/copy";
+import type { TestimonialEntry } from "@/lib/copy";
 import { getMapsRating } from "@/lib/maps-reviews";
 import { PretextText } from "@/components/pretext-text";
-import Image from "next/image";
 import { StarIcon } from "@/components/landing/icons";
-import type { TestimonialEntry } from "@/lib/copy";
-import { getSticker } from "@/lib/illustrations";
-
-/*
- * Testimoni — header + body dari @/lib/copy; entri adalah ulasan Google Maps
- * ASLI (verbatim) dari snapshot SerpAPI (@/lib/maps-reviews). Rating dihitung
- * dari snapshot (rata-rata tertimbang tiga cabang) — tidak ada angka hardcode.
- *
- * Redesign "rambu": heading + rating summary rata kiri (bukan center),
- * angka rating oversized display kondensasi dengan sinyal marka garis bawah.
- * Kartu ulasan = kartu putih flat dengan sisi kiri marka solid biru tipis
- * (pengganti border seragam); tetap figure/blockquote/figcaption + tanpa
- * klaim verifikasi karangan (story #25/#26). Kontrak teks ratingLabel
- * standalone + "dari X ulasan Google" dipertahankan.
- */
+import { SectionHeader } from "@/components/ui";
 
 function initialsOf(name: string): string {
   return name.trim().charAt(0).toUpperCase() || "?";
 }
 
-function TestimonialCard({ entry }: { entry: TestimonialEntry }) {
+const AVATAR_TONES = [
+  "bg-primary text-white",
+  "bg-primary-dark text-white",
+  "bg-neutral-800 text-white",
+] as const;
+
+function TestimonialCard({
+  entry,
+  index,
+}: {
+  entry: TestimonialEntry;
+  index: number;
+}) {
+  const avatarTone = AVATAR_TONES[index % AVATAR_TONES.length];
+  const needsCapitalize = entry.name === entry.name.toLowerCase();
+
   return (
-    <figure className="flex h-full flex-col border-l-4 border-primary bg-white p-5 shadow-sm">
+    <figure className="flex h-full flex-col rounded-2xl border border-neutral-200 bg-neutral-50/75 p-6 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:bg-white hover:shadow-md">
       <div
-        className="flex items-center gap-0.5 text-accent"
+        className="flex items-center gap-0.5 text-amber-600"
         role="img"
         aria-label="5 dari 5 bintang"
       >
@@ -40,51 +42,44 @@ function TestimonialCard({ entry }: { entry: TestimonialEntry }) {
         ))}
       </div>
 
-      {/*
-       * line-clamp-6: figcaption tetap terlihat di mobile; kutipan penuh
-       * tetap di DOM (verbatim rule dipertahankan).
-       */}
-      <blockquote className="mt-3 line-clamp-6 text-sm leading-relaxed text-neutral-700">
+      {/* Verbatim curated concise 5-star review — generous bottom gap prevents divider collision */}
+      <blockquote className="mb-5 mt-3.5 text-sm leading-relaxed text-neutral-800 text-pretty">
         &ldquo;{entry.quote}&rdquo;
       </blockquote>
 
-      <figcaption className="mt-auto flex items-center gap-3 border-t border-neutral-100 pt-4">
+      <figcaption className="mt-auto flex items-center gap-3 border-t border-neutral-200/80 pt-4">
         <span
           aria-hidden="true"
-          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-md bg-primary font-display text-lg font-semibold text-white"
+          className={`flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg font-display text-lg font-bold ${avatarTone}`}
         >
           {initialsOf(entry.name)}
         </span>
         <div className="min-w-0 flex-1">
           <PretextText
             text={entry.name}
-            font="600 16px Inter, ui-sans-serif, system-ui, sans-serif"
-            lineHeight={24}
+            font="600 14px Inter, ui-sans-serif, system-ui, sans-serif"
+            lineHeight={20}
             maxLines={2}
-            className="font-semibold text-neutral-900"
-            fallbackClassName="truncate font-semibold text-neutral-900"
+            className={`text-sm font-semibold text-neutral-900 ${needsCapitalize ? "capitalize" : ""}`}
+            fallbackClassName={`truncate text-sm font-semibold text-neutral-900 ${needsCapitalize ? "capitalize" : ""}`}
           />
-          {entry.context && (
+          {entry.context ? (
             <PretextText
               text={entry.context}
-              font="400 12px Inter, ui-sans-serif, system-ui, sans-serif"
-              lineHeight={16}
+              font="400 13px Inter, ui-sans-serif, system-ui, sans-serif"
+              lineHeight={18}
               maxLines={2}
-              className="text-xs text-neutral-500"
-              fallbackClassName="truncate text-xs text-neutral-500"
+              className="text-[13px] text-neutral-600"
+              fallbackClassName="truncate text-[13px] text-neutral-600"
             />
-          )}
+          ) : null}
         </div>
         <span
+          role="img"
           aria-label="Sumber: Google"
-          className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md bg-white ring-1 ring-neutral-200"
+          className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-white"
         >
-          <Image
-            src="/images/google-g.svg"
-            alt=""
-            width={15}
-            height={16}
-          />
+          <Image src="/images/google-g.svg" alt="" width={16} height={17} />
         </span>
       </figcaption>
     </figure>
@@ -98,110 +93,69 @@ export function Testimonials() {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   });
-  const instructorStudent = getSticker("instructor_student");
-  const roundaboutSign = getSticker("roundabout_sign");
 
   return (
     <section
       aria-labelledby="testimoni-heading"
-      className="bg-neutral-50 px-6 py-12 lg:px-8 lg:py-20"
+      className="border-y border-neutral-200 bg-white px-4 py-14 sm:px-6 lg:px-8 lg:py-20"
     >
-      <div className="relative mx-auto max-w-md md:max-w-5xl lg:max-w-7xl">
-        {/* Floating sticker decorator - roundabout_sign (decorative) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none hidden select-none lg:absolute lg:-right-16 lg:bottom-10 lg:block lg:h-20 lg:w-20 lg:rotate-12"
-        >
-          <div className="relative h-full w-full overflow-hidden rounded-2xl border border-neutral-200 bg-white p-0.5 shadow-md">
-            <Image
-              src={roundaboutSign.src}
-              alt=""
-              fill
-              sizes="80px"
-              className="object-cover"
-            />
-          </div>
-        </div>
+      <div className="mx-auto max-w-md md:max-w-5xl lg:max-w-7xl">
+        {/* Header + cohesive Google Rating summary badge aligned cleanly to heading */}
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <SectionHeader
+            id="testimoni-heading"
+            eyebrow="Ulasan Alumni"
+            title={getSectionHeader("testimonials")}
+          />
 
-        <h2
-          id="testimoni-heading"
-          className="font-display text-3xl font-semibold uppercase leading-none tracking-tight text-neutral-900 lg:text-4xl"
-        >
-          {getSectionHeader("testimonials")}
-        </h2>
-
-        {/*
-         * Rating summary — patok kilometer: angka display besar + bintang +
-         * badge Google, rata kiri dengan marka putus-putus pendek di bawah.
-         * Kontrak teks lama dipertahankan (ratingLabel standalone dan
-         * "dari X ulasan Google" sebagai satu node teks — lihat __tests__).
-         */}
-        <div className="mt-6 flex flex-col items-start gap-6 sm:flex-row sm:items-center">
-          <div className="flex items-baseline gap-3">
-            <span className="font-display text-6xl font-semibold leading-none tracking-tight text-neutral-900 lg:text-7xl">
+          <div className="inline-flex w-fit items-center gap-4 rounded-2xl border border-neutral-200 bg-neutral-50 px-5 py-3.5 shadow-xs">
+            <span className="font-display text-5xl font-bold leading-none tracking-[0.01em] tabular-nums text-neutral-900">
               {ratingLabel}
             </span>
-            <div className="flex flex-col gap-1.5">
-              <div
-                className="flex items-center gap-0.5 text-accent"
-                aria-hidden="true"
-              >
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <StarIcon key={i} className="h-4 w-4" />
-                ))}
+            <div className="h-10 w-px bg-neutral-300" aria-hidden="true" />
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center gap-1.5">
+                <div
+                  className="flex items-center gap-0.5 text-amber-600"
+                  aria-hidden="true"
+                >
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <StarIcon key={i} className="h-4 w-4" />
+                  ))}
+                </div>
+                <span
+                  role="img"
+                  aria-label="Sumber: Google"
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-md border border-neutral-200 bg-white"
+                >
+                  <Image
+                    src="/images/google-g.svg"
+                    alt=""
+                    width={13}
+                    height={14}
+                  />
+                </span>
               </div>
-              <span
-                aria-label="Sumber: Google"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-white ring-1 ring-neutral-200"
-              >
-                <Image
-                  src="/images/google-g.svg"
-                  alt=""
-                  width={15}
-                  height={16}
-                />
-              </span>
+              <p className="text-[13px] font-semibold text-neutral-700">
+                dari {reviewCount} ulasan Google
+              </p>
             </div>
           </div>
-          <div
-            aria-hidden="true"
-            className="road-line-x w-24 [--road-color:var(--color-accent)]"
-          />
-          <p className="text-sm text-neutral-700">
-            <StarIcon className="mr-1 inline h-3 w-3 text-accent" aria-hidden="true" />
-            dari {reviewCount} ulasan Google
-          </p>
         </div>
 
         {testimonials.length > 0 ? (
-          <ul className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {testimonials.map((t) => (
+          <ul className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {testimonials.map((t, index) => (
               <li key={t.id} className="h-full">
-                <TestimonialCard entry={t} />
+                <TestimonialCard entry={t} index={index} />
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-4 rounded-lg border border-dashed border-neutral-300 bg-white/60 px-5 py-8 text-center text-sm italic leading-relaxed text-neutral-500">
+          <p className="mt-6 rounded-2xl border border-dashed border-neutral-400 bg-neutral-50 px-5 py-8 text-center text-sm italic leading-relaxed text-neutral-600">
             {getSectionBody("testimonials")}
           </p>
         )}
-
-        {/* Companion tile - instructor_student (informative) */}
-        <div className="mt-8 flex items-center gap-4 rounded-lg border border-neutral-200 bg-white p-4 shadow-sm">
-          <div className="relative h-16 w-16 select-none overflow-hidden rounded-md">
-            <Image
-              src={instructorStudent.src}
-              alt={instructorStudent.alt}
-              fill
-              sizes="64px"
-              className="object-cover"
-            />
-          </div>
-          <p className="font-display text-base font-semibold uppercase tracking-wide text-neutral-700">
-            Instruktur Ramah &amp; Sabar
-          </p>
-        </div>
       </div>
     </section>
   );
