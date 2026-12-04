@@ -5,19 +5,15 @@ import { getPackages, getPackageById } from "@/lib/catalog-data";
 import type { Package } from "@/lib/catalog-data";
 import { formatIDR } from "@/lib/format";
 import { getPembayaranBySiswa } from "@/lib/domain";
+import { Callout, PageHeader, StatusBadge } from "@/components/ui";
+import {
+  buttonClasses,
+  cardClasses,
+  FOCUS_RING,
+  getPaymentStatusUI,
+} from "@/lib/ui";
 import PayButton from "./PayButton";
 
-/*
- * Layar pembayaran QRIS (terlindungi). Menampilkan ringkasan pesanan, kode
- * QR statis (placeholder), dan UI yang disesuaikan berdasarkan status
- * pembayaran terkini dari domain store.
- *
- * Demo note: signed-in Clerk user dipetakan ke siswa seed "siswa-001" —
- * konvensi yang sama dengan (app)/app/page.tsx. Pengikatan ke Clerk userId
- * sesungguhnya adalah epik sesudahnya.
- */
-
-// Demo mapping: signed-in Clerk user → seed siswa "siswa-001".
 const DEMO_SISWA_ID = "siswa-001";
 
 type Params = { params: Promise<{ packageId: string }> };
@@ -45,85 +41,137 @@ export default async function PaymentPage({ params }: Params) {
     notFound();
   }
 
-  // Ambil status pembayaran terkini untuk siswa demo pada paket ini.
   const payments = getPembayaranBySiswa(DEMO_SISWA_ID).filter(
     (p) => p.packageId === packageId,
   );
   const latestPayment = payments[payments.length - 1];
   const paymentStatus = latestPayment?.status;
+  const statusUi = paymentStatus
+    ? getPaymentStatusUI(paymentStatus)
+    : { label: "Belum Dibayar", tone: "neutral" as const };
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-md bg-neutral-50 lg:max-w-3xl">
-      {/* Header */}
-      <header className="bg-primary px-5 pb-6 pt-8 text-white shadow-md lg:px-10 lg:pb-10 lg:pt-12">
-        <div className="flex items-center gap-3">
-          <Link
-            href={`/catalog/${pkg.id}`}
-            aria-label="Kembali ke detail paket"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-white/20 transition hover:bg-white/30"
+    <div className="flex flex-col gap-6">
+      <nav aria-label="Breadcrumb">
+        <Link
+          href={`/catalog/${pkg.id}`}
+          aria-label="Kembali ke Detail Paket"
+          className={`-ml-2 inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-primary-dark transition hover:bg-primary/10 hover:text-primary ${FOCUS_RING.light}`}
+        >
+          <svg
+            className="h-4 w-4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            viewBox="0 0 24 24"
+            aria-hidden="true"
           >
-            <svg
-              className="h-4 w-4 text-white"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M15 19l-7-7 7-7"
-              />
-            </svg>
-          </Link>
-          <h1 className="text-xl font-bold tracking-tight">Pembayaran QRIS</h1>
-        </div>
-      </header>
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M15 19l-7-7 7-7"
+            />
+          </svg>
+          Kembali ke Detail Paket
+        </Link>
+      </nav>
 
-      <div className="px-5 py-6 lg:px-10 lg:py-10">
-        {/* Ringkasan pesanan */}
-        <section className="mb-6">
-          <h2 className="mb-3 text-base font-bold text-neutral-900">
-            Ringkasan Pesanan
-          </h2>
-          <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
-            <dl className="flex flex-col gap-2 text-sm">
-              <div className="flex items-center justify-between">
-                <dt className="text-neutral-500">Paket</dt>
-                <dd className="font-semibold text-neutral-900">{pkg.name}</dd>
-              </div>
-              <div className="flex items-center justify-between">
-                <dt className="text-neutral-500">Jumlah Sesi</dt>
-                <dd className="font-semibold text-neutral-900">
-                  {pkg.sessionCount}x pertemuan
+      <PageHeader
+        eyebrow="Checkout Pendaftaran"
+        title="Pembayaran QRIS"
+        description="Selesaikan simulasi pembayaran QRIS untuk mengaktifkan akses jadwal dan Kartu Siswa di Portal Siswa."
+      />
+
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        {/* Left column: order summary + post-payment steps (balanced column height) */}
+        <div className="flex flex-col gap-6">
+          <section className={cardClasses("default", "p-6")}>
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <h2 className="font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900">
+                Ringkasan Pesanan
+              </h2>
+              <StatusBadge tone={statusUi.tone} dot>
+                {statusUi.label}
+              </StatusBadge>
+            </div>
+
+            <dl className="flex flex-col gap-3 text-sm">
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-neutral-600">Paket</dt>
+                <dd className="text-right font-semibold text-neutral-900">
+                  {pkg.name}
                 </dd>
               </div>
-              <div className="flex items-center justify-between border-t border-neutral-100 pt-2">
-                <dt className="text-neutral-500">Total Harga</dt>
-                <dd className="text-lg font-bold text-neutral-900">
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-neutral-600">Jumlah Sesi</dt>
+                <dd className="font-semibold tabular-nums text-neutral-900">
+                  {pkg.sessionCount}x pertemuan ({pkg.durationHours} jam)
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <dt className="text-neutral-600">Metode</dt>
+                <dd className="font-semibold text-neutral-900">QRIS (Demo)</dd>
+              </div>
+              <div className="flex items-center justify-between border-t border-neutral-200 pt-4">
+                <dt className="font-semibold text-neutral-800">Total Bayar</dt>
+                <dd className="font-display text-3xl font-bold leading-none tabular-nums text-neutral-900">
                   {formatIDR(pkg.priceIdr)}
                 </dd>
               </div>
             </dl>
-            <p className="mt-1 text-[10px] italic text-neutral-400">
-              *harga contoh — harga final dikonfirmasi admin via WhatsApp
-            </p>
-          </div>
-        </section>
 
-        {/* Status area — tampilan berbeda berdasarkan status pembayaran */}
-        {paymentStatus === "terverifikasi" ? (
-          /* Pembayaran sudah dikonfirmasi admin */
-          <section className="mb-6">
+            <p className="mt-3 text-[13px] italic text-neutral-600">
+              *harga contoh — harga final dikonfirmasi admin cabang via WhatsApp
+            </p>
+          </section>
+
+          <section className={cardClasses("default", "p-6")}>
+            <h2 className="font-display text-lg font-bold uppercase tracking-[0.02em] text-neutral-900">
+              Alur Setelah Pembayaran
+            </h2>
+            <ol className="mt-3.5 flex flex-col gap-3 text-sm text-neutral-700">
+              <li className="flex items-start gap-3">
+                <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md bg-primary font-display text-xs font-bold text-white">
+                  1
+                </span>
+                <span>
+                  Konfirmasi pembayaran demo agar status tercatat ke antrean
+                  admin cabang.
+                </span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md bg-primary font-display text-xs font-bold text-white">
+                  2
+                </span>
+                <span>
+                  Admin memverifikasi bukti pembayaran dan mengaktifkan akun
+                  kursusmu.
+                </span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-md bg-primary font-display text-xs font-bold text-white">
+                  3
+                </span>
+                <span>
+                  Pilih jadwal latihan, lalu unduh Kartu Siswa &amp; Invoice
+                  PDF.
+                </span>
+              </li>
+            </ol>
+          </section>
+        </div>
+
+        {/* Right column: QRIS or payment status */}
+        <section className={cardClasses("default", "p-6")}>
+          {paymentStatus === "terverifikasi" ? (
             <div
               role="status"
               aria-live="polite"
-              className="flex flex-col items-center gap-3 rounded-2xl border border-green-200 bg-green-50 p-6 text-center"
+              className="flex flex-col items-center gap-3 py-6 text-center"
             >
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-green-100">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
                 <svg
-                  className="h-7 w-7 text-green-600"
+                  className="h-7 w-7"
                   fill="currentColor"
                   viewBox="0 0 20 20"
                   aria-hidden="true"
@@ -135,35 +183,35 @@ export default async function PaymentPage({ params }: Params) {
                   />
                 </svg>
               </div>
-              <p className="text-base font-bold text-green-800">
+              <h2 className="font-display text-2xl font-bold uppercase tracking-[0.01em] text-emerald-900">
                 Pembayaran Terkonfirmasi
-              </p>
-              <p className="text-sm text-green-700">
-                Pembayaran Anda telah diverifikasi admin. Silakan cek dasbor
-                siswa untuk memilih jadwal kursus.
+              </h2>
+              <p className="max-w-sm text-sm leading-relaxed text-neutral-700">
+                Pembayaran kamu sudah diverifikasi admin. Cek Portal Siswa untuk
+                memilih jadwal kursus.
               </p>
               <Link
                 href="/app"
-                className="mt-1 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-dark"
+                className={buttonClasses({
+                  variant: "primary",
+                  className: "mt-2",
+                })}
               >
-                Ke Dasbor Siswa
+                Ke Portal Siswa
               </Link>
             </div>
-          </section>
-        ) : paymentStatus === "pending" ? (
-          /* Menunggu verifikasi admin */
-          <section className="mb-6">
+          ) : paymentStatus === "pending" ? (
             <div
               role="status"
               aria-live="polite"
-              className="flex flex-col items-center gap-3 rounded-2xl border border-primary/20 bg-primary/5 p-6 text-center"
+              className="flex flex-col items-center gap-3 py-6 text-center"
             >
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary-dark">
                 <svg
-                  className="h-6 w-6 text-primary"
+                  className="h-7 w-7"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth={1.5}
+                  strokeWidth={1.8}
                   viewBox="0 0 24 24"
                   aria-hidden="true"
                 >
@@ -174,84 +222,94 @@ export default async function PaymentPage({ params }: Params) {
                   />
                 </svg>
               </div>
-              <p className="text-base font-bold text-primary">
+              <h2 className="font-display text-2xl font-bold uppercase tracking-[0.01em] text-primary-dark">
                 Menunggu Konfirmasi Admin
-              </p>
-              <p className="text-sm text-neutral-600">
+              </h2>
+              <p className="max-w-sm text-sm leading-relaxed text-neutral-700">
                 Pembayaran QRIS kamu sedang dicek admin. Biasanya dikonfirmasi
                 cepat di jam kerja — tunggu sebentar ya.
               </p>
-              <p className="mt-1 text-xs text-neutral-500">
+              <p className="text-[13px] text-neutral-600">
                 Belum dikonfirmasi lama? Hubungi admin lewat WhatsApp.
               </p>
+              <Link
+                href="/app"
+                className={buttonClasses({
+                  variant: "outline",
+                  className: "mt-2",
+                })}
+              >
+                Pantau di Portal Siswa
+              </Link>
             </div>
-          </section>
-        ) : (
-          /* Belum ada pembayaran atau ditolak — tampilkan QR dan tombol bayar */
-          <>
-            {paymentStatus === "ditolak" && (
-              <section className="mb-6">
-                <div className="flex flex-col gap-2 rounded-2xl border border-accent/30 bg-accent/5 p-4">
-                  <p className="text-sm font-semibold text-accent">
-                    Pembayaran Ditolak
-                  </p>
-                  <p className="text-xs text-neutral-600">
-                    Pembayaran sebelumnya ditolak oleh admin. Silakan coba
-                    kembali dengan scan ulang QRIS di bawah.
+          ) : (
+            <div className="flex flex-col items-center">
+              {paymentStatus === "ditolak" ? (
+                <Callout
+                  tone="error"
+                  role="alert"
+                  title="Pembayaran Ditolak"
+                  className="mb-5 w-full"
+                >
+                  Pembayaran sebelumnya ditolak admin. Silakan coba kembali
+                  dengan konfirmasi ulang QRIS di bawah.
+                </Callout>
+              ) : null}
+
+              <div className="mb-4 flex w-full items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900">
+                    Scan Kode QRIS
+                  </h2>
+                  <p className="text-[13px] text-neutral-600">
+                    Merchant: Kursus Mengemudi Pulung
                   </p>
                 </div>
-              </section>
-            )}
+                <span className="rounded-md border border-neutral-300 bg-neutral-100 px-2.5 py-1 font-display text-xs font-semibold uppercase tracking-[0.12em] text-neutral-700">
+                  Contoh
+                </span>
+              </div>
 
-            {/* Kode QR */}
-            <section className="mb-6 flex flex-col items-center">
-              <div className="mb-4 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
+              {/* Single crisp QR container (zero nested triple-card boxes) */}
+              <div className="flex w-full justify-center rounded-xl border border-neutral-200 bg-neutral-50 p-5">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/qris-placeholder.svg"
-                  alt="Kode QRIS placeholder untuk pembayaran demo"
-                  className="h-56 w-56"
-                  width={224}
-                  height={224}
+                  alt="Kode QRIS contoh untuk simulasi pembayaran demo Kursus Mengemudi Pulung"
+                  className="h-52 w-52 rounded-lg bg-white p-2 shadow-xs"
+                  width={208}
+                  height={208}
                 />
               </div>
 
-              <p className="text-xs text-neutral-500">Total Pembayaran</p>
-              <p className="text-2xl font-bold text-neutral-900">
-                {formatIDR(pkg.priceIdr)}
+              <p className="mt-4 max-w-sm text-center text-sm leading-relaxed text-neutral-700 text-pretty">
+                Scan QRIS di atas dengan aplikasi mobile banking atau e&#8209;wallet
+                kamu, lalu klik tombol konfirmasi di bawah.
               </p>
 
-              <p className="mt-3 text-center text-sm text-neutral-600">
-                Scan QRIS di atas menggunakan aplikasi mobile banking atau
-                e-wallet Anda.
-              </p>
-              <p className="mt-1 text-center text-xs font-medium text-accent">
-                (Demo — pembayaran tidak benar-benar diproses)
-              </p>
-            </section>
+              <Callout
+                tone="info"
+                title="Simulasi Pembayaran Demo"
+                className="mt-4 w-full"
+              >
+                Tidak ada dana yang ditarik — tombol di bawah hanya mensimulasikan
+                pengiriman bukti bayar ke antrean admin.
+              </Callout>
 
-            {/* Tombol bayar */}
-            <section className="mb-4">
-              <PayButton
-                packageId={pkg.id}
-                label={
-                  paymentStatus === "ditolak"
-                    ? "Coba Lagi dengan QRIS"
-                    : "Bayar dengan QRIS"
-                }
-              />
-            </section>
-          </>
-        )}
-
-        {/* Tautan kembali */}
-        <Link
-          href={`/catalog/${pkg.id}`}
-          className="block text-center text-sm font-medium text-primary underline-offset-2 hover:underline"
-        >
-          Kembali ke detail paket
-        </Link>
+              <div className="mt-5 w-full">
+                <PayButton
+                  packageId={pkg.id}
+                  label={
+                    paymentStatus === "ditolak"
+                      ? "Coba Lagi Bayar QRIS (Demo)"
+                      : "Konfirmasi Pembayaran QRIS (Demo)"
+                  }
+                />
+              </div>
+            </div>
+          )}
+        </section>
       </div>
-    </main>
+    </div>
   );
 }

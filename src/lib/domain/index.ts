@@ -14,6 +14,7 @@
  */
 
 import { getBranchById, getPackageById } from "@/lib/catalog-data";
+import { resolveEffectiveEnrollmentStatus } from "./enrollment";
 import { getStore, resetStore } from "./store";
 import type {
   EnrollmentStatus,
@@ -189,6 +190,28 @@ export function canTransitionEnrollment(
   to: EnrollmentStatus,
 ): boolean {
   return nextEnrollmentStatus(from).includes(to);
+}
+
+export { resolveEffectiveEnrollmentStatus } from "./enrollment";
+
+/**
+ * Compute a student's reconciled effective enrollment status from live store
+ * records (booked sessions and pending payments).
+ *
+ * @throws TypeError — unknown siswaId.
+ */
+export function getEffectiveEnrollmentStatus(
+  siswaId: string,
+): EnrollmentStatus {
+  const siswa = getSiswaById(siswaId);
+  return resolveEffectiveEnrollmentStatus(siswa.enrollmentStatus, {
+    bookedSesiCount: getSesiBySiswa(siswaId).filter(
+      (s) => s.status === "dipesan",
+    ).length,
+    hasPendingPayment: getPembayaranBySiswa(siswaId).some(
+      (p) => p.status === "pending",
+    ),
+  });
 }
 
 /* ---------------------------- aggregations ------------------------- */

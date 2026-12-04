@@ -9,6 +9,7 @@ import {
   getPackageById,
   getPackages,
   getSocialPosts,
+  splitClusterRegion,
 } from "../index";
 import type {
   Branch,
@@ -73,11 +74,40 @@ describe("clusters", () => {
   });
 
   it("finds a cluster by id", () => {
-    expect(getClusterById("cluster_b_manyar_pusat").region).toMatch(/Manyar/);
+    expect(getClusterById("cluster_b_manyar_pusat").region).toBe(
+      "Surabaya Pusat & Timur (Manyar / Bratang / Ngagel)",
+    );
   });
 
   it("throws TypeError for an unknown cluster id", () => {
     expect(() => getClusterById("nope")).toThrow(TypeError);
+  });
+});
+
+describe("splitClusterRegion", () => {
+  it("splits real cluster regions into title and dot-joined areas", () => {
+    const [a, b] = getClusters();
+    expect(splitClusterRegion(a.region)).toEqual({
+      title: "Surabaya Selatan & Timur",
+      areas: "MERR · Rungkut · Juanda",
+    });
+    expect(splitClusterRegion(b.region)).toEqual({
+      title: "Surabaya Pusat & Timur",
+      areas: "Manyar · Bratang · Ngagel",
+    });
+  });
+
+  it("handles comma-separated lists and whitespace", () => {
+    expect(splitClusterRegion("  Surabaya Barat (Wiyung, Dukuh Pakis)  ")).toEqual({
+      title: "Surabaya Barat",
+      areas: "Wiyung · Dukuh Pakis",
+    });
+  });
+
+  it("returns only title when region has no parentheses", () => {
+    expect(splitClusterRegion("Surabaya Raya")).toEqual({
+      title: "Surabaya Raya",
+    });
   });
 });
 

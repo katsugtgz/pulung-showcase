@@ -42,12 +42,17 @@ export interface HeroCopy {
   subheadline: string;
   /** Trust-bar chips below the subheadline. */
   trustBar: readonly TrustBarItem[];
+  /** Factual coverage summary shown under the hero graphic (derived from catalog-data). */
+  readonly coverageSummary: string;
+  /** Vehicle fleet badge shown under the hero graphic (derived from catalog-data). */
+  readonly fleetBadge: string;
 }
 
 /** Landing-page sections that carry a PAS-style header. */
 export type SectionKey =
   | "hero"
   | "paket"
+  | "experience"
   | "testimonials"
   | "faq"
   | "cara-kerja"
@@ -56,10 +61,14 @@ export type SectionKey =
 /** Sections that carry short body copy beneath the header. */
 export type BodySectionKey =
   | "paket"
+  | "experience"
   | "testimonials"
   | "faq"
   | "cara-kerja"
   | "final-cta";
+
+/** Sections that display a typed eyebrow label via `getSectionEyebrow()`. */
+export type EyebrowSectionKey = "testimonials" | "experience";
 
 /** WhatsApp-first, low-friction CTA labels (never "Daftar"/"Submit"). */
 export interface CtaCopy {
@@ -78,6 +87,19 @@ export interface CtaCopy {
    * {@link CtaCopy.primaryHref} (issue #50 story #7).
    */
   secondaryHref: string;
+  /** Fallback CTA on branch cards when no transmission filter is chosen. */
+  readonly branchWa: string;
+}
+
+/**
+ * Desktop help card inside the FAQ section, guiding visitors to `#lokasi` so
+ * they pick their regional cluster before messaging WhatsApp.
+ */
+export interface FaqHelpCopy {
+  readonly title: string;
+  readonly body: string;
+  readonly ctaLabel: string;
+  readonly ctaHref: string;
 }
 
 /**

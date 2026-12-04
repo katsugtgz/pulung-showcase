@@ -18,6 +18,12 @@ import {
 } from "../index";
 import { getSiswa, getSesi, getPembayaran, resetDomainStore } from "@/lib/domain";
 import { formatIDR } from "@/lib/format";
+import {
+  ENROLLMENT_STATUS_UI,
+  PAYMENT_STATUS_UI,
+  SESI_STATUS_UI,
+  formatPaymentMethod,
+} from "@/lib/ui";
 
 beforeEach(() => {
   resetDomainStore();
@@ -118,6 +124,15 @@ describe("generateSiswaXlsx spot checks", () => {
     const idCell = ws.getRow(2).getCell(1);
     expect(idCell.value).toBe("siswa-001");
   });
+
+  it("uses canonical ENROLLMENT_STATUS_UI labels for Status Pendaftaran", async () => {
+    const bytes = await generateSiswaXlsx();
+    const wb = await loadWorkbook(bytes);
+    const ws = wb.getWorksheet("Data Siswa")!;
+    expect(ws.getRow(2).getCell(6).value).toBe(
+      ENROLLMENT_STATUS_UI.terkonfirmasi.label,
+    );
+  });
 });
 
 // Pembayaran columns: 1=ID, 2=Siswa, 3=Paket, 4=Jumlah, 5=Metode,
@@ -151,7 +166,11 @@ describe("generatePembayaranXlsx spot checks", () => {
     const wb = await loadWorkbook(bytes);
     const ws = wb.getWorksheet("Pembayaran")!;
     // pembayaran-003 is index 2 (0-based) → row 4 (1-based header + 2 offset).
-    // Column 8 = Diverifikasi.
+    // Column 5 = Metode, Column 6 = Status, Column 8 = Diverifikasi.
+    expect(ws.getRow(4).getCell(5).value).toBe(formatPaymentMethod("manual"));
+    expect(ws.getRow(4).getCell(6).value).toBe(
+      PAYMENT_STATUS_UI.pending.label,
+    );
     const cell = ws.getRow(4).getCell(8);
     expect(cell.value).toBe("—");
   });
@@ -176,6 +195,13 @@ describe("generateJadwalXlsx spot checks", () => {
     // Column 8 = Siswa
     const siswaCell = ws.getRow(2).getCell(8);
     expect(siswaCell.value).toBe("Rizki Pratama");
+  });
+
+  it("sesi-001 status uses canonical SESI_STATUS_UI label", async () => {
+    const bytes = await generateJadwalXlsx();
+    const wb = await loadWorkbook(bytes);
+    const ws = wb.getWorksheet("Jadwal Sesi")!;
+    expect(ws.getRow(2).getCell(7).value).toBe(SESI_STATUS_UI.dipesan.label);
   });
 
   it("sesi-002 siswa is — (tersedia, no siswaId)", async () => {

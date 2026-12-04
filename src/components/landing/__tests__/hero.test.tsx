@@ -23,6 +23,8 @@ describe("Hero", () => {
     const wordmark = screen.getByText("PULUNG");
     expect(wordmark).toBeInTheDocument();
     expect(wordmark.tagName).not.toBe("H1");
+    expect(wordmark).toHaveClass("text-accent", "bg-white");
+    expect(wordmark).not.toHaveClass("text-white");
   });
 
   it("renders the active PAS variant headline as the semantic H1 (story #2)", () => {
@@ -67,6 +69,13 @@ describe("Hero", () => {
     }
   });
 
+  it("renders coverage summary and fleet badge from getHeroCopy() (no hardcoded strings)", () => {
+    render(<Hero />);
+    const { coverageSummary, fleetBadge } = getHeroCopy();
+    expect(screen.getByText(coverageSummary)).toBeInTheDocument();
+    expect(screen.getByText(fleetBadge)).toBeInTheDocument();
+  });
+
   it("uses the SEO business-category keyword as the eyebrow", () => {
     render(<Hero />);
     expect(screen.getByText(getSeoCopy().keywords[0]!)).toBeInTheDocument();
@@ -81,23 +90,18 @@ describe("Hero", () => {
   it("renders the hero image with descriptive alt text, priority, and the 'Contoh' overlay (stories #37, #43)", () => {
     render(<Hero />);
     const image = screen.getByRole("img");
-    expect(image.getAttribute("src")).toContain("instructor_student.jpg");
+    expect(image.getAttribute("src")).toContain("hero-placeholder.svg");
     // Alt text must be non-empty and describe the illustration honestly.
     const alt = image.getAttribute("alt") ?? "";
     expect(alt.length).toBeGreaterThan(20);
     expect(alt.toLowerCase()).toContain("ilustrasi");
-    // data-nimg is next/image's structural marker — guards against a future
-    // regression that swaps it for a raw <img> and loses the optimization
-    // pipeline (reserved dimensions, lazy-loading policy, etc). The
-    // `priority` prop itself isn't observable in jsdom (Next consumes it for
-    // preload-link emission, not for an <img> attribute), so it's enforced
-    // at the JSX source level + Lighthouse LCP audit instead.
     expect(image).toHaveAttribute("data-nimg", "fill");
+    // Priority prevents lazy loading on the LCP hero image.
+    expect(image).not.toHaveAttribute("loading", "lazy");
     expect(image.className).toContain("object-contain");
     expect(image.className).toContain("object-center");
     expect(image.className).not.toContain("object-cover");
-    // The "Contoh" overlay chip is rendered as a sibling span — verify the
-    // word is visible to sighted users (defense against removal).
+    // The "Contoh" overlay chip is rendered as a sibling figcaption — verify visible.
     expect(screen.getByText("Contoh")).toBeInTheDocument();
   });
 
@@ -116,16 +120,16 @@ describe("Hero", () => {
     expect(secondary.className).not.toContain("bg-accent");
   });
 
-  it("renders one honest instructor/student illustration, not the rejected decorative pair", () => {
+  it("renders a flat geometric vector placeholder instead of cartoon character stickers (design contract §8)", () => {
     const { container } = render(<Hero />);
     expect(
-      container.querySelector('img[src*="instructor_student.jpg"]'),
+      container.querySelector('img[src*="hero-placeholder.svg"]'),
     ).toBeInTheDocument();
     expect(
-      container.querySelector('img[src*="learner_car.jpg"]'),
+      container.querySelector('img[src*="instructor_student.jpg"]'),
     ).not.toBeInTheDocument();
     expect(
-      container.querySelector('img[src*="side_mirror.jpg"]'),
+      container.querySelector('img[src*="learner_car.jpg"]'),
     ).not.toBeInTheDocument();
   });
 });

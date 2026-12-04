@@ -2,7 +2,11 @@ import "@testing-library/jest-dom/vitest";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { Testimonials } from "../testimonials";
-import { getSectionHeader, getTestimonials } from "@/lib/copy";
+import {
+  getSectionEyebrow,
+  getSectionHeader,
+  getTestimonials,
+} from "@/lib/copy";
 import { getMapsRating } from "@/lib/maps-reviews";
 
 afterEach(cleanup);
@@ -13,6 +17,15 @@ describe("Testimonials section", () => {
     expect(
       screen.getByRole("heading", { name: getSectionHeader("testimonials") }),
     ).toBeInTheDocument();
+  });
+
+  it("renders 'Ulasan Google' eyebrow from @/lib/copy and never mentions alumni", () => {
+    render(<Testimonials />);
+    const eyebrow = getSectionEyebrow("testimonials");
+    expect(eyebrow).toBe("Ulasan Google");
+    const eyebrowNode = screen.getByText(eyebrow);
+    expect(eyebrowNode).toBeInTheDocument();
+    expect(eyebrowNode.textContent).not.toMatch(/alumni/i);
   });
 
   it("renders the Google rating badge with id-ID decimal formatting", () => {
@@ -71,21 +84,9 @@ describe("Testimonials section", () => {
    * the decorative initials avatar (a <span>, not an <img>). If a future
    * author adds an <img> with a stock-photo URL, this test fails.
    */
-  it("renders stickers from the illustrations module and hides decorative ones", () => {
+  it("keeps testimonials free of cartoon raster stickers (design contract §8)", () => {
     const { container } = render(<Testimonials />);
-    const stickerImgs = container.querySelectorAll('img[src*="stickers"]');
-    expect(stickerImgs.length).toBe(2);
-
-    // instructor_student sticker (informative, has actual alt text)
-    const instructorImg = container.querySelector('img[src*="instructor_student.jpg"]') as HTMLImageElement;
-    expect(instructorImg).toBeInTheDocument();
-    expect(instructorImg.alt).toBe("Ilustrasi instruktur mengemudi tersenyum ramah menyapa siswa dari kursi penumpang");
-
-    // roundabout_sign sticker (decorative, empty alt, under aria-hidden container)
-    const roundaboutImg = container.querySelector('img[src*="roundabout_sign.jpg"]') as HTMLImageElement;
-    expect(roundaboutImg).toBeInTheDocument();
-    expect(roundaboutImg.alt).toBe("");
-    expect(roundaboutImg.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(container.querySelectorAll('img[src*="stickers"]')).toHaveLength(0);
   });
 
   it("does not render any reviewer-profile <img> element (no fabricated reviewer photos)", () => {

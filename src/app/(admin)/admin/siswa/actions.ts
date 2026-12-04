@@ -2,7 +2,13 @@
 
 import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
-import { updateSiswa, setEnrollmentStatus } from "@/lib/domain";
+import {
+  canTransitionEnrollment,
+  getEffectiveEnrollmentStatus,
+  getSiswaById,
+  setEnrollmentStatus,
+  updateSiswa,
+} from "@/lib/domain";
 import type { EnrollmentStatus } from "@/lib/domain";
 
 /*
@@ -90,6 +96,17 @@ export async function advanceEnrollmentStatusAction(
   }
 
   try {
+    const siswa = getSiswaById(siswaId);
+    const effectiveStatus = getEffectiveEnrollmentStatus(siswaId);
+    if (!canTransitionEnrollment(effectiveStatus, to)) {
+      return { ok: false, error: "Perubahan status tidak diizinkan." };
+    }
+    // If stored raw status lags behind reconciled effectiveStatus (e.g. student
+    // already has a booked session or pending payment), step cleanly through
+    // the intermediate state before applying `to`.
+    if (effectiveStatus !== siswa.enrollmentStatus && to !== effectiveStatus) {
+      setEnrollmentStatus(siswaId, effectiveStatus);
+    }
     setEnrollmentStatus(siswaId, to);
 
     revalidatePath("/admin/siswa");

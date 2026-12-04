@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Faq } from "../faq";
-import { getFaq, getSectionHeader } from "@/lib/copy";
+import { getFaq, getFaqHelp, getSectionHeader } from "@/lib/copy";
 
 afterEach(cleanup);
 
@@ -70,5 +70,15 @@ describe("Faq accordion", () => {
       .map((b) => b.textContent ?? "");
     const copyQuestions = getFaq().map((f) => f.question);
     expect(renderedQuestions.sort()).toEqual([...copyQuestions].sort());
+  });
+
+  it("renders the FAQ help card linking to #lokasi (never wa.me) with getFaqHelp().ctaLabel", () => {
+    render(<Faq />);
+    const faqHelp = getFaqHelp();
+    expect(screen.getByText(faqHelp.title)).toBeInTheDocument();
+    expect(screen.getByText(faqHelp.body)).toBeInTheDocument();
+    const link = screen.getByRole("link", { name: faqHelp.ctaLabel });
+    expect(link).toHaveAttribute("href", "#lokasi");
+    expect(link.getAttribute("href")).not.toMatch(/^https:\/\/wa\.me\//);
   });
 });

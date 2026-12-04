@@ -17,11 +17,13 @@ import {
   cta,
   credibility,
   faq,
+  faqHelp,
   heroCopy,
   heroVariants,
   locationTransmissionHelp,
   samplePriceDisclaimer,
   sectionBody,
+  sectionEyebrows,
   sectionHeaders,
   seo,
   stickyCta,
@@ -32,7 +34,9 @@ import type {
   CaraKerjaStep,
   CredibilityItem,
   CtaCopy,
+  EyebrowSectionKey,
   FaqEntry,
+  FaqHelpCopy,
   HeroCopy,
   HeroPasDirection,
   HeroVariant,
@@ -49,7 +53,9 @@ export type {
   CredibilityItem,
   CredibilitySurface,
   CtaCopy,
+  EyebrowSectionKey,
   FaqEntry,
+  FaqHelpCopy,
   HeroCopy,
   HeroPasDirection,
   HeroVariant,
@@ -67,6 +73,8 @@ export function getHeroCopy(): HeroCopy {
     activeVariant: heroCopy.activeVariant,
     subheadline: heroCopy.subheadline,
     trustBar: [...heroCopy.trustBar],
+    coverageSummary: heroCopy.coverageSummary,
+    fleetBadge: heroCopy.fleetBadge,
   };
 }
 
@@ -108,9 +116,23 @@ export function getSectionBody(section: BodySectionKey): string {
   return body;
 }
 
+/** Eyebrow copy for sections with a typed eyebrow label; throws TypeError if unknown. */
+export function getSectionEyebrow(section: EyebrowSectionKey): string {
+  const eyebrow = sectionEyebrows[section];
+  if (eyebrow === undefined) {
+    throw new TypeError(`Unknown eyebrow section: ${section}`);
+  }
+  return eyebrow;
+}
+
 /** WhatsApp-first CTA labels (primary + secondary). */
 export function getCta(): CtaCopy {
   return { ...cta };
+}
+
+/** Desktop FAQ help card copy pointing prospects to `#lokasi`. */
+export function getFaqHelp(): FaqHelpCopy {
+  return { ...faqHelp };
 }
 
 /**

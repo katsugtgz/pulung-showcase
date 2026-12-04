@@ -50,7 +50,7 @@ afterEach(cleanup);
 describe("SESI_STATUS_LABEL", () => {
   it("maps every SesiStatus to an Indonesian label", () => {
     expect(SESI_STATUS_LABEL.tersedia).toBe("Tersedia");
-    expect(SESI_STATUS_LABEL.dipesan).toBe("Dipesan");
+    expect(SESI_STATUS_LABEL.dipesan).toBe("Terjadwal");
     expect(SESI_STATUS_LABEL.selesai).toBe("Selesai");
   });
 
@@ -105,6 +105,36 @@ describe("TambahSesiForm", () => {
     );
 
     expect(screen.getByText(/cabang:/i)).toBeInTheDocument();
+  });
+
+  it("mounts empty alert and status live regions before submit and reuses them on feedback", async () => {
+    vi.mocked(tambahSesiAction).mockResolvedValue({
+      ok: false,
+      error: "Jadwal bentrok.",
+    });
+
+    const user = userEvent.setup();
+    render(<TambahSesiForm instrukturList={mockInstrukturList} />);
+
+    const alertNode = screen.getByRole("alert");
+    const statusNode = screen.getByRole("status");
+    expect(alertNode).toBeEmptyDOMElement();
+    expect(statusNode).toBeEmptyDOMElement();
+
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: /instruktur/i }),
+      "instruktur-001",
+    );
+    await user.type(screen.getByLabelText(/tanggal/i), "2026-08-01");
+    await user.type(screen.getByLabelText(/mulai/i), "09:00");
+    await user.type(screen.getByLabelText(/selesai/i), "10:00");
+
+    await user.click(screen.getByRole("button", { name: /tambah sesi/i }));
+
+    await waitFor(() => {
+      expect(alertNode).toHaveTextContent("Jadwal bentrok.");
+    });
+    expect(screen.getByRole("alert")).toBe(alertNode);
   });
 
   it("shows Indonesian error message when action returns { ok: false }", async () => {

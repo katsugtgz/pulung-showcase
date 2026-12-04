@@ -23,6 +23,12 @@ import {
   getBranchCluster,
 } from "@/lib/catalog-data";
 import { formatIDR, formatDate } from "@/lib/format";
+import {
+  formatPaymentMethod,
+  getEnrollmentStatusUI,
+  getPaymentStatusUI,
+  getSesiStatusUI,
+} from "@/lib/ui";
 
 // ---------------------------------------------------------------------------
 // Internal helpers
@@ -81,35 +87,6 @@ function createWorkbook(
 }
 
 // ---------------------------------------------------------------------------
-// Indonesian label maps
-// ---------------------------------------------------------------------------
-
-const ENROLLMENT_LABEL: Record<string, string> = {
-  menunggu_bayar: "Menunggu Bayar",
-  menunggu_konfirmasi: "Menunggu Konfirmasi",
-  terkonfirmasi: "Terkonfirmasi",
-  jadwal_dipilih: "Jadwal Dipilih",
-  selesai: "Selesai",
-};
-
-const PAYMENT_STATUS_LABEL: Record<string, string> = {
-  pending: "Menunggu",
-  terverifikasi: "Terverifikasi",
-  ditolak: "Ditolak",
-};
-
-const SESI_STATUS_LABEL: Record<string, string> = {
-  tersedia: "Tersedia",
-  dipesan: "Dipesan",
-  selesai: "Selesai",
-};
-
-const METHOD_LABEL: Record<string, string> = {
-  qris: "QRIS",
-  manual: "Manual",
-};
-
-// ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------
 
@@ -141,8 +118,7 @@ export async function generateSiswaXlsx(): Promise<Uint8Array> {
       paket: pkg.name,
       cabang: branch.name,
       wilayah: cluster.region,
-      statusPendaftaran:
-        ENROLLMENT_LABEL[siswa.enrollmentStatus] ?? siswa.enrollmentStatus,
+      statusPendaftaran: getEnrollmentStatusUI(siswa.enrollmentStatus).label,
       terdaftar: formatDate(siswa.createdAt),
     });
   }
@@ -188,7 +164,7 @@ export async function generateJadwalXlsx(): Promise<Uint8Array> {
       tanggal: formatDate(sesi.date),
       mulai: sesi.startTime,
       selesai: sesi.endTime,
-      status: SESI_STATUS_LABEL[sesi.status] ?? sesi.status,
+      status: getSesiStatusUI(sesi.status).label,
       siswa: siswaName,
     });
   }
@@ -210,8 +186,8 @@ export async function generatePembayaranXlsx(): Promise<Uint8Array> {
     { header: "Siswa", key: "siswa", width: 28 },
     { header: "Paket", key: "paket", width: 22 },
     { header: "Jumlah", key: "jumlah", width: 16 },
-    { header: "Metode", key: "metode", width: 12 },
-    { header: "Status", key: "status", width: 16 },
+    { header: "Metode", key: "metode", width: 18 },
+    { header: "Status", key: "status", width: 22 },
     { header: "Dibuat", key: "dibuat", width: 20 },
     { header: "Diverifikasi", key: "diverifikasi", width: 20 },
   ]);
@@ -230,8 +206,8 @@ export async function generatePembayaranXlsx(): Promise<Uint8Array> {
       siswa: siswaName,
       paket: pkg.name,
       jumlah: formatIDR(pembayaran.amountIdr),
-      metode: METHOD_LABEL[pembayaran.method] ?? pembayaran.method,
-      status: PAYMENT_STATUS_LABEL[pembayaran.status] ?? pembayaran.status,
+      metode: formatPaymentMethod(pembayaran.method),
+      status: getPaymentStatusUI(pembayaran.status).label,
       dibuat: formatDate(pembayaran.createdAt),
       diverifikasi: pembayaran.verifiedAt
         ? formatDate(pembayaran.verifiedAt)

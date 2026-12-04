@@ -1,19 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { UserMenu } from "@/components/user-menu";
 import { getInstruktur, getSesiByInstruktur } from "@/lib/domain";
 import { getBranchById } from "@/lib/catalog-data";
 import { formatDate } from "@/lib/format";
+import { PageHeader } from "@/components/ui";
+import { cardClasses } from "@/lib/ui";
 import { TambahSesiForm, SesiList } from "./components";
-
-/*
- * Halaman admin: kelola jadwal instruktur (Slice 19).
- * Server Component — mengambil data dan meneruskannya ke Client Component.
- * Auth dijaga oleh layout (admin) dan proxy.ts.
- *
- * Fitur: tambah slot, ubah slot (tanggal/waktu/status), hapus slot.
- * Anti-bentrok: di luar scope slice ini (issue #21).
- */
 
 export const metadata: Metadata = {
   title: "Jadwal Instruktur — Admin Kursus Mengemudi Pulung",
@@ -33,63 +24,51 @@ export default function JadwalInstrukturPage() {
   });
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-2xl bg-neutral-50 px-4 py-8 lg:max-w-5xl">
-      <div className="mb-6 flex items-start justify-between gap-3">
-        <header>
-          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-            Panel Admin
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-neutral-900">
-            Jadwal Instruktur
-          </h1>
-          <p className="mt-1 text-sm text-neutral-600">
-            Kelola slot ketersediaan instruktur — tambah, ubah, atau hapus sesi.
-          </p>
-        </header>
-        <UserMenu />
-      </div>
+    <div className="flex flex-col gap-8">
+      <PageHeader
+        eyebrow="Penjadwalan Armada"
+        title="Jadwal Instruktur"
+        description="Kelola slot ketersediaan instruktur — tambah, ubah, atau hapus sesi latihan."
+      />
 
-      {/* Tambah slot baru */}
-      <section aria-labelledby="tambah-heading" className="mb-8">
-        <h2
-          id="tambah-heading"
-          className="mb-3 text-base font-bold text-neutral-900"
-        >
-          Tambah Sesi Baru
-        </h2>
-        <div className="rounded-xl border border-neutral-200 bg-white p-4">
-          <TambahSesiForm instrukturList={instrukturList} />
-        </div>
-      </section>
-
-      {/* Daftar sesi per instruktur */}
-      {groups.map(({ instruktur, branch, sesi }) => (
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[0.85fr_1.15fr]">
+        {/* Left: sticky add slot form */}
         <section
-          key={instruktur.id}
-          aria-labelledby={`instruktur-${instruktur.id}-heading`}
-          className="mb-6"
+          aria-labelledby="tambah-heading"
+          className={cardClasses("default", "p-5 sm:p-6 lg:sticky lg:top-24")}
         >
           <h2
-            id={`instruktur-${instruktur.id}-heading`}
-            className="mb-3 text-base font-bold text-neutral-900"
+            id="tambah-heading"
+            className="mb-4 font-display text-lg font-bold uppercase tracking-[0.02em] text-neutral-900"
           >
-            {instruktur.fullName}
-            <span className="ml-2 text-sm font-normal text-neutral-500">
-              · {branch.name}
-            </span>
+            Tambah Sesi Baru
           </h2>
-          <SesiList sesi={sesi} />
+          <TambahSesiForm instrukturList={instrukturList} />
         </section>
-      ))}
 
-      <footer className="mt-10 border-t border-neutral-200 pt-6">
-        <Link
-          href="/admin"
-          className="text-sm font-medium text-primary hover:text-primary-dark"
-        >
-          ← Kembali ke dasbor
-        </Link>
-      </footer>
-    </main>
+        {/* Right: sessions grouped by instructor */}
+        <div className="flex flex-col gap-7">
+          {groups.map(({ instruktur, branch, sesi }) => (
+            <section
+              key={instruktur.id}
+              aria-labelledby={`instruktur-${instruktur.id}-heading`}
+            >
+              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                <h2
+                  id={`instruktur-${instruktur.id}-heading`}
+                  className="font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900"
+                >
+                  {instruktur.fullName}
+                </h2>
+                <span className="text-[13px] font-semibold text-neutral-600">
+                  Cabang {branch.name} · {sesi.length} sesi
+                </span>
+              </div>
+              <SesiList sesi={sesi} />
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }

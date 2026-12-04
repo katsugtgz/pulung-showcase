@@ -4,12 +4,12 @@ import type { Metadata } from "next";
 import { getPackages, getPackageById } from "@/lib/catalog-data";
 import type { Package, TransmissionType } from "@/lib/catalog-data";
 import { formatIDR } from "@/lib/format";
-
-/*
- * Halaman detail paket kursus (terlindungi). Menampilkan info lengkap paket:
- * sesi, durasi, kendaraan, harga contoh, materi pembelajaran, dan rincian
- * pertemuan. Tombol 'Daftar Sekarang' menuju layar pembayaran QRIS mock.
- */
+import {
+  CheckIcon,
+  ForwardArrowIcon,
+  transmissionIconByKey,
+} from "@/components/landing";
+import { buttonClasses, FOCUS_RING } from "@/lib/ui";
 
 type Params = { params: Promise<{ packageId: string }> };
 
@@ -19,10 +19,6 @@ const TRANSMISSION_LABEL: Record<TransmissionType, string> = {
   mixed: "Kombinasi",
 };
 
-/*
- * Materi pembelajaran per jenis transmisi (konten dummy untuk demo).
- * Dipilih dari fitur paket + topik khas tiap transmisi.
- */
 function getLearningTopics(pkg: Package): string[] {
   const topics: Record<TransmissionType, string[]> = {
     manual: [
@@ -52,44 +48,124 @@ interface SessionItem {
   description: string;
 }
 
-/*
- * Rincian pertemuan (sesi) — konten dummy untuk demo. Dibangun dari jumlah
- * sesi paket dan jenis transmisi agar selalu sesuai data.
- */
 function buildSessionBreakdown(pkg: Package): SessionItem[] {
   const baseManual: SessionItem[] = [
-    { title: "Sesi 1: Pengenalan Kendaraan", description: "Fungsi panel instrumen, kopling, dan persneling." },
-    { title: "Sesi 2: Teknik Dasar Kopling", description: "Menyalakan mesin dan mulai berjalan halus." },
-    { title: "Sesi 3: Pindah Persneling", description: "Naik-turun gigi pada kecepatan yang tepat." },
-    { title: "Sesi 4: Tanjakan", description: "Teknik kopling di tanjakan tanpa mundur." },
-    { title: "Sesi 5: Manuver Dasar", description: "Belok, memutar, dan bermanuver di ruang sempit." },
-    { title: "Sesi 6: Parkir", description: "Parkir paralel, seri, dan mundur (back-up)." },
-    { title: "Sesi 7: Jalan Raya", description: "Berkendara di lalu lintas dan rambu jalan." },
-    { title: "Sesi 8: Simulasi Ujian", description: "Latihan menghadapi rute ujian SIM A." },
+    {
+      title: "Sesi 1: Pengenalan Kendaraan",
+      description: "Fungsi panel instrumen, kopling, dan persneling.",
+    },
+    {
+      title: "Sesi 2: Teknik Dasar Kopling",
+      description: "Menyalakan mesin dan mulai berjalan halus.",
+    },
+    {
+      title: "Sesi 3: Pindah Persneling",
+      description: "Naik-turun gigi pada kecepatan yang tepat.",
+    },
+    {
+      title: "Sesi 4: Tanjakan",
+      description: "Teknik kopling di tanjakan tanpa mundur.",
+    },
+    {
+      title: "Sesi 5: Manuver Dasar",
+      description: "Belok, memutar, dan bermanuver di ruang sempit.",
+    },
+    {
+      title: "Sesi 6: Parkir",
+      description: "Parkir paralel, seri, dan mundur (back-up).",
+    },
+    {
+      title: "Sesi 7: Jalan Raya",
+      description: "Berkendara di lalu lintas dan rambu jalan.",
+    },
+    {
+      title: "Sesi 8: Simulasi Ujian",
+      description: "Latihan menghadapi rute ujian SIM A.",
+    },
   ];
   const baseMatic: SessionItem[] = [
-    { title: "Sesi 1: Pengenalan Kendaraan", description: "Panel instrumen dan tuas transmisi otomatis." },
-    { title: "Sesi 2: Stir dan Rem", description: "Teknik pengereman halus dan kontrol kemudi." },
-    { title: "Sesi 3: Berkendara Lambat", description: "Kontrol kecepatan di area latihan." },
-    { title: "Sesi 4: Parkir", description: "Parkir paralel dan manuver ruang sempit." },
-    { title: "Sesi 5: Jalan Kota", description: "Navigasi lalu lintas perkotaan." },
-    { title: "Sesi 6: Manuver Lanjutan", description: "Memutar dan bermanuver di ruang terbatas." },
-    { title: "Sesi 7: Jalan Cepat", description: "Berkendara di jalan arteri dan tol." },
-    { title: "Sesi 8: Simulasi Ujian", description: "Latihan menghadapi rute ujian SIM A." },
+    {
+      title: "Sesi 1: Pengenalan Kendaraan",
+      description: "Panel instrumen dan tuas transmisi otomatis.",
+    },
+    {
+      title: "Sesi 2: Stir dan Rem",
+      description: "Teknik pengereman halus dan kontrol kemudi.",
+    },
+    {
+      title: "Sesi 3: Berkendara Lambat",
+      description: "Kontrol kecepatan di area latihan.",
+    },
+    {
+      title: "Sesi 4: Parkir",
+      description: "Parkir paralel dan manuver ruang sempit.",
+    },
+    {
+      title: "Sesi 5: Jalan Kota",
+      description: "Navigasi lalu lintas perkotaan.",
+    },
+    {
+      title: "Sesi 6: Manuver Lanjutan",
+      description: "Memutar dan bermanuver di ruang terbatas.",
+    },
+    {
+      title: "Sesi 7: Jalan Cepat",
+      description: "Berkendara di jalan arteri dan tol.",
+    },
+    {
+      title: "Sesi 8: Simulasi Ujian",
+      description: "Latihan menghadapi rute ujian SIM A.",
+    },
   ];
   const baseMixed: SessionItem[] = [
-    { title: "Sesi 1: Pengenalan Kedua Transmisi", description: "Perbedaan dan kesamaan manual & matic." },
-    { title: "Sesi 2: Dasar Kopling (Manual)", description: "Menyalakan mesin dan mulai berjalan halus." },
-    { title: "Sesi 3: Persneling Manual", description: "Naik-turun gigi pada kecepatan yang tepat." },
-    { title: "Sesi 4: Tanjakan Manual", description: "Teknik kopling di tanjakan tanpa mundur." },
-    { title: "Sesi 5: Transisi ke Matic", description: "Beralih ke transmisi otomatis dengan lancar." },
-    { title: "Sesi 6: Matic di Kota", description: "Navigasi lalu lintas perkotaan dengan matic." },
-    { title: "Sesi 7: Parkir & Manuver", description: "Parkir paralel dan manuver kedua transmisi." },
-    { title: "Sesi 8: Jalan Raya", description: "Berkendara jarak jauh di kedua transmisi." },
-    { title: "Sesi 9: Parkir Lanjutan", description: "Manuver kompleks dan parkir mundur." },
-    { title: "Sesi 10: Ujian Manual", description: "Simulasi rute ujian SIM dengan mobil manual." },
-    { title: "Sesi 11: Ujian Matic", description: "Simulasi rute ujian SIM dengan mobil matic." },
-    { title: "Sesi 12: Penilaian Akhir", description: "Evaluasi kesiapan menghadapi ujian SIM A." },
+    {
+      title: "Sesi 1: Pengenalan Kedua Transmisi",
+      description: "Perbedaan dan kesamaan manual & matic.",
+    },
+    {
+      title: "Sesi 2: Dasar Kopling (Manual)",
+      description: "Menyalakan mesin dan mulai berjalan halus.",
+    },
+    {
+      title: "Sesi 3: Persneling Manual",
+      description: "Naik-turun gigi pada kecepatan yang tepat.",
+    },
+    {
+      title: "Sesi 4: Tanjakan Manual",
+      description: "Teknik kopling di tanjakan tanpa mundur.",
+    },
+    {
+      title: "Sesi 5: Transisi ke Matic",
+      description: "Beralih ke transmisi otomatis dengan lancar.",
+    },
+    {
+      title: "Sesi 6: Matic di Kota",
+      description: "Navigasi lalu lintas perkotaan dengan matic.",
+    },
+    {
+      title: "Sesi 7: Parkir & Manuver",
+      description: "Parkir paralel dan manuver kedua transmisi.",
+    },
+    {
+      title: "Sesi 8: Jalan Raya",
+      description: "Berkendara jarak jauh di kedua transmisi.",
+    },
+    {
+      title: "Sesi 9: Parkir Lanjutan",
+      description: "Manuver kompleks dan parkir mundur.",
+    },
+    {
+      title: "Sesi 10: Ujian Manual",
+      description: "Simulasi rute ujian SIM dengan mobil manual.",
+    },
+    {
+      title: "Sesi 11: Ujian Matic",
+      description: "Simulasi rute ujian SIM dengan mobil matic.",
+    },
+    {
+      title: "Sesi 12: Penilaian Akhir",
+      description: "Evaluasi kesiapan menghadapi ujian SIM A.",
+    },
   ];
 
   const base: Record<TransmissionType, SessionItem[]> = {
@@ -125,26 +201,18 @@ export default async function CourseDetailPage({ params }: Params) {
 
   const topics = getLearningTopics(pkg);
   const sessions = buildSessionBreakdown(pkg);
+  const TransmissionIcon = transmissionIconByKey(pkg.transmission);
 
   return (
-    <main className="mx-auto min-h-dvh w-full max-w-md bg-neutral-50 lg:max-w-5xl">
-      {/* Hero image + back button */}
-      <div className="relative">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/course-hero.svg"
-          alt="Ilustrasi kursus mengemudi Pulung"
-          className="h-56 w-full object-cover lg:h-80"
-          width={800}
-          height={400}
-        />
+    <div className="pb-24 lg:pb-0">
+      {/* Optically aligned breadcrumb back link (-ml-2 aligns chevron flush with column) */}
+      <nav aria-label="Breadcrumb" className="mb-4">
         <Link
           href="/catalog"
-          aria-label="Kembali ke katalog"
-          className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 shadow-md backdrop-blur-sm transition hover:bg-white"
+          className={`-ml-2 inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-primary-dark transition hover:bg-primary/10 hover:text-primary ${FOCUS_RING.light}`}
         >
           <svg
-            className="h-5 w-5 text-neutral-700"
+            className="h-4 w-4"
             fill="none"
             stroke="currentColor"
             strokeWidth={2}
@@ -157,147 +225,239 @@ export default async function CourseDetailPage({ params }: Params) {
               d="M15 19l-7-7 7-7"
             />
           </svg>
+          Kembali ke Katalog
         </Link>
-      </div>
+      </nav>
 
-      {/* Content card (overlapping the hero) */}
-      <div className="relative -mt-4 rounded-t-3xl bg-neutral-50 px-5 pb-32 pt-6 lg:px-10 lg:pt-10">
-        {/* Title + badge */}
-        <section className="mb-6">
-          <div className="mb-3 flex items-center gap-2">
-            <span className="rounded-md bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
-              {TRANSMISSION_LABEL[pkg.transmission]}
-            </span>
+      {/* Two-column desktop layout: syllabus left (above-the-fold), focused sticky enrollment summary right */}
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1.35fr_0.85fr]">
+        <div className="flex flex-col gap-6">
+          {/* Compact flat brand header card (zero template stripe or gradient clipart; puts syllabus above fold) */}
+          <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xs">
+            <div className="p-6">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-primary/25 bg-primary/10 px-2.5 py-1 font-display text-[13px] font-semibold uppercase tracking-[0.08em] text-primary-dark">
+                  <TransmissionIcon className="h-3.5 w-3.5" />
+                  {TRANSMISSION_LABEL[pkg.transmission]}
+                </span>
+                <span className="rounded-md border border-neutral-200 bg-neutral-100 px-2.5 py-1 text-[13px] font-semibold text-neutral-700">
+                  Safe Drive Training
+                </span>
+              </div>
+
+              <h1 className="mt-3 font-display text-3xl font-bold uppercase leading-[1.06] tracking-[0.01em] text-neutral-900 sm:text-4xl">
+                {pkg.name}
+              </h1>
+              <p className="mt-2.5 text-sm leading-relaxed text-neutral-600 lg:text-base">
+                Kuasai teknik mengemudi{" "}
+                {TRANSMISSION_LABEL[pkg.transmission].toLowerCase()} dengan
+                aman, nyaman, dan percaya diri bersama instruktur berpengalaman
+                dan sabar.
+              </p>
+
+              {/* Unified baseline spec strip */}
+              <dl className="mt-6 grid grid-cols-3 divide-x divide-neutral-200 border-y border-neutral-200 py-4 text-center">
+                <div className="px-2">
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-neutral-600">
+                    Sesi
+                  </dt>
+                  <dd className="mt-1.5 font-display text-2xl font-bold leading-none tabular-nums text-neutral-900">
+                    {pkg.sessionCount}x
+                  </dd>
+                </div>
+                <div className="px-2">
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-neutral-600">
+                    Durasi
+                  </dt>
+                  <dd className="mt-1.5 font-display text-2xl font-bold leading-none tabular-nums text-neutral-900">
+                    {pkg.durationHours} jam
+                  </dd>
+                </div>
+                <div className="px-2">
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-neutral-600">
+                    Armada
+                  </dt>
+                  <dd className="mt-1.5 font-display text-2xl font-bold leading-none text-neutral-900">
+                    {pkg.vehicle.replace(/^Mobil\s+/, "")}
+                  </dd>
+                </div>
+              </dl>
+
+              {/* Learning outcomes directly integrated (no stacked nested card borders) */}
+              <div className="mt-6">
+                <h2 className="font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900">
+                  Apa yang akan kamu pelajari
+                </h2>
+                <ul className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {topics.map((topic) => (
+                    <li
+                      key={topic}
+                      className="flex items-start gap-2.5 text-sm leading-snug text-neutral-800"
+                    >
+                      <CheckIcon className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary-dark" />
+                      <span>{topic}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </div>
-          <h1 className="text-2xl font-bold leading-tight text-neutral-900">
-            {pkg.name}
-          </h1>
-          <p className="mt-2 text-sm text-neutral-600">
-            Kuasai teknik mengemudi {TRANSMISSION_LABEL[pkg.transmission].toLowerCase()} dengan aman,
-            nyaman, dan percaya diri bersama instruktur bersertifikat.
-          </p>
-        </section>
 
-        {/* Key info grid */}
-        <section className="mb-6">
-          <h2 className="mb-3 text-base font-bold text-neutral-900">Informasi Paket</h2>
-          <dl className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-neutral-200 bg-white p-3">
-              <dt className="text-xs text-neutral-500">Jumlah Sesi</dt>
-              <dd className="text-lg font-bold text-neutral-900">
-                {pkg.sessionCount}x
+          {/* Session syllabus — now visible above the fold on desktop */}
+          <section className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs">
+            <h2 className="font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900">
+              Rincian Pertemuan
+            </h2>
+            <ol className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              {sessions.map((session, idx) => (
+                <li
+                  key={session.title}
+                  className="flex gap-3 rounded-xl border border-neutral-200 bg-neutral-50/70 p-3.5"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-primary font-display text-sm font-bold text-white"
+                  >
+                    {idx + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-semibold text-neutral-900">
+                      {session.title}
+                    </h3>
+                    <p className="mt-0.5 text-[13px] leading-relaxed text-neutral-600">
+                      {session.description}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          {/* Mobile logistics & admin assistance card (parity with desktop sticky summary) */}
+          <section className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-xs lg:hidden">
+            <h2 className="font-display text-lg font-bold uppercase tracking-[0.02em] text-neutral-900">
+              Info Pendaftaran &amp; Logistik
+            </h2>
+            <dl className="mt-3.5 flex flex-col gap-2.5 border-y border-neutral-200 py-3.5 text-sm">
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-neutral-600">Metode Bayar</dt>
+                <dd className="font-semibold text-neutral-900">QRIS (Demo)</dd>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-neutral-600">Cakupan Cabang</dt>
+                <dd className="font-semibold text-neutral-900">
+                  5 Cabang Surabaya
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-neutral-600">Penjadwalan</dt>
+                <dd className="font-semibold text-neutral-900">
+                  Fleksibel via Portal
+                </dd>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <dt className="text-neutral-600">Antar-Jemput</dt>
+                <dd className="font-semibold text-neutral-900">
+                  Tersedia sesuai area
+                </dd>
+              </div>
+            </dl>
+            <p className="mt-3 text-sm text-neutral-600">
+              Belum yakin?{" "}
+              <Link
+                href="/#lokasi"
+                className={`inline-flex min-h-11 items-center font-semibold text-primary-dark underline underline-offset-4 hover:text-primary ${FOCUS_RING.light}`}
+              >
+                Tanya admin cabang via WhatsApp
+              </Link>
+            </p>
+          </section>
+        </div>
+
+        {/* Desktop sticky enrollment summary card (focused on pricing, logistics & single red CTA — zero bullet duplication) */}
+        <aside className="hidden rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm lg:sticky lg:top-24 lg:block">
+          <p className="text-xs font-semibold uppercase tracking-wider text-neutral-600">
+            Ringkasan Pendaftaran
+          </p>
+          <p className="mt-2 font-display text-4xl font-bold leading-none tracking-[0.01em] tabular-nums text-neutral-900">
+            {formatIDR(pkg.priceIdr)}
+          </p>
+          <p className="mt-1.5 text-[13px] italic text-neutral-600">
+            *harga contoh — harga final dikonfirmasi admin via WhatsApp
+          </p>
+
+          <dl className="my-5 flex flex-col gap-3 border-y border-neutral-200 py-4 text-sm">
+            <div className="flex items-center justify-between gap-2">
+              <dt className="text-neutral-600">Metode Bayar</dt>
+              <dd className="font-semibold text-neutral-900">QRIS (Demo)</dd>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <dt className="text-neutral-600">Cakupan Cabang</dt>
+              <dd className="font-semibold text-neutral-900">
+                5 Cabang Surabaya
               </dd>
             </div>
-            <div className="rounded-xl border border-neutral-200 bg-white p-3">
-              <dt className="text-xs text-neutral-500">Durasi Total</dt>
-              <dd className="text-lg font-bold text-neutral-900">
-                {pkg.durationHours} jam
+            <div className="flex items-center justify-between gap-2">
+              <dt className="text-neutral-600">Penjadwalan</dt>
+              <dd className="font-semibold text-neutral-900">
+                Fleksibel via Portal
               </dd>
             </div>
-            <div className="rounded-xl border border-neutral-200 bg-white p-3">
-              <dt className="text-xs text-neutral-500">Kendaraan</dt>
-              <dd className="text-sm font-bold text-neutral-900">
-                {pkg.vehicle}
-              </dd>
-            </div>
-            <div className="rounded-xl border border-neutral-200 bg-white p-3">
-              <dt className="text-xs text-neutral-500">Harga Contoh</dt>
-              <dd className="text-sm font-bold text-neutral-900">
-                {formatIDR(pkg.priceIdr)}
+            <div className="flex items-center justify-between gap-2">
+              <dt className="text-neutral-600">Antar-Jemput</dt>
+              <dd className="font-semibold text-neutral-900">
+                Tersedia sesuai area
               </dd>
             </div>
           </dl>
-          <p className="mt-1 text-[10px] italic text-neutral-400">
-            *harga contoh — harga final dikonfirmasi admin via WhatsApp
+
+          <Link
+            href={`/catalog/${pkg.id}/payment`}
+            className={buttonClasses({
+              variant: "accent",
+              size: "lg",
+              fullWidth: true,
+            })}
+          >
+            Daftar Sekarang
+            <ForwardArrowIcon className="h-4 w-4" />
+          </Link>
+
+          <p className="mt-3 text-center text-[13px] text-neutral-600">
+            Belum yakin?{" "}
+            <Link
+              href="/#lokasi"
+              className={`font-semibold text-primary-dark underline underline-offset-4 hover:text-primary ${FOCUS_RING.light}`}
+            >
+              Tanya admin cabang
+            </Link>
           </p>
-        </section>
-
-        {/* Learning topics */}
-        <section className="mb-6">
-          <h2 className="mb-3 text-base font-bold text-neutral-900">
-            Apa yang akan Anda pelajari
-          </h2>
-          <ul className="flex flex-col gap-2">
-            {topics.map((topic) => (
-              <li
-                key={topic}
-                className="flex items-start gap-2 text-sm text-neutral-700"
-              >
-                <svg
-                  className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                  aria-hidden="true"
-                >
-                  <path
-                    clipRule="evenodd"
-                    d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
-                    fillRule="evenodd"
-                  />
-                </svg>
-                <span>{topic}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {/* Session breakdown */}
-        <section>
-          <h2 className="mb-3 text-base font-bold text-neutral-900">
-            Rincian Pertemuan
-          </h2>
-          <ol className="grid grid-cols-1 gap-2 lg:grid-cols-2">
-            {sessions.map((session) => (
-              <li
-                key={session.title}
-                className="rounded-xl border border-neutral-200 bg-white p-3"
-              >
-                <h3 className="text-sm font-semibold text-neutral-900">
-                  {session.title}
-                </h3>
-                <p className="mt-0.5 text-xs text-neutral-500">
-                  {session.description}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </section>
+        </aside>
       </div>
 
-      {/* Sticky bottom CTA bar */}
-      <div className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-md border-t border-neutral-200 bg-white px-5 py-4 pb-6 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] lg:max-w-5xl lg:px-10">
-        <div className="flex items-center justify-between gap-3">
+      {/* Mobile-only sticky bottom CTA bar */}
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-neutral-200 bg-white px-4 py-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(15,23,42,0.08)] lg:hidden">
+        <div className="mx-auto flex max-w-md items-center justify-between gap-3">
           <div className="flex flex-col">
-            <span className="text-xs text-neutral-500">Total Harga</span>
-            <span className="text-xl font-bold text-neutral-900">
+            <span className="text-xs font-medium text-neutral-600">
+              Total Harga
+            </span>
+            <span className="font-display text-2xl font-bold leading-none tabular-nums text-neutral-900">
               {formatIDR(pkg.priceIdr)}
             </span>
-            <span className="text-[10px] italic text-neutral-400">
+            <span className="mt-0.5 text-xs italic text-neutral-600">
               *harga contoh
             </span>
           </div>
           <Link
             href={`/catalog/${pkg.id}/payment`}
-            className="flex items-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-accent-dark"
+            className={buttonClasses({ variant: "accent", size: "md" })}
           >
             Daftar Sekarang
-            <svg
-              className="h-4 w-4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
+            <ForwardArrowIcon className="h-4 w-4" />
           </Link>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

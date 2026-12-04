@@ -1,22 +1,26 @@
 /**
  * Label dan kelas badge untuk status pendaftaran siswa.
- * Dipisah dari page.tsx agar bisa diimpor oleh komponen server DAN klien.
+ * Diderivasi dari sumber tunggal `@/lib/ui` agar seluruh halaman admin & siswa
+ * selalu seragam.
  */
 
 import type { EnrollmentStatus } from "@/lib/domain";
+import { badgeClasses, ENROLLMENT_STATUS_UI } from "@/lib/ui";
 
 export const ENROLLMENT_LABEL: Record<EnrollmentStatus, string> = {
-  menunggu_bayar: "Menunggu Bayar",
-  menunggu_konfirmasi: "Menunggu Konfirmasi",
-  terkonfirmasi: "Terkonfirmasi",
-  jadwal_dipilih: "Jadwal Dipilih",
-  selesai: "Selesai",
+  menunggu_bayar: ENROLLMENT_STATUS_UI.menunggu_bayar.label,
+  menunggu_konfirmasi: ENROLLMENT_STATUS_UI.menunggu_konfirmasi.label,
+  terkonfirmasi: ENROLLMENT_STATUS_UI.terkonfirmasi.label,
+  jadwal_dipilih: ENROLLMENT_STATUS_UI.jadwal_dipilih.label,
+  selesai: ENROLLMENT_STATUS_UI.selesai.label,
 };
 
 export const ENROLLMENT_BADGE_CLASS: Record<EnrollmentStatus, string> = {
-  menunggu_bayar: "bg-amber-100 text-amber-800",
-  menunggu_konfirmasi: "bg-blue-100 text-blue-800",
-  terkonfirmasi: "bg-green-100 text-green-800",
-  jadwal_dipilih: "bg-primary/10 text-primary",
-  selesai: "bg-neutral-100 text-neutral-600",
+  menunggu_bayar: badgeClasses(ENROLLMENT_STATUS_UI.menunggu_bayar.tone),
+  menunggu_konfirmasi: badgeClasses(
+    ENROLLMENT_STATUS_UI.menunggu_konfirmasi.tone,
+  ),
+  terkonfirmasi: badgeClasses(ENROLLMENT_STATUS_UI.terkonfirmasi.tone),
+  jadwal_dipilih: badgeClasses(ENROLLMENT_STATUS_UI.jadwal_dipilih.tone),
+  selesai: badgeClasses(ENROLLMENT_STATUS_UI.selesai.tone),
 };

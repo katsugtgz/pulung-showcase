@@ -1,17 +1,19 @@
 @import "tailwindcss";
 
 /*
- * Brand theme tokens (CSS-first @theme, Tailwind v4).
- * Brand palette: primary blue #1E6FB8, accent red #D22B3A (CTAs + road
- * marking accents only), neutral white/gray scale. Old mockup purple
- * #5e4399 is forbidden. Tokens generate utilities: bg-primary, text-accent,
- * font-display, etc.
+ * Pulung Brand Theme Tokens (CSS-first @theme, Tailwind v4).
  *
- * Redesign system "rambu": the landing borrows the visual grammar of
- * Indonesian road signage + license plates — condensed signage lettering
- * (font-display), white plate chips, dashed road-marking lines, blue
- * direction-sign cards. Blue field = road sign, red = the marking accent
- * and the single conversion color.
+ * Brand palette (DECISIONS.md ADR-004 & docs/design-contract.md):
+ *   - Primary blue: #1E6FB8 (hover/dark #185A99, decorative tint #4A8FCE)
+ *   - Accent red:   #D22B3A (hover/dark #A8222E) — ONE conversion CTA per
+ *                   viewport + PULUNG wordmark on white/neutral-50 plate.
+ *   - Neutral scale: Slate 50–900.
+ *   - Forbidden: legacy purple #5E4399, low-contrast WA green #25D366.
+ *
+ * Visual grammar ("rambu"): borrows Indonesian road signage clarity —
+ * condensed display headings (Barlow Condensed), clean Inter UI prose,
+ * crisp white license-plate wordmark lockup, subtle dashed road-marking
+ * accents, and strict WCAG AA+ contrast on every surface.
  */
 @theme {
   /* Brand */
@@ -19,7 +21,7 @@
   --color-primary-dark: #185a99;
   --color-primary-light: #4a8fce;
 
-  /* Accent — use sparingly, CTAs only */
+  /* Accent — use sparingly: ONE primary conversion CTA per viewport + wordmark */
   --color-accent: #d22b3a;
   --color-accent-dark: #a8222e;
 
@@ -43,28 +45,24 @@
 
 :root {
   color-scheme: light;
+  accent-color: var(--color-primary);
 
-  /* transitions.dev semantic motion tokens */
-  --reveal-dur: 680ms;
-  --reveal-distance: 52px;
-  --reveal-blur: 8px;
-  --reveal-scale: 0.965;
-  --reveal-stagger: 90ms;
+  /* Motion tokens — subtle, compositor-only settle (design-contract §10) */
+  --reveal-dur: 420ms;
+  --reveal-distance: 10px;
+  --reveal-stagger: 50ms;
   --reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --motion-card-dur: 620ms;
-  --motion-card-stagger: 75ms;
-  --motion-card-distance: 34px;
-  --motion-card-scale: 0.96;
-  --motion-card-blur: 5px;
-  --surface-hover-lift: -8px;
-  --surface-hover-scale: 1.012;
+  --motion-card-dur: 360ms;
+  --motion-card-stagger: 45ms;
+  --motion-card-distance: 8px;
+  --surface-hover-lift: -3px;
   --tilt-perspective: 1000px;
-  --tilt-return: 1000ms;
+  --tilt-return: 600ms;
   --tilt-return-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --tilt-follow: 400ms;
+  --tilt-follow: 260ms;
   --tilt-follow-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --tilt-glare-opacity: 0.32;
-  --tilt-glare-fade: 300ms;
+  --tilt-glare-opacity: 0.16;
+  --tilt-glare-fade: 240ms;
   --tilt-glare-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -72,18 +70,22 @@ html,
 body {
   background-color: var(--color-neutral-50);
   color: var(--color-neutral-900);
+  text-rendering: optimizeLegibility;
 }
 
 .landing-page {
   overflow-x: clip;
 }
 
-/*
- * Below-fold render savings: sections marked .cv-auto skip rendering cost
- * until near the viewport. contain-intrinsic-size reserves approximate
- * height so scrollbar + anchor jumps stay stable; browsers render the
- * section immediately when an in-page anchor targets it.
- */
+/* Forced Colors / Windows High Contrast fallback for focus indicators */
+@media (forced-colors: active) {
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}
+
+/* Below-fold render savings */
 .cv-auto {
   content-visibility: auto;
   contain-intrinsic-size: auto 640px;
@@ -91,15 +93,15 @@ body {
 
 /*
  * Road-marking motifs (aria-hidden decorative rules in JSX).
- * .road-line-x  — dashed center line, horizontal.
- * .road-line-y  — dashed center line, vertical (timeline rails).
+ * .road-line-x — dashed horizontal divider.
+ * .road-line-y — dashed vertical timeline rail.
  */
 .road-line-x {
   block-size: 3px;
   background-image: repeating-linear-gradient(
     90deg,
-    var(--road-color, var(--color-accent)) 0 26px,
-    transparent 26px 48px
+    var(--road-color, var(--color-primary)) 0 22px,
+    transparent 22px 38px
   );
 }
 
@@ -107,29 +109,28 @@ body {
   inline-size: 3px;
   background-image: repeating-linear-gradient(
     180deg,
-    var(--road-color, var(--color-primary)) 0 22px,
-    transparent 22px 40px
+    var(--road-color, var(--color-primary)) 0 18px,
+    transparent 18px 32px
   );
 }
 
-/*
- * Smooth scroll anchor nav (#packages/#lokasi/#faq) + CTA Hero. Dilingkupi
- * prefers-reduced-motion: no-preference agar pengguna sensitif gerak tetap
- * dapat jump instan — konsisten dengan blok prefers-reduced-motion: reduce
- * untuk .t-reveal di bawah.
- */
+/* Smooth scroll anchor nav guarded by reduced-motion preference */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
   }
 }
 
+/*
+ * Progressive scroll-settle primitive (design-contract §10):
+ * Content is ALWAYS visible (opacity: 1, no blur). Only a gentle translate3d
+ * settles below-fold sections into place, preventing blank/blurred sections
+ * during fast scrolling or screenshots.
+ */
 .t-reveal {
-  --reveal-x: 0px;
   --reveal-y: var(--reveal-distance);
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-  filter: blur(0);
+  transform: translate3d(0, 0, 0);
 }
 
 .t-reveal[data-scroll-from="top"] {
@@ -137,26 +138,17 @@ body {
 }
 
 .t-reveal.is-motion-ready {
-  transition:
-    opacity var(--reveal-dur) var(--reveal-ease),
-    transform var(--reveal-dur) var(--reveal-ease),
-    filter var(--reveal-dur) var(--reveal-ease);
+  transition: transform var(--reveal-dur) var(--reveal-ease);
 }
 
 .t-reveal.is-motion-ready:not(.is-shown):not(.t-reveal-stagger) {
-  opacity: 0;
-  transform: translate3d(var(--reveal-x), var(--reveal-y), 0)
-    scale(var(--reveal-scale));
-  filter: blur(var(--reveal-blur));
-  transform-origin: 50% 100%;
-  will-change: transform, opacity, filter;
+  opacity: 1;
+  transform: translate3d(0, var(--reveal-y), 0);
 }
 
 .t-reveal.is-shown:not(.t-reveal-stagger) {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-  filter: blur(0);
-  will-change: auto;
+  transform: translate3d(0, 0, 0);
 }
 
 .t-reveal[data-scroll-preparing="true"],
@@ -171,61 +163,37 @@ body {
 .t-reveal-line {
   opacity: 1;
   transform: translate3d(0, 0, 0);
-  filter: blur(0);
-  transition:
-    opacity var(--reveal-dur) var(--reveal-ease),
-    transform var(--reveal-dur) var(--reveal-ease),
-    filter var(--reveal-dur) var(--reveal-ease);
+  transition: transform var(--reveal-dur) var(--reveal-ease);
   transition-delay: calc(var(--reveal-index, 0) * var(--reveal-stagger));
 }
 
 .t-reveal-stagger.is-motion-ready:not(.is-shown) > .t-reveal-line {
-  opacity: 0;
+  opacity: 1;
   transform: translate3d(0, var(--reveal-y), 0);
-  filter: blur(var(--reveal-blur));
-  will-change: transform, opacity, filter;
 }
 
 .t-reveal-stagger.is-shown > .t-reveal-line {
   opacity: 1;
   transform: translate3d(0, 0, 0);
-  filter: blur(0);
-  will-change: auto;
-}
-
-@media (min-width: 768px) {
-  main > .t-reveal:nth-of-type(odd) {
-    --reveal-x: -32px;
-  }
-
-  main > .t-reveal:nth-of-type(even) {
-    --reveal-x: 32px;
-  }
 }
 
 [data-motion-card="ready"] {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-  filter: blur(0);
+  transform: translate3d(0, 0, 0);
   transition:
-    opacity var(--motion-card-dur) var(--reveal-ease),
     transform var(--motion-card-dur) var(--reveal-ease),
-    filter var(--motion-card-dur) var(--reveal-ease),
-    border-color 300ms ease,
-    box-shadow 420ms var(--reveal-ease);
+    border-color 220ms ease,
+    box-shadow 260ms var(--reveal-ease);
 }
 
 [data-motion-card="ready"][data-motion-shown="false"] {
-  opacity: 0;
+  opacity: 1;
   transform: translate3d(
-      0,
-      var(--motion-card-y, var(--motion-card-distance)),
-      0
-    )
-    scale(var(--motion-card-scale));
-  filter: blur(var(--motion-card-blur));
+    0,
+    var(--motion-card-y, var(--motion-card-distance)),
+    0
+  );
   transition-delay: var(--motion-card-delay, 0ms);
-  will-change: transform, opacity, filter;
 }
 
 [data-motion-card="ready"][data-motion-preparing="true"] {
@@ -238,22 +206,16 @@ body {
 
 [data-motion-card="ready"][data-motion-shown="true"] {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-  filter: blur(0);
+  transform: translate3d(0, 0, 0);
   transition-delay: var(--motion-card-delay, 0ms);
 }
 
 [data-motion-card="ready"][data-motion-shown="true"][data-motion-settled="true"] {
   transition-delay: 0ms;
-  will-change: auto;
-}
-
-[data-motion-card="ready"] img {
-  transition: transform 600ms var(--reveal-ease);
 }
 
 .t-tilt {
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 .t-tilt-card {
@@ -264,7 +226,6 @@ body {
     rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
   transform-style: preserve-3d;
   transition: transform var(--tilt-return) var(--tilt-return-ease);
-  will-change: transform;
 }
 
 .t-tilt-card.is-tilting {
@@ -277,18 +238,11 @@ body {
   pointer-events: none;
   opacity: 0;
   mix-blend-mode: screen;
-  background:
-    radial-gradient(
-      circle 95px at var(--tilt-gx, 50%) var(--tilt-gy, 50%),
-      rgba(255, 255, 255, 0.48),
-      rgba(255, 255, 255, 0.06) 52%,
-      transparent 84%
-    ),
-    radial-gradient(
-      circle 260px at var(--tilt-gx, 50%) var(--tilt-gy, 50%),
-      rgba(255, 255, 255, 0.2),
-      transparent 82%
-    );
+  background: radial-gradient(
+    circle 180px at var(--tilt-gx, 50%) var(--tilt-gy, 50%),
+    rgba(255, 255, 255, 0.36),
+    transparent 78%
+  );
   transition: opacity var(--tilt-glare-fade) var(--tilt-glare-ease);
 }
 
@@ -300,49 +254,39 @@ body {
 .t-header-action,
 .t-nav-link {
   transition:
-    color 250ms ease,
-    background-color 250ms ease,
-    border-color 250ms ease,
-    box-shadow 350ms var(--reveal-ease),
-    transform 350ms var(--reveal-ease);
+    color 200ms ease,
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 240ms var(--reveal-ease),
+    transform 240ms var(--reveal-ease);
 }
 
 .t-action:active,
 .t-header-action:active {
-  transform: translateY(1px) scale(0.97);
+  transform: translateY(1px) scale(0.98);
 }
 
 @media (hover: hover) and (pointer: fine) {
   [data-motion-card="ready"][data-motion-shown="true"]:hover {
-    transform: translateY(var(--surface-hover-lift))
-      scale(var(--surface-hover-scale));
-    border-color: color-mix(in srgb, var(--color-primary) 42%, transparent);
-    box-shadow:
-      0 24px 44px -28px rgba(15, 23, 42, 0.46),
-      0 10px 20px -16px rgba(30, 111, 184, 0.42);
-  }
-
-  [data-motion-card="ready"][data-motion-shown="true"]:hover img {
-    transform: scale(1.045);
+    transform: translateY(var(--surface-hover-lift));
+    box-shadow: 0 14px 28px -18px rgba(15, 23, 42, 0.28);
   }
 
   .t-action:hover {
-    transform: translateY(-4px) scale(1.02);
-    box-shadow: 0 18px 30px -16px rgba(15, 23, 42, 0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 22px -12px rgba(15, 23, 42, 0.38);
   }
 
   .t-action:not(.t-action-secondary):hover {
     background-color: var(--color-accent-dark);
   }
 
-  .t-action-secondary:hover,
-  .t-header-action:hover {
-    background-color: rgba(255, 255, 255, 0.14);
+  .t-action-secondary:hover {
+    background-color: rgba(255, 255, 255, 0.16);
   }
 
   .t-nav-link:hover {
     color: white;
-    transform: translateY(-2px);
   }
 }
 
@@ -350,7 +294,6 @@ body {
   .t-reveal,
   .t-reveal-line,
   [data-motion-card="ready"],
-  [data-motion-card="ready"] img,
   .t-tilt-card,
   .t-action,
   .t-header-action,
@@ -359,11 +302,5 @@ body {
     transform: none !important;
     filter: none !important;
     transition: none !important;
-  }
-}
-
-@media (pointer: coarse) {
-  .t-tilt {
-    touch-action: pan-y;
   }
 }

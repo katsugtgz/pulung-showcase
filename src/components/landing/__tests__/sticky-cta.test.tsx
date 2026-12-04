@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { StickyCta } from "../sticky-cta";
 import { getStickyCta } from "@/lib/copy";
 
@@ -63,5 +64,69 @@ describe("StickyCta", () => {
     render(<StickyCta />);
     const cta = getStickyCta();
     expect(screen.getByRole("link", { name: cta.label })).toBeInTheDocument();
+  });
+
+  it("includes the t-sticky-cta hook class and omits aria-hidden/tabindex in SSR markup", () => {
+    const html = renderToStaticMarkup(<StickyCta />);
+    const container = document.createElement("div");
+    container.innerHTML = html;
+    const link = container.querySelector("a");
+    expect(link).not.toBeNull();
+    expect(link).toHaveClass("t-sticky-cta");
+    expect(link).not.toHaveAttribute("aria-hidden");
+    expect(link).not.toHaveAttribute("tabindex");
+  });
+
+  it("toggles aria-hidden, tabIndex, and shadow cleanly across IntersectionObserver states", () => {
+    let observerCallback: IntersectionObserverCallback | undefined;
+    class MockIntersectionObserver implements IntersectionObserver {
+      readonly root = null;
+      readonly rootMargin = "0px";
+      readonly thresholds = [0];
+      constructor(cb: IntersectionObserverCallback) {
+        observerCallback = cb;
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords(): IntersectionObserverEntry[] {
+        return [];
+      }
+    }
+    vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
+
+    const { container } = render(
+      <>
+        <div id="hero" />
+        <StickyCta />
+      </>,
+    );
+    const hero = container.querySelector("#hero")!;
+    const link = container.querySelector("a.t-sticky-cta")!;
+    expect(observerCallback).toBeDefined();
+
+    // Intersecting #hero -> hidden: aria-hidden="true", tabindex="-1", no shadow
+    act(() => {
+      observerCallback!(
+        [{ target: hero, isIntersecting: true } as IntersectionObserverEntry],
+        {} as IntersectionObserver,
+      );
+    });
+    expect(link).toHaveAttribute("aria-hidden", "true");
+    expect(link).toHaveAttribute("tabindex", "-1");
+    expect(link.className).toContain("translate-y-full");
+    expect(link.className).not.toContain("shadow-[0_-4px_16px_rgba(15,23,42,0.2)]");
+
+    // Scrolled past #hero -> visible: no aria-hidden/tabindex, shadow applied
+    act(() => {
+      observerCallback!(
+        [{ target: hero, isIntersecting: false } as IntersectionObserverEntry],
+        {} as IntersectionObserver,
+      );
+    });
+    expect(link).not.toHaveAttribute("aria-hidden");
+    expect(link).not.toHaveAttribute("tabindex");
+    expect(link.className).toContain("translate-y-0");
+    expect(link.className).toContain("shadow-[0_-4px_16px_rgba(15,23,42,0.2)]");
   });
 });

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   canTransitionEnrollment,
   getDomainSummary,
+  getEffectiveEnrollmentStatus,
   getInstruktur,
   getInstrukturById,
   getInstrukturByBranch,
@@ -220,6 +221,20 @@ describe("enrollment state machine", () => {
     ).toBe(false);
     // Terminal state cannot transition.
     expect(canTransitionEnrollment("selesai", "selesai")).toBe(false);
+  });
+
+  it("getEffectiveEnrollmentStatus reconciles stored status with live sessions and pending payments", () => {
+    expect(getEffectiveEnrollmentStatus("siswa-001")).toBe("jadwal_dipilih");
+    expect(getEffectiveEnrollmentStatus("siswa-005")).toBe(
+      "menunggu_konfirmasi",
+    );
+    expect(getEffectiveEnrollmentStatus("siswa-004")).toBe("selesai");
+    expect(getEffectiveEnrollmentStatus("siswa-003")).toBe(
+      "menunggu_konfirmasi",
+    );
+    expect(() => getEffectiveEnrollmentStatus("unknown-siswa")).toThrow(
+      TypeError,
+    );
   });
 });
 

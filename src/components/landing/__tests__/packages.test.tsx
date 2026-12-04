@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { Packages } from "../packages";
+import { PackageCard, Packages } from "../packages";
 import { getSectionBody, getSectionHeader, getSamplePriceDisclaimer } from "@/lib/copy";
 import { getPackages, type TransmissionType } from "@/lib/catalog-data";
 import { formatIDR } from "@/lib/format";
@@ -49,13 +49,11 @@ describe("Packages section", () => {
 
   it("renders a transmission label chip per package", () => {
     render(<Packages />);
-    // "Campuran" aligns with location-picker.tsx + copy module convention
-    // (caraKerjaSteps, FAQ). Catalog pages use "Kombinasi" for the product
-    // name; the transmission TYPE label is "Campuran" everywhere on landing.
+    // Unified naming across landing and /catalog ("Kombinasi" for mixed).
     const expected: Record<TransmissionType, string> = {
       manual: "Manual",
       matic: "Matic",
-      mixed: "Campuran",
+      mixed: "Kombinasi",
     };
     for (const pkg of getPackages()) {
       expect(screen.getByText(expected[pkg.transmission])).toBeInTheDocument();
@@ -92,9 +90,9 @@ describe("Packages section", () => {
     }
   });
 
-  it("renders a 'Pelajari' link to the catalog detail page per package", () => {
+  it("renders a uniquely-labeled 'Pelajari' link to the catalog detail page per package (WCAG 2.4.4)", () => {
     render(<Packages />);
-    const links = screen.getAllByRole("link", { name: "Pelajari" });
+    const links = screen.getAllByRole("link", { name: /^Pelajari / });
     expect(links).toHaveLength(getPackages().length);
     for (let i = 0; i < getPackages().length; i++) {
       expect(links[i]).toHaveAttribute("href", `/catalog/${getPackages()[i].id}`);
@@ -126,20 +124,24 @@ describe("Packages section", () => {
     void within;
   });
 
-  it("keeps the gear-shift cue and hides the requested package stickers", () => {
+  it("renders no decorative raster sticker images in the package cards (design contract §8)", () => {
     const { container } = render(<Packages />);
+    expect(container.querySelectorAll('img[src*="stickers"]')).toHaveLength(0);
+  });
 
-    // gear_shift in manual card
-    const gearShiftImg = container.querySelector('img[src*="gear_shift.jpg"]') as HTMLImageElement;
-    expect(gearShiftImg).toBeInTheDocument();
-    expect(gearShiftImg.alt).toBe("");
-    expect(gearShiftImg.closest('[aria-hidden="true"]')).not.toBeNull();
-
+  it("supports custom headingLevel='h2' and ctaLabel on PackageCard", () => {
+    const [pkg] = getPackages();
+    render(
+      <PackageCard pkg={pkg} headingLevel="h2" ctaLabel="Lihat Detail" />,
+    );
     expect(
-      container.querySelector('img[src*="drivers_license.jpg"]'),
-    ).not.toBeInTheDocument();
-    expect(
-      container.querySelector('img[src*="key_fob.jpg"]'),
-    ).not.toBeInTheDocument();
+      screen.getByRole("heading", { level: 2, name: pkg.name }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 3 })).toBeNull();
+    const link = screen.getByRole("link", {
+      name: `Lihat Detail ${pkg.name}`,
+    });
+    expect(link).toHaveAttribute("href", `/catalog/${pkg.id}`);
+    expect(link).toHaveTextContent("Lihat Detail");
   });
 });

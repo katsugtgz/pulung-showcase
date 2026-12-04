@@ -9,35 +9,17 @@ import { formatDate, formatIDR } from "@/lib/format";
 import { invoiceNumber } from "@/lib/pdf/invoice";
 import { PretextText } from "@/components/pretext-text";
 import { getMySiswaId } from "@/lib/auth/siswa-id";
-
-/*
- * Halaman Daftar Invoice (/app/invoice). Menampilkan seluruh pembayaran
- * siswa yang sedang login: baris terverifikasi mendapat tautan unduh PDF
- * beserta nomor invoice; baris pending/ditolak hanya menampilkan status.
- *
- * Demo: in development the signed-in user is mapped to seed siswa "siswa-001";
- * in production the siswa id is derived from the Clerk userId.
- *
- * Auth: gate the auth() call on NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY (same
- * pattern as /app/kartu/unduh/route.ts) so local dev / build pre-render
- * works without Clerk keys.
- */
+import { EmptyState, PageHeader, StatusBadge } from "@/components/ui";
+import {
+  buttonClasses,
+  formatPaymentMethod,
+  getPaymentStatusUI,
+} from "@/lib/ui";
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
 export const metadata: Metadata = {
   title: "Invoice — Kursus Mengemudi Pulung",
-};
-
-const PAYMENT_STATUS_LABEL: Record<string, string> = {
-  pending: "Menunggu Verifikasi",
-  terverifikasi: "Terverifikasi",
-  ditolak: "Ditolak",
-};
-
-const METHOD_LABEL: Record<string, string> = {
-  qris: "QRIS",
-  manual: "Manual",
 };
 
 export default async function InvoicePage() {
@@ -47,7 +29,6 @@ export default async function InvoicePage() {
     userId = clerkAuth.userId;
   }
   const siswaId = getMySiswaId(userId);
-  // Fail-closed 404 if siswa lookup misses (see siswa-id.ts TODO(prodmigration)).
   let siswa: Siswa;
   try {
     siswa = getSiswaById(siswaId);
@@ -58,54 +39,49 @@ export default async function InvoicePage() {
 
   return (
     <div className="flex flex-col gap-8">
-      {/* Page header */}
-      <header>
-        <h1 className="text-2xl font-bold text-neutral-900">
-          Invoice Pembayaran
-        </h1>
-        <p className="mt-1 text-sm text-neutral-600">
-          Riwayat pembayaran kursus atas nama {siswa.fullName}.
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Riwayat Transaksi"
+        title="Invoice Pembayaran"
+        description={`Riwayat pembayaran kursus atas nama ${siswa.fullName}.`}
+      />
 
-      {/* Payment list */}
       {payments.length === 0 ? (
-        <div className="rounded-xl border border-neutral-200 bg-white p-6">
-          <p className="text-sm text-neutral-500">
-            Belum ada data pembayaran. Pilih paket di halaman katalog dan
-            selesaikan pembayaran QRIS untuk mulai kursus.
-          </p>
-        </div>
+        <EmptyState
+          title="Belum ada data pembayaran"
+          description="Pilih paket di halaman katalog dan selesaikan pembayaran QRIS untuk mulai kursus."
+          action={
+            <Link
+              href="/catalog"
+              className={buttonClasses({ variant: "primary", size: "sm" })}
+            >
+              Lihat Katalog Paket
+            </Link>
+          }
+        />
       ) : (
-        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {payments.map((p) => {
             const pkg = getPackageById(p.packageId);
             const isVerified = p.status === "terverifikasi";
             const invNum = isVerified ? invoiceNumber(p) : null;
+            const statusUi = getPaymentStatusUI(p.status);
 
             return (
               <li
                 key={p.id}
-                className="overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm"
+                className="flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-xs"
               >
-                {/* Card header band */}
-                <div className="bg-primary px-4 py-2">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-bold tracking-wide text-white">
-                      PULUNG
-                    </p>
-                    {invNum ? (
-                      <p className="text-[10px] text-white/80">{invNum}</p>
-                    ) : (
-                      <p className="text-[10px] text-white/60">{p.id}</p>
-                    )}
-                  </div>
+                <div className="flex items-center justify-between gap-2 bg-primary px-5 py-2.5 text-white">
+                  <span className="font-display text-sm font-bold uppercase tracking-[0.14em] text-white">
+                    PULUNG
+                  </span>
+                  <span className="font-mono text-xs text-white">
+                    {invNum ?? p.id}
+                  </span>
                 </div>
-                {/* Red accent stripe */}
-                <div className="h-0.5 bg-accent" />
+                <div className="h-1 bg-accent" aria-hidden="true" />
 
-                {/* Card body */}
-                <div className="px-4 py-4">
+                <div className="flex flex-1 flex-col p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <PretextText
@@ -116,56 +92,48 @@ export default async function InvoicePage() {
                         className="text-sm font-bold text-neutral-900"
                         fallbackClassName="truncate text-sm font-bold text-neutral-900"
                       />
-                      <p className="mt-0.5 text-xs text-neutral-500">
-                        {METHOD_LABEL[p.method] ?? p.method} ·{" "}
+                      <p className="mt-1 text-[13px] text-neutral-600">
+                        {formatPaymentMethod(p.method)} ·{" "}
                         {formatDate(p.createdAt)}
                       </p>
                     </div>
-                    <span className="flex-shrink-0 text-sm font-bold text-neutral-900">
+                    <span className="flex-shrink-0 font-display text-2xl font-bold leading-none tabular-nums text-neutral-900">
                       {formatIDR(p.amountIdr)}
                     </span>
                   </div>
 
-                  {/* Status + action */}
-                  <div className="mt-3 flex items-center justify-between gap-3">
-                    <span
-                      className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                        isVerified
-                          ? "bg-primary/10 text-primary"
-                          : p.status === "ditolak"
-                            ? "bg-accent/10 text-accent"
-                            : "bg-neutral-100 text-neutral-500"
-                      }`}
-                    >
-                      {PAYMENT_STATUS_LABEL[p.status] ?? p.status}
-                    </span>
+                  <div className="mt-4 flex items-center justify-between gap-3 border-t border-neutral-200 pt-4">
+                    <StatusBadge tone={statusUi.tone} dot>
+                      {statusUi.label}
+                    </StatusBadge>
 
                     {isVerified ? (
                       <Link
                         href={`/app/invoice/${p.id}/unduh`}
                         prefetch={false}
-                        className="flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-bold text-white hover:bg-accent-dark"
+                        className={buttonClasses({
+                          variant: "primary",
+                          size: "sm",
+                        })}
                       >
                         Unduh PDF
                       </Link>
                     ) : null}
                   </div>
 
-                  {/* Verified date shown for terverifikasi */}
                   {isVerified && p.verifiedAt ? (
-                    <p className="mt-2 text-[11px] text-neutral-400">
+                    <p className="mt-3 text-[13px] text-neutral-600">
                       Diverifikasi: {formatDate(p.verifiedAt)}
                     </p>
                   ) : null}
 
-                  {/* Guidance for non-verified states */}
                   {p.status === "pending" ? (
-                    <p className="mt-2 text-[11px] text-neutral-500">
+                    <p className="mt-3 text-[13px] leading-relaxed text-neutral-600">
                       Admin sedang memverifikasi pembayaranmu — invoice akan
                       tersedia begitu dikonfirmasi.
                     </p>
                   ) : p.status === "ditolak" ? (
-                    <p className="mt-2 text-[11px] text-neutral-500">
+                    <p className="mt-3 text-[13px] leading-relaxed text-neutral-600">
                       Pembayaran ini ditolak. Coba bayar ulang lewat halaman
                       katalog paket.
                     </p>

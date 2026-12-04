@@ -9,13 +9,16 @@
  * concrete numbers over adjectives, end every CTA routed to WhatsApp.
  */
 
+import { getBranches, getClusters, getPackages } from "@/lib/catalog-data";
 import { getMapsTestimonials } from "@/lib/maps-reviews";
 import type {
   BodySectionKey,
   CaraKerjaStep,
   CredibilityItem,
   CtaCopy,
+  EyebrowSectionKey,
   FaqEntry,
+  FaqHelpCopy,
   HeroCopy,
   HeroPasDirection,
   HeroVariant,
@@ -35,11 +38,10 @@ export const heroVariants: readonly HeroVariant[] = [
   {
     direction: "trust",
     // Benefit-led H1 (issue #50 story #2): lead with what the prospect gets
-    // (tenang & percaya diri), supported by verified trust anchors — instruktur
-    // sabar (Hotfrog verbatim), Safe Drive Training motto (research brief §1
-    // kutipan #3, §4.2), founding year 2000 (Hotfrog).
+    // (tenang & percaya diri), supported by the verified beginner anchor
+    // instruktur sabar (Hotfrog verbatim).
     headline:
-      "Belajar Nyetir Tenang & Percaya Diri — Bareng Instruktur Sabar, Sejak 2000.",
+      "Belajar Nyetir Tenang & Percaya Diri — Bareng Instruktur Sabar.",
   },
   {
     direction: "cepat",
@@ -61,9 +63,9 @@ export const activeHeroVariant: HeroPasDirection = "trust";
 export const heroSubheadline: string =
   "Belajar mobil manual & matic bersama instruktur berpengalaman dan sabar. Lima cabang, dua klaster, jadwal saling menyesuaikan. Tanya jadwal via WhatsApp — kamu pilih yang pas.";
 
-/** Trust-bar chips (verbatim labels from the slice brief). */
+/** Trust-bar highlights (verified Pulung facts from docs/contact.md). */
 export const heroTrustBar: readonly TrustBarItem[] = [
-  { id: "since-2000", label: "Sejak 2000" },
+  { id: "flexible-schedule", label: "Jadwal fleksibel" },
   { id: "experienced-instructors", label: "Instruktur berpengalaman" },
   { id: "all-surabaya", label: "Jangkauan seluruh Surabaya" },
 ] as const;
@@ -75,19 +77,22 @@ export const heroTrustBar: readonly TrustBarItem[] = [
  */
 export const sectionHeaders: Readonly<Record<Exclude<SectionKey, "hero">, string>> = {
   paket: "Paket yang Pas Buat Kamu",
+  experience: "Lebih dari 25 tahun mengajar Surabaya berkendara dengan aman.",
   testimonials: "Kata Mereka yang Udah Bisa Nyetir",
   faq: "Masih Ragu? Ini Jawabannya",
   "cara-kerja": "Cara Daftar, Tiga Langkah",
-  "final-cta": "Siap Memulai Kursus Mengemudi Anda?",
+  "final-cta": "Siap Mulai Belajar Mengemudi?",
 } as const;
 
 /** Short body copy per section. */
 export const sectionBody: Readonly<Record<BodySectionKey, string>> = {
   paket:
-    // Verified: manual/matic/campuran (Hotfrog), mobil Full AC (contact.md),
+    // Verified: manual/matic/kombinasi (Hotfrog), mobil Full AC (contact.md),
     // instruktur sabar (Hotfrog verbatim). Jumlah pertemuan eksak & harga per
     // paket belum dipublikasikan di sumber mana pun (research brief §2 Q8).
-    "Pilih Manual, Matic, atau Campuran. Semua paket memakai mobil Full AC dengan instruktur sabar yang menemani kamu dari nol sampai percaya diri.",
+    "Pilih Manual, Matic, atau Kombinasi. Semua paket memakai mobil Full AC dengan instruktur sabar yang menemani kamu dari nol sampai percaya diri.",
+  experience:
+    "Pulung mengajar calon pengemudi Surabaya berkendara dengan aman dan percaya diri. Setiap cabang punya admin klaster yang siap membantu pendaftaranmu.",
   testimonials:
     // Placeholder: research brief §1 menemukan NOL kutipan pelanggan yang
     // verbatim dan terverifikasi dari sumber publik. Jangan diisi kutipan
@@ -107,6 +112,11 @@ export const sectionBody: Readonly<Record<BodySectionKey, string>> = {
     "Tiga langkah saja: pilih paket, pilih cabang, lalu chat admin klaster via WhatsApp.",
 } as const;
 
+export const sectionEyebrows: Readonly<Record<EyebrowSectionKey, string>> = {
+  testimonials: "Ulasan Google",
+  experience: "Pengalaman yang Bisa Dipercaya",
+} as const;
+
 /**
  * WhatsApp-first CTA labels + hero CTA destinations (issue #50 story #7).
  * Primary routes to #lokasi (location picker → cluster-routed WhatsApp link);
@@ -116,8 +126,16 @@ export const sectionBody: Readonly<Record<BodySectionKey, string>> = {
 export const cta: CtaCopy = {
   primary: "Tanya Jadwal via WhatsApp",
   secondary: "Lihat Paket",
+  branchWa: "Chat Admin via WA",
   primaryHref: "#lokasi",
   secondaryHref: "#packages",
+} as const;
+
+export const faqHelp: FaqHelpCopy = {
+  title: "Butuh info lebih lanjut?",
+  body: "Admin klaster siap membantu pilih paket, cek ketersediaan jadwal, dan info area jemput.",
+  ctaLabel: "Pilih Cabang & Chat WhatsApp",
+  ctaHref: "#lokasi",
 } as const;
 
 /**
@@ -158,6 +176,8 @@ export const heroCopy: HeroCopy = {
   activeVariant: activeHeroVariant,
   subheadline: heroSubheadline,
   trustBar: heroTrustBar,
+  coverageSummary: `${getBranches().length} Cabang Surabaya · ${getClusters().length} Klaster Admin`,
+  fleetBadge: getPackages()[0]?.vehicle ?? "Mobil Full AC",
 };
 
 /**
@@ -169,10 +189,10 @@ export const heroCopy: HeroCopy = {
 export const faq: readonly FaqEntry[] = [
   {
     id: "transmisi",
-    question: "Pilih matic, manual, atau campuran?",
-    // Verified: MT/AT/Campuran packages exist (Hotfrog; contact.md).
+    question: "Pilih manual, matic, atau kombinasi?",
+    // Verified: MT/AT/Kombinasi packages exist (Hotfrog; contact.md).
     answer:
-      "Pulung punya paket Manual (MT), Matic (AT), dan Campuran (MT+AT). Pilih Matic kalau ingin belajar cepat tanpa repot kopling, Manual kalau butuh fleksibilitas di segala jenis mobil, atau Campuran untuk menguasai keduanya. Masih bingung? Tanya admin via WhatsApp — kami bantu pilihkan yang pas buat kamu.",
+      "Pulung punya paket Manual (MT), Matic (AT), dan Kombinasi (MT+AT). Pilih Matic kalau ingin belajar cepat tanpa repot kopling, Manual kalau butuh fleksibilitas di segala jenis mobil, atau Kombinasi untuk menguasai keduanya. Masih bingung? Tanya admin via WhatsApp — kami bantu pilihkan yang pas buat kamu.",
   },
   {
     id: "pertemuan",
@@ -227,7 +247,7 @@ export const faq: readonly FaqEntry[] = [
 
 /**
  * "Cara Kerja" section — three steps describing EXISTING Pulung behavior only
- * (issue #50 story #4). Verified flow: 3 packages (Manual/Matic/Campuran —
+ * (issue #50 story #4). Verified flow: 3 packages (Manual/Matic/Kombinasi —
  * catalog-data), 2 clusters + 5 branches (contact.md), cluster-routed WhatsApp
  * (wa-router). No invented claims, no specific session counts, no price
  * assertions, no "pasti bisa" promise.
@@ -236,9 +256,9 @@ export const caraKerjaSteps: readonly CaraKerjaStep[] = [
   {
     id: "pilih-paket",
     title: "Pilih Paket",
-    // Verified: 3 packages MT/AT/Campuran (catalog-data; Hotfrog).
+    // Verified: 3 packages MT/AT/Kombinasi (catalog-data; Hotfrog).
     description:
-      "Tentukan tujuanmu — Manual, Matic, atau Campuran. Setiap paket memakai mobil Full AC dengan instruktur sabar.",
+      "Tentukan tujuanmu — Manual, Matic, atau Kombinasi. Setiap paket memakai mobil Full AC dengan instruktur sabar.",
   },
   {
     id: "pilih-lokasi",
@@ -264,7 +284,7 @@ export const caraKerjaSteps: readonly CaraKerjaStep[] = [
  * prefilled message); no invented claims.
  */
 export const locationTransmissionHelp: string =
-  "Pilih transmisi dulu — pesan WhatsApp-mu otomatis sesuai pilihanmu.";
+  "Pilih transmisi jika ingin pesan WhatsApp otomatis mencantumkan jenis mobil.";
 
 /**
  * Sticky floating CTA copy (issue #50 story #13). Routes to #lokasi so the
@@ -311,7 +331,7 @@ export const credibility: readonly CredibilityItem[] = [
     id: "safe-drive",
     icon: "steer",
     label: "Safe Drive Training",
-    supportingLine: "Motto pengajaran kami",
+    supportingLine: "Fokus keselamatan & percaya diri",
     surface: "primary",
   },
 ] as const;

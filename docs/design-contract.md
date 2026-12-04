@@ -52,26 +52,26 @@ value is `bg-[#075E54]` for the WhatsApp dark-green CTA (see §6).
 | Accent (CTA red) | `--color-accent` | `#d22b3a` | The ONE conversion CTA per viewport; the PULUNG wordmark. ADR-004: wordmark only sits on a light plate. |
 | Accent (pressed/hover) | `--color-accent-dark` | `#a8222e` | Hover/active on accent buttons. |
 | Surface base | `--color-neutral-50` | `#f8fafc` | Page background; the wordmark plate surface (ADR-004). |
-| Surface card | white | `#ffffff` | Cards, primary CTA surface (so the red reads as 4.59:1+). |
+| Surface card | white | `#ffffff` | Cards, primary CTA surface (so the red reads as 5.06:1). |
 | Border hairline | `--color-neutral-200` | `#e2e8f0` | Card outlines, divider rules. |
-| Border emphasized | `--color-neutral-300` | `#cbd5e1` | Toggle/button borders in unselected state. |
+| Border emphasized | `--color-neutral-500` | `#64748b` | Interactive control borders in unselected state (4.76:1 on white, WCAG 1.4.11). |
 | Body text | `--color-neutral-900` | `#0f172a` | All body copy. |
 | Secondary text | `--color-neutral-600` | `#475569` | Captions, helper text. |
-| Tertiary text | `--color-neutral-500` | `#64748b` | Meta/disclaimer text (`text-xs` only). |
+| Placeholder / muted UI | `--color-neutral-500` | `#64748b` | Form input placeholders, disabled input text, and decorative input icons only (4.76:1 on white); all meta/disclaimer/caption copy uses ≥ `neutral-600`. |
 
 **Contrast pairs that pass WCAG AA (4.5:1 normal, 3:1 large):**
 
 | Pair | Ratio | Status |
 |---|---|---|
-| `neutral-900` on `neutral-50` | ~16.4:1 | Pass AAA |
-| `neutral-600` on white | ~7.5:1 | Pass AAA |
-| `neutral-500` on white | ~4.85:1 | Pass AA (normal) |
-| `primary` on white | ~4.88:1 | Pass AA (normal) |
-| `accent` on white | ~4.59:1 | Pass AA (large text ≥18px or ≥14px bold) |
-| `accent` on `neutral-50` | ~4.66:1 | Pass AA (large text) |
-| white on `primary-dark` | ~4.88:1 | Pass AA |
-| white on `#075E54` (WhatsApp dark green) | ~7.67:1 | Pass AAA |
-| `accent` on `primary` (forbidden — see ADR-003, ADR-004) | ~1.03:1 | **FAIL** — never use directly |
+| `neutral-900` on `neutral-50` | 17.06:1 | Pass AAA |
+| `neutral-600` on white | 7.58:1 | Pass AAA |
+| `neutral-500` on white | 4.76:1 | Pass AA (normal) |
+| `primary` on white | 5.22:1 | Pass AA (normal) |
+| `accent` on white | 5.06:1 | Pass AA (normal & large text) |
+| `accent` on `neutral-50` | 4.84:1 | Pass AA (normal & large text) |
+| white on `primary-dark` | 7.09:1 | Pass AAA |
+| white on `#075E54` (WhatsApp dark green) | 7.67:1 | Pass AAA |
+| `accent` on `primary` (forbidden — see ADR-003, ADR-004) | 1.03:1 | **FAIL** — never use directly |
 
 ### The one-red-primary-CTA rule
 
@@ -83,7 +83,7 @@ Each viewport (one scroll-stop on mobile, one screen on desktop) renders
   plate" lockup, materially different from a direct red element. The hero
   may therefore pair the pill wordmark with one `bg-accent` CTA button.
 - A second action in the same viewport must be `bg-primary`, a text link,
-  or an outline button (`border border-neutral-300`).
+  or an outline button (`border border-neutral-500`).
 - Trust badges, package headers, and rating stars use `text-accent` as a
   small glyph color — that is a third category and does not count toward
   the one-button rule.
@@ -91,24 +91,30 @@ Each viewport (one scroll-stop on mobile, one screen on desktop) renders
   routing handoff, not the marketing conversion). It is allowed alongside
   one accent-red CTA.
 
-## 3. Typography scale
+## 3. Typography scale & shared UI kit
 
-`Inter` (loaded via `next/font/google` in `src/app/layout.tsx`) is the only
-typeface. No second family. Weights available: 400 / 500 / 600 / 700.
+Pulung pairs two Google fonts loaded via `next/font/google` in `src/app/layout.tsx`:
+
+- **`Barlow Condensed`** (`--font-display`, weights 500/600/700): Indonesian road-signage ("rambu") display voice for wordmark, page/section headings, KPI numerals (`tabular-nums`), and eyebrows. Never set multi-sentence prose in it.
+- **`Inter`** (`--font-sans`, weights 400/500/600/700): All body copy, UI controls, form inputs, and tables.
+
+Shared design tokens, semantic style builders, and reusable primitives live in:
+
+- `src/lib/ui/` (`BRAND_COLORS`, `SURFACE_RADIUS`, `FOCUS_RING`, `buttonClasses`, `badgeClasses`, `cardClasses`, `inputClasses`, `labelClasses`, plus canonical status presentation in `status.ts`)
+- `src/components/ui/` (`BrandWordmark`, `PageHeader`, `SectionHeader`, `StatTile`, `StatusBadge`, `Callout`, `LiveCallout`, `EmptyState`, `SkipLink`; note `PortalHeader` `@/components/ui/portal-header`, `PortalShell` `@/components/ui/portal-shell`, and `AuthShell` `@/components/ui/auth-shell` stay outside the `@/components/ui` barrel per ADR-002)
+- Portal navigation shells (all aligned to `max-w-6xl`): `AppShell` (`/app/*`), `AdminShell` (`/admin/*`), `ProtectedShell` (`/dashboard`, `/catalog/*`), `AuthShell` (`/sign-in`, `/sign-up`)
 
 | Token | Class | Size / line-height | Weight | Tracking | Use |
 |---|---|---|---|---|---|
-| Display | `text-4xl lg:text-5xl` | 36–48px / 1.1 | 700 | `-0.02em` (`tracking-tight`) | Hero `<h1>` only. One per page. |
-| H2 | `text-2xl lg:text-3xl` | 24–30px / 1.2 | 700 | `-0.01em` (`tracking-tight`) | Section headings (`<h2>`). |
-| H3 | `text-lg lg:text-xl` | 18–20px / 1.3 | 700 | normal | Card titles (`<h3>` / `<h4>`). |
-| Body | `text-base` | 16px / 1.5 | 400 | normal | Body copy, default. |
+| Display | `font-display text-[2.25rem] sm:text-5xl lg:text-[3.4rem]` | 36–54px / 1.03 | 700 | `0.01em` (`tracking-[0.01em]`) | Hero `<h1>` only. One per page. |
+| H2 | `font-display text-3xl lg:text-4xl` | 30–36px / 1.06 | 700 | `0.01em` (`tracking-[0.01em]`) | Section headings (`<h2>`). |
+| H3 | `font-display text-xl lg:text-2xl` | 20–24px / 1.12 | 700 | `0.01em`–`0.02em` | Card titles (`<h3>`). |
+| Body | `text-base` | 16px / 1.5 | 400 | normal | Body copy, default (`text-pretty`). |
 | Body small | `text-sm` | 14px / 1.5 | 400 | normal | Helper text, secondary paragraphs. |
-| Eyebrow | `text-xs uppercase tracking-wide` | 12px / 1.4 | 600 | `0.05em` | Optional section eyebrow; never a link. |
-| Caption | `text-xs` | 12px / 1.4 | 400 | normal | Disclaimer / "Contoh" overlay / meta. |
+| Eyebrow | `font-display text-sm uppercase tracking-[0.14em]` | 14px / 1.4 | 600 | `0.14em` | Optional section eyebrow; never a link. |
+| Caption | `text-xs` / `text-[13px]` | 12–13px / 1.4 | 400–600 | normal | Disclaimer / "Contoh" overlay / meta (≥ `neutral-600` on light, `white/95` on primary). |
 
-**Eyebrow color** is always `text-primary` or `text-neutral-500`. Never
-accent red (reserved for the CTA). **Bold eyebrows are forbidden** —
-uppercase + tracking already signals meta.
+**Eyebrow color** is always `text-primary-dark` on light surfaces or `text-white` on primary bands. Never accent red (reserved for the conversion CTA and wordmark).
 
 ## 4. Spacing tokens
 
@@ -130,7 +136,7 @@ Tailwind v4's default spacing scale. Pulung's spacing vocabulary:
 ```tsx
 <section id="…" aria-labelledby="…-heading" className="px-6 py-10 lg:px-8 lg:py-16">
   <div className="mx-auto max-w-md lg:max-w-7xl">
-    <h2 id="…-heading" className="text-2xl lg:text-3xl font-bold tracking-tight text-neutral-900">
+    <h2 id="…-heading" className="font-display text-3xl font-bold uppercase leading-[1.06] tracking-[0.01em] text-balance text-neutral-900 lg:text-4xl">
       …
     </h2>
     {/* section body */}
@@ -207,11 +213,11 @@ vs. marketing conversion).
 
 | Class | px | Use |
 |---|---|---|
-| `rounded-full` | — | Badges, pills (the wordmark plate, "Cabang Utama" tag), avatar. |
-| `rounded-2xl` | 16 | Standard card. |
-| `rounded-xl` | 12 | Button default; emphasized card. |
-| `rounded-lg` | 8 | Small buttons in a tight group (transmission toggle); inputs. |
-| `rounded-md` | 6 | Inline code-like chips (rare). |
+| `rounded-full` | — | Pills ("Cabang Utama", "Manual + Matic"), avatars. |
+| `rounded-2xl` | 16 | Standard cards (`SURFACE_RADIUS.card`). |
+| `rounded-xl` | 12 | Default buttons (`SURFACE_RADIUS.control`), compact sub-cards. |
+| `rounded-lg` | 8 | Compact buttons, wordmark license plate, form inputs (`SURFACE_RADIUS.controlCompact`). |
+| `rounded-md` | 6 | Status badges and metadata chips (`SURFACE_RADIUS.badge`). |
 
 **No mixed radii inside one card.** If a card contains a button, the
 button radius must be ≤ the card radius (so the button visually nests).
@@ -225,9 +231,11 @@ When a real photo is unavailable:
 
 - Use a generated SVG placeholder.
 - Every placeholder MUST carry a visible "Contoh" overlay
-  (`text-xs font-semibold uppercase tracking-wide`) so the visitor never
-  mistakes a placeholder for a real branch. The overlay sits top-left on
-  a `bg-neutral-900/70 text-white` chip, `rounded-md`, `m-2`.
+  (`font-display text-xs font-semibold uppercase tracking-[0.12em]`) so the
+  visitor never mistakes a placeholder for a real branch. Both Hero and QRIS
+  share the bordered chip (`rounded-md border border-neutral-300 px-2.5 py-1 text-neutral-700`)
+  with surface-aware fill: Hero uses `bg-white/95 shadow-xs` overlaid on the
+  illustration, while QRIS uses `bg-neutral-100` inline in its white card header.
 - Imagery is never the primary CTA affordance. A photo of a car does not
   link to `/catalog` — text + button does.
 - Decorative imagery gets `aria-hidden="true"`. Informative imagery gets

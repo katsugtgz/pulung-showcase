@@ -4,13 +4,9 @@
  * - Sejak 2000 (lebih dari 25 tahun)
  * - Motto "Safe Drive Training"
  *
- * Redesign "rambu": bukan tiga kartu seragam — satu pita putih dengan
- * pembatas garis rambut; ikon duduk di chip biru bujur sangkar
- * (seperti rambu petunjuk). Data ikon/label/supporting line dari
- * `getCredibility()` — tidak ada string hardcode.
+ * White card strip resting on bg-neutral-50 (design-contract §5).
  */
 import { getCredibility } from "@/lib/copy";
-import type { CredibilityItem } from "@/lib/copy";
 import { credibilityIconByKey } from "@/components/landing";
 
 export function CredibilityStrip() {
@@ -19,27 +15,25 @@ export function CredibilityStrip() {
   return (
     <section
       aria-label="Kredibilitas"
-      className="border-b border-neutral-200 bg-white px-6 py-8 lg:px-8 lg:py-10"
+      className="border-b border-neutral-200 bg-neutral-50 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
     >
-      <ul className="mx-auto grid max-w-md grid-cols-1 gap-y-6 sm:max-w-6xl sm:grid-cols-3 sm:gap-y-0 sm:divide-x sm:divide-neutral-200">
+      <ul className="mx-auto grid max-w-md grid-cols-1 divide-y divide-neutral-200 rounded-2xl border border-neutral-200 bg-white shadow-xs sm:max-w-6xl sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:max-w-7xl">
         {items.map((item) => {
           const Icon = credibilityIconByKey(item.icon);
           return (
             <li
               key={item.id}
-              className="flex items-center gap-4 sm:flex-col sm:items-start sm:gap-3 sm:px-6 sm:first:pl-0 sm:last:pr-0"
+              className="flex items-center gap-4 px-5 py-4 lg:px-7 lg:py-5"
             >
-              {/* Sign chip: blue square with white border ring, like a
-                  blue direction sign (rambu petunjuk). */}
-              <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-md bg-primary text-white ring-2 ring-white ring-offset-2 ring-offset-primary/20 lg:h-14 lg:w-14">
-                <Icon className="h-6 w-6" />
+              <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary-dark">
+                <Icon className="h-5 w-5" />
               </span>
-              <div>
-                <p className="font-display text-base font-bold uppercase tracking-wide leading-tight text-neutral-900 lg:text-lg">
+              <div className="min-w-0">
+                <p className="font-display text-lg font-bold uppercase leading-tight tracking-[0.02em] text-neutral-900">
                   {item.label}
                 </p>
                 {item.supportingLine ? (
-                  <p className="mt-1 text-xs leading-snug text-neutral-600 lg:text-sm">
+                  <p className="mt-0.5 text-[13px] leading-snug text-neutral-600 lg:text-sm">
                     {item.supportingLine}
                   </p>
                 ) : null}

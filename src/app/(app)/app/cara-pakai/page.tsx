@@ -1,15 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getClusters } from "@/lib/catalog-data";
-
-/*
- * Halaman Cara Pakai (/app/cara-pakai). Panduan singkat perjalanan siswa
- * dari daftar hingga unduh kartu — versi ringkas dengan tautan langsung ke
- * tiap halaman dalam aplikasi.
- *
- * Server Component — konten statis kecuali kontak admin, yang diambil dari
- * catalog-data (nomor WA tidak boleh di-hardcode di UI).
- */
+import { toInternationalDigits } from "@/lib/wa-router";
+import { WhatsappIcon } from "@/components/landing/icons";
+import { PageHeader } from "@/components/ui";
+import { cardClasses, FOCUS_RING } from "@/lib/ui";
 
 export const metadata: Metadata = {
   title: "Cara Pakai — Kursus Mengemudi Pulung",
@@ -27,14 +22,14 @@ const STEPS: Step[] = [
   {
     number: 1,
     title: "Pilih paket kursus",
-    desc: 'Buka halaman katalog, pilih antara Paket Manual, Paket Matic, atau Paket Kombinasi. Klik "Daftar" untuk lihat detail, lalu "Daftar Sekarang" untuk lanjut bayar.',
+    desc: 'Buka halaman katalog, pilih antara Paket Manual, Paket Matic, atau Paket Kombinasi. Klik "Lihat Detail" untuk cek silabus, lalu "Daftar Sekarang" untuk lanjut bayar.',
     href: "/catalog",
     linkLabel: "Ke Katalog →",
   },
   {
     number: 2,
     title: "Bayar via QRIS",
-    desc: 'Scan kode QR dengan aplikasi e-wallet atau mobile banking kamu, lalu klik "Bayar dengan QRIS". Kalau pembayaran ditolak admin, ada tombol "Coba Lagi dengan QRIS" — langsung bayar ulang dari sana.',
+    desc: 'Scan kode QR dengan aplikasi e-wallet atau mobile banking kamu, lalu klik "Konfirmasi Pembayaran QRIS (Demo)". Kalau pembayaran ditolak admin, kamu bisa langsung bayar ulang dari halaman yang sama.',
   },
   {
     number: 3,
@@ -60,30 +55,30 @@ const STEPS: Step[] = [
 export default function CaraPakaiPage() {
   return (
     <div className="flex flex-col gap-8">
-      <header>
-        <h1 className="text-2xl font-bold text-neutral-900">Cara Pakai</h1>
-        <p className="mt-1 text-sm text-neutral-600">
-          5 langkah dari daftar sampai dapat kartu siswa. Santai aja!
-        </p>
-      </header>
+      <PageHeader
+        eyebrow="Panduan Siswa"
+        title="Cara Pakai"
+        description="5 langkah mudah dari memilih paket hingga mengunduh Kartu Siswa."
+      />
 
       <ol className="flex flex-col gap-4">
         {STEPS.map((step) => (
-          <li
-            key={step.number}
-            className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm"
-          >
-            <div className="mb-2 flex items-center gap-3">
-              <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
+          <li key={step.number} className={cardClasses("default", "p-5")}>
+            <div className="mb-2.5 flex items-center gap-3">
+              <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-primary font-display text-sm font-bold text-white">
                 {step.number}
               </span>
-              <h2 className="text-sm font-bold text-neutral-900">{step.title}</h2>
+              <h2 className="font-display text-xl font-bold uppercase tracking-wide text-neutral-900">
+                {step.title}
+              </h2>
             </div>
-            <p className="text-sm text-neutral-600 leading-relaxed">{step.desc}</p>
+            <p className="text-sm leading-relaxed text-neutral-700 text-pretty">
+              {step.desc}
+            </p>
             {step.href && step.linkLabel ? (
               <Link
                 href={step.href}
-                className="mt-3 inline-flex items-center text-xs font-semibold text-primary hover:text-primary-dark"
+                className={`mt-2 inline-flex min-h-11 sm:min-h-9 items-center rounded-md text-[13px] font-bold uppercase tracking-wide text-primary-dark hover:text-primary hover:underline ${FOCUS_RING.light}`}
               >
                 {step.linkLabel}
               </Link>
@@ -92,56 +87,64 @@ export default function CaraPakaiPage() {
         ))}
       </ol>
 
-      {/* Kartu quick-links */}
       <section
         aria-labelledby="dokumen-heading"
-        className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm"
+        className={cardClasses("default", "p-5")}
       >
         <h2
           id="dokumen-heading"
-          className="mb-3 text-sm font-bold text-neutral-900"
+          className="mb-3 font-display text-lg font-bold uppercase tracking-wide text-neutral-900"
         >
           Halaman yang sering kamu butuhkan
         </h2>
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          <li>
-            <Link
-              href="/app/jadwal"
-              className="flex items-center justify-between rounded-lg border border-neutral-100 px-3 py-2.5 text-sm font-medium text-neutral-800 transition hover:bg-neutral-50"
-            >
-              Pilih Jadwal
-              <span className="text-neutral-400">→</span>
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/app/invoice"
-              className="flex items-center justify-between rounded-lg border border-neutral-100 px-3 py-2.5 text-sm font-medium text-neutral-800 transition hover:bg-neutral-50"
-            >
-              Invoice Pembayaran
-              <span className="text-neutral-400">→</span>
-            </Link>
-          </li>
-          <li>
-            <Link
-              href="/app/kartu"
-              className="flex items-center justify-between rounded-lg border border-neutral-100 px-3 py-2.5 text-sm font-medium text-neutral-800 transition hover:bg-neutral-50"
-            >
-              Kartu Siswa
-              <span className="text-neutral-400">→</span>
-            </Link>
-          </li>
+        <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          {(
+            [
+              ["/app/jadwal", "Pilih Jadwal"],
+              ["/app/invoice", "Invoice Pembayaran"],
+              ["/app/kartu", "Kartu Siswa"],
+            ] as const
+          ).map(([href, label]) => (
+            <li key={href}>
+              <Link
+                href={href}
+                className={`flex min-h-11 items-center justify-between rounded-xl border border-neutral-200 bg-neutral-50/70 px-4 py-2.5 text-sm font-semibold text-neutral-900 transition hover:border-primary/40 hover:bg-white hover:text-primary ${FOCUS_RING.light}`}
+              >
+                {label}
+                <span aria-hidden="true" className="text-primary">
+                  →
+                </span>
+              </Link>
+            </li>
+          ))}
         </ul>
       </section>
 
-      {/* WA help */}
-      <section className="rounded-xl border border-primary/20 bg-primary/5 p-4">
-        <p className="text-xs font-semibold text-primary">Butuh bantuan?</p>
-        <ul className="mt-1 flex flex-col gap-1">
+      <section className="rounded-2xl border border-primary/25 bg-primary/[0.05] p-5">
+        <p className="font-display text-sm font-bold uppercase tracking-wider text-primary-dark">
+          Butuh bantuan? Hubungi Admin Klaster
+        </p>
+        <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
           {getClusters().map((cluster) => (
-            <li key={cluster.id} className="text-xs text-neutral-600">
-              {cluster.region}:{" "}
-              <span className="font-semibold">{cluster.whatsapp}</span>
+            <li key={cluster.id}>
+              <a
+                href={`https://wa.me/${toInternationalDigits(cluster.whatsapp)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white p-3.5 text-sm transition hover:border-[#075E54] ${FOCUS_RING.whatsapp}`}
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-semibold text-neutral-900">
+                    {cluster.region}
+                  </p>
+                  <p className="mt-0.5 text-xs font-medium text-neutral-600">
+                    {cluster.whatsapp}
+                  </p>
+                </div>
+                <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-[#075E54] text-white">
+                  <WhatsappIcon className="h-4 w-4" />
+                </span>
+              </a>
             </li>
           ))}
         </ul>

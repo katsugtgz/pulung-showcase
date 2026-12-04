@@ -3,7 +3,8 @@ export { Header } from "./header";
 export { Hero } from "./hero";
 export { CredibilityStrip } from "./credibility-strip";
 export { CaraKerja } from "./cara-kerja";
-export { Packages } from "./packages";
+export { PackageCard, Packages } from "./packages";
+export type { PackageCardProps } from "./packages";
 export { ExperienceBand } from "./experience-band";
 export { LocationPicker } from "./location-picker";
 export { Testimonials } from "./testimonials";
@@ -22,6 +23,7 @@ export {
   CalendarIcon,
   CheckIcon,
   ChevronDownIcon,
+  ForwardArrowIcon,
   InstagramIcon,
   ManualTransmissionIcon,
   MaticTransmissionIcon,
