@@ -1,10 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { buttonClasses, FOCUS_RING } from "@/lib/ui";
 
 const STORAGE_KEY = "pulung_admin_onboarding_dismissed";
+
+const dismissListeners = new Set<() => void>();
+
+function subscribeDismissed(onStoreChange: () => void): () => void {
+  dismissListeners.add(onStoreChange);
+  function handleStorage(e: StorageEvent) {
+    if (e.key === null || e.key === STORAGE_KEY) {
+      onStoreChange();
+    }
+  }
+  window.addEventListener("storage", handleStorage);
+  return () => {
+    dismissListeners.delete(onStoreChange);
+    window.removeEventListener("storage", handleStorage);
+  };
+}
+
+function getDismissedSnapshot(): boolean {
+  try {
+    return localStorage.getItem(STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function getDismissedServerSnapshot(): boolean {
+  return true;
+}
 
 interface ChecklistItem {
   id: string;
@@ -52,21 +80,27 @@ const ITEMS: readonly ChecklistItem[] = [
  * payment queue sit immediately above the fold on both desktop and mobile.
  */
 export function OnboardingChecklist() {
-  const [dismissed, setDismissed] = useState(false);
+  const storedDismissed = useSyncExternalStore(
+    subscribeDismissed,
+    getDismissedSnapshot,
+    getDismissedServerSnapshot,
+  );
+  const [localDismissed, setLocalDismissed] = useState(false);
   const [expanded, setExpanded] = useState(false);
 
-  useEffect(() => {
-    if (localStorage.getItem(STORAGE_KEY) === "true") {
-      setDismissed(true);
-    }
-  }, []);
-
   function dismiss() {
-    localStorage.setItem(STORAGE_KEY, "true");
-    setDismissed(true);
+    try {
+      localStorage.setItem(STORAGE_KEY, "true");
+    } catch {
+      // Ignore storage failures in restricted browsing contexts
+    }
+    setLocalDismissed(true);
+    for (const listener of dismissListeners) {
+      listener();
+    }
   }
 
-  if (dismissed) return null;
+  if (storedDismissed || localDismissed) return null;
 
   return (
     <section
@@ -110,7 +144,7 @@ export function OnboardingChecklist() {
           <button
             type="button"
             aria-expanded={expanded}
-            aria-controls="onboarding-steps"
+            aria-controls={expanded ? "onboarding-steps" : undefined}
             onClick={() => setExpanded((prev) => !prev)}
             className={buttonClasses({
               variant: "outline",

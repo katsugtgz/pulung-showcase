@@ -1,7 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { Packages } from "../packages";
+import { PackageCard, Packages } from "../packages";
 import { getSectionBody, getSectionHeader, getSamplePriceDisclaimer } from "@/lib/copy";
 import { getPackages, type TransmissionType } from "@/lib/catalog-data";
 import { formatIDR } from "@/lib/format";
@@ -124,8 +124,24 @@ describe("Packages section", () => {
     void within;
   });
 
-  it("keeps all three package cards symmetric without lone decorative raster stickers", () => {
+  it("renders no decorative raster sticker images in the package cards (design contract §8)", () => {
     const { container } = render(<Packages />);
     expect(container.querySelectorAll('img[src*="stickers"]')).toHaveLength(0);
+  });
+
+  it("supports custom headingLevel='h2' and ctaLabel on PackageCard", () => {
+    const [pkg] = getPackages();
+    render(
+      <PackageCard pkg={pkg} headingLevel="h2" ctaLabel="Lihat Detail" />,
+    );
+    expect(
+      screen.getByRole("heading", { level: 2, name: pkg.name }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 3 })).toBeNull();
+    const link = screen.getByRole("link", {
+      name: `Lihat Detail ${pkg.name}`,
+    });
+    expect(link).toHaveAttribute("href", `/catalog/${pkg.id}`);
+    expect(link).toHaveTextContent("Lihat Detail");
   });
 });

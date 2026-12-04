@@ -346,6 +346,11 @@ function CalloutIcon({
   );
 }
 
+/**
+ * Alert/status callout banner.
+ * For dynamic client-side feedback toggled after user actions, prefer
+ * `<LiveCallout>` so the ARIA live region node stays mounted in the DOM.
+ */
 export function Callout({
   tone = "info",
   title,
@@ -364,6 +369,7 @@ export function Callout({
     <div
       role={role}
       aria-live={role === "status" ? "polite" : undefined}
+      aria-atomic={role ? "true" : undefined}
       className={`flex items-start gap-3 rounded-xl border p-4 text-sm ${s.container} ${className ?? ""}`.trim()}
     >
       <CalloutIcon
@@ -380,6 +386,42 @@ export function Callout({
           {children}
         </div>
       </div>
+    </div>
+  );
+}
+
+export interface LiveCalloutProps {
+  role: "status" | "alert";
+  tone: CalloutTone;
+  title?: string;
+  message?: string | null;
+  className?: string;
+}
+
+/**
+ * Persistent ARIA live region wrapper around `<Callout>` for client forms and
+ * action panels. Keeps the live-region container mounted before any status or
+ * error message appears so screen readers announce dynamic updates reliably.
+ */
+export function LiveCallout({
+  role,
+  tone,
+  title,
+  message,
+  className,
+}: LiveCalloutProps) {
+  return (
+    <div
+      role={role}
+      aria-live={role === "status" ? "polite" : undefined}
+      aria-atomic="true"
+      className={message ? undefined : "empty:m-0"}
+    >
+      {message ? (
+        <Callout tone={tone} title={title} className={className}>
+          {message}
+        </Callout>
+      ) : null}
     </div>
   );
 }

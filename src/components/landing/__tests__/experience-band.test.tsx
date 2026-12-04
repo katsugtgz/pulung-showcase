@@ -3,23 +3,40 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { ExperienceBand } from "../experience-band";
 import { getBranches, getClusters, getPackages } from "@/lib/catalog-data";
+import {
+  getSectionBody,
+  getSectionEyebrow,
+  getSectionHeader,
+} from "@/lib/copy";
 
 afterEach(cleanup);
 
 /*
- * ExperienceBand (issue #50 ticket #53) — the single dark polarity band
- * that breaks the white-card rhythm mid-landing. Every fact rendered here
- * MUST come from catalog-data; nothing invented. The "Sejak 2000" + "25+
- * tahun" claim is verified in contact.md + research brief (already used
- * verbatim in Hero trust chips + CredibilityStrip + Footer).
+ * ExperienceBand (issue #50 ticket #53) — light-polarity architectural stats
+ * band (`bg-white` with `text-primary-dark` KPI numerals) between Packages and
+ * LocationPicker. Copy is sourced from `@/lib/copy` and counts come from
+ * `@/lib/catalog-data`; nothing invented. The "Sejak 2000" + "25+ tahun" claim
+ * is verified in contact.md + research brief (already used verbatim in Hero
+ * trust chips + CredibilityStrip + Footer).
  *
  * What is intentionally NOT tested here:
  *   - Focus rings on interactive elements → none; band has no <a>/<button>.
- *   - Visual contrast on bg-primary → covered structurally by the
- *     text-white / text-white/90+ className assertions in the design
- *     contract; landing-contrast.mjs verifies at runtime.
+ *   - Visual contrast on bg-white → covered structurally by the
+ *     bg-white / text-primary-dark className assertions below;
+ *     landing-contrast.mjs verifies at runtime.
  */
 describe("ExperienceBand", () => {
+  it("renders eyebrow, heading, and description from @/lib/copy", () => {
+    render(<ExperienceBand />);
+    expect(screen.getByText(getSectionEyebrow("experience"))).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        level: 2,
+        name: getSectionHeader("experience"),
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(getSectionBody("experience"))).toBeInTheDocument();
+  });
   it("renders the verified founding year (2000) without inventing a different year", () => {
     render(<ExperienceBand />);
     expect(screen.getByText("2000")).toBeInTheDocument();
@@ -72,11 +89,10 @@ describe("ExperienceBand", () => {
   });
 
   /*
-   * Polarity contract — ExperienceBand uses light white surface + primary-dark
-   * KPI numerals so the landing page stays strictly within design-contract §5's
-   * maximum of two primary blue bands (Hero + FinalCta/Footer).
+   * Surface & numeral contrast contract — ExperienceBand uses a light white
+   * surface (`bg-white`) with `text-primary-dark` KPI numerals.
    */
-  it("uses the light white surface with primary-dark numerals (design-contract §5 max 2 blue bands)", () => {
+  it("uses the light white surface with primary-dark numerals", () => {
     const { container } = render(<ExperienceBand />);
     const section = container.querySelector("section");
     expect(section).not.toBeNull();

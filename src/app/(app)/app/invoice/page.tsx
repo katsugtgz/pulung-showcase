@@ -86,8 +86,8 @@ export default async function InvoicePage() {
                     <div className="min-w-0">
                       <PretextText
                         text={pkg.name}
-                        font="700 15px Inter, ui-sans-serif, system-ui, sans-serif"
-                        lineHeight={22}
+                        font="700 14px Inter, ui-sans-serif, system-ui, sans-serif"
+                        lineHeight={20}
                         maxLines={2}
                         className="text-sm font-bold text-neutral-900"
                         fallbackClassName="truncate text-sm font-bold text-neutral-900"

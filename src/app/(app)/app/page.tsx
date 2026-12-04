@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 import {
+  getEffectiveEnrollmentStatus,
   getInstrukturById,
   getPembayaranBySiswa,
   getSesiBySiswa,
@@ -21,7 +22,6 @@ import {
   getEnrollmentStatusUI,
   getPaymentStatusUI,
   getSesiStatusUI,
-  resolveEffectiveEnrollmentStatus,
 } from "@/lib/ui";
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
@@ -64,18 +64,13 @@ export default async function SiswaDashboardPage() {
   const pkg = getPackageById(siswa.packageId);
   const branch = getBranchById(siswa.branchId);
   const sessions = getSesiBySiswa(siswaId);
-  const bookedSessions = sessions.filter((s) => s.status === "dipesan");
+  const trackedSessions = sessions.filter(
+    (s) => s.status === "dipesan" || s.status === "selesai",
+  );
   const payments = getPembayaranBySiswa(siswaId);
   const latestPayment = payments[payments.length - 1];
 
-  // Reconcile display progress with live booked sessions / pending payment via shared helper
-  const effectiveStatus = resolveEffectiveEnrollmentStatus(
-    siswa.enrollmentStatus,
-    {
-      bookedSesiCount: bookedSessions.length,
-      hasPendingPayment: latestPayment?.status === "pending",
-    },
-  );
+  const effectiveStatus = getEffectiveEnrollmentStatus(siswaId);
 
   const statusUi = getEnrollmentStatusUI(effectiveStatus);
   const showPaymentLink =
@@ -232,7 +227,7 @@ export default async function SiswaDashboardPage() {
             </Link>
           </div>
 
-          {sessions.length === 0 ? (
+          {trackedSessions.length === 0 ? (
             <EmptyState
               className="flex flex-1 flex-col justify-center"
               description="Belum ada sesi terjadwal. Jadwal dapat dipilih setelah pembayaran terkonfirmasi."
@@ -247,7 +242,7 @@ export default async function SiswaDashboardPage() {
             />
           ) : (
             <ul className="flex flex-1 flex-col gap-3">
-              {sessions.map((sesi) => {
+              {trackedSessions.map((sesi) => {
                 const instruktur = getInstrukturById(sesi.instrukturId);
                 const sesiBranch = getBranchById(sesi.branchId);
                 const sesiUi = getSesiStatusUI(sesi.status);
@@ -278,7 +273,7 @@ export default async function SiswaDashboardPage() {
                         {instruktur.fullName} · Cabang {sesiBranch.name}
                       </span>
                       <span className="font-semibold tabular-nums text-primary-dark">
-                        {bookedSessions.length} dari {pkg.sessionCount} sesi
+                        {trackedSessions.length} dari {pkg.sessionCount} sesi
                       </span>
                     </div>
                   </li>

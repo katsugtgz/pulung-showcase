@@ -101,4 +101,12 @@ describe("Header navigation contract", () => {
     expect(daftar.className).toMatch(/text-xs/);
     expect(daftar.className).toMatch(/sm:text-sm/);
   });
+
+  it("uses lg:sticky lg:top-0 on desktop without bare sticky on mobile", () => {
+    const { container } = render(<Header />);
+    const header = container.querySelector("header");
+    expect(header).not.toBeNull();
+    expect(header).toHaveClass("lg:sticky", "lg:top-0");
+    expect(header).not.toHaveClass("sticky");
+  });
 });

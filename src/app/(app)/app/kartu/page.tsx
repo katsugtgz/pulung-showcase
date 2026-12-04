@@ -2,16 +2,13 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
-import {
-  getPembayaranBySiswa,
-  getSesiBySiswa,
-  getSiswaById,
-} from "@/lib/domain";
+import { getEffectiveEnrollmentStatus, getSiswaById } from "@/lib/domain";
 import type { Siswa } from "@/lib/domain";
 import {
   getBranchById,
   getBranchCluster,
   getPackageById,
+  splitClusterRegion,
 } from "@/lib/catalog-data";
 import { formatDate } from "@/lib/format";
 import { getMySiswaId } from "@/lib/auth/siswa-id";
@@ -21,11 +18,7 @@ import {
   PageHeader,
   StatusBadge,
 } from "@/components/ui";
-import {
-  buttonClasses,
-  getEnrollmentStatusUI,
-  resolveEffectiveEnrollmentStatus,
-} from "@/lib/ui";
+import { buttonClasses, getEnrollmentStatusUI } from "@/lib/ui";
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
@@ -70,16 +63,7 @@ export default async function KartuSiswaPage() {
   const pkg = getPackageById(siswa.packageId);
   const branch = getBranchById(siswa.branchId);
   const cluster = getBranchCluster(siswa.branchId);
-  const bookedCount = getSesiBySiswa(siswaId).filter(
-    (s) => s.status === "dipesan",
-  ).length;
-  const hasPendingPayment = getPembayaranBySiswa(siswaId).some(
-    (p) => p.status === "pending",
-  );
-  const effectiveStatus = resolveEffectiveEnrollmentStatus(
-    siswa.enrollmentStatus,
-    { bookedSesiCount: bookedCount, hasPendingPayment },
-  );
+  const effectiveStatus = getEffectiveEnrollmentStatus(siswaId);
 
   const isBlocked = BLOCKED_STATUSES.has(effectiveStatus);
   const enrollmentYear = siswa.createdAt.slice(0, 4);
@@ -89,9 +73,7 @@ export default async function KartuSiswaPage() {
     0,
     ENROLLMENT_STAGE_ORDER.indexOf(effectiveStatus),
   );
-  const clusterRegion = cluster.region.includes("(")
-    ? cluster.region.split("(")[0].trim()
-    : cluster.region;
+  const clusterRegion = splitClusterRegion(cluster.region).title;
   const packageDisplayName = pkg.name.includes(" (")
     ? pkg.name.split(" (")[0]
     : pkg.name;

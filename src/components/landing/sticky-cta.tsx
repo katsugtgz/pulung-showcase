@@ -61,17 +61,19 @@ export function StickyCta() {
     <a
       href={cta.href}
       aria-label={cta.label}
-      aria-hidden={hidden || undefined}
-      tabIndex={hidden ? -1 : undefined}
+      aria-hidden={ready && hidden ? true : undefined}
+      tabIndex={ready && hidden ? -1 : undefined}
       className={[
+        "t-sticky-cta",
         "lg:hidden",
         "fixed bottom-0 left-0 right-0 z-20",
         "flex min-h-13 items-center justify-center gap-2.5",
         "border-t border-white/25 bg-[#075E54] px-4 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]",
         "font-display text-sm font-bold uppercase tracking-[0.08em] text-white",
-        "shadow-[0_-4px_16px_rgba(15,23,42,0.2)]",
         ready ? "motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out" : "",
-        hidden ? "translate-y-full pointer-events-none" : "translate-y-0",
+        hidden
+          ? "translate-y-full pointer-events-none"
+          : "translate-y-0 shadow-[0_-4px_16px_rgba(15,23,42,0.2)]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white",
       ]
         .filter(Boolean)

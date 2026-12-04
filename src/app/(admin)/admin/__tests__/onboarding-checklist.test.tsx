@@ -6,6 +6,7 @@ import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { renderToString } from "react-dom/server";
 import { OnboardingChecklist } from "../onboarding-checklist";
 
 const STORAGE_KEY = "pulung_admin_onboarding_dismissed";
@@ -53,14 +54,21 @@ describe("OnboardingChecklist", () => {
     expect(screen.getByText(/Panduan Awal Admin/i)).toBeInTheDocument();
     const toggle = screen.getByRole("button", { name: /Lihat panduan/i });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).not.toHaveAttribute("aria-controls");
     expect(screen.queryAllByRole("link")).toHaveLength(0);
   });
 
-  it("menampilkan semua 5 modul tautan setelah panduan dibuka", async () => {
+  it("menampilkan semua 5 modul tautan setelah panduan dibuka dan mereset atribut saat ditutup kembali", async () => {
     const user = userEvent.setup();
     render(<OnboardingChecklist />);
 
-    await user.click(screen.getByRole("button", { name: /Lihat panduan/i }));
+    const toggle = screen.getByRole("button", { name: /Lihat panduan/i });
+    await user.click(toggle);
+
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(toggle).toHaveTextContent("Sembunyikan");
+    expect(toggle).toHaveAttribute("aria-controls", "onboarding-steps");
+    expect(document.getElementById("onboarding-steps")).toBeInTheDocument();
 
     expect(screen.getAllByRole("link")).toHaveLength(5);
     expect(
@@ -78,6 +86,14 @@ describe("OnboardingChecklist", () => {
     expect(
       screen.getByRole("link", { name: /Konfirmasi Pembayaran/i }),
     ).toHaveAttribute("href", "#pending-heading");
+
+    await user.click(toggle);
+
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveTextContent("Lihat panduan");
+    expect(toggle).not.toHaveAttribute("aria-controls");
+    expect(document.getElementById("onboarding-steps")).not.toBeInTheDocument();
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
   });
 
   it("menyembunyikan banner dan menyimpan status dismiss ke localStorage saat Tutup diklik", async () => {
@@ -96,5 +112,9 @@ describe("OnboardingChecklist", () => {
     storageMock[STORAGE_KEY] = "true";
     render(<OnboardingChecklist />);
     expect(screen.queryByText(/Panduan Awal Admin/i)).not.toBeInTheDocument();
+  });
+
+  it("renderToString mengembalikan string kosong agar SSR bebas flash/CLS", () => {
+    expect(renderToString(<OnboardingChecklist />)).toBe("");
   });
 });

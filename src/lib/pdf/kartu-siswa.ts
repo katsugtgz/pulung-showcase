@@ -17,6 +17,7 @@ import {
   getBranchById,
   getBranchCluster,
   getPackageById,
+  splitClusterRegion,
 } from "@/lib/catalog-data";
 import { getSiswaById } from "@/lib/domain";
 import {
@@ -113,9 +114,7 @@ export async function generateKartuSiswaPdf(
     : pkg.name;
 
   // Abbreviate cluster region — take only the part before the parenthetical.
-  const clusterRegion = cluster.region.includes("(")
-    ? cluster.region.split("(")[0].trim()
-    : cluster.region;
+  const { title: clusterRegion } = splitClusterRegion(cluster.region);
 
   // ---------------------------------------------------------------------------
   // Build PDF

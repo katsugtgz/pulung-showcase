@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getClusters } from "@/lib/catalog-data";
+import { toInternationalDigits } from "@/lib/wa-router";
 import { WhatsappIcon } from "@/components/landing/icons";
 import { PageHeader } from "@/components/ui";
 import { cardClasses, FOCUS_RING } from "@/lib/ui";
@@ -127,7 +128,7 @@ export default function CaraPakaiPage() {
           {getClusters().map((cluster) => (
             <li key={cluster.id}>
               <a
-                href={`https://wa.me/${cluster.whatsapp.replace(/\D+/g, "")}`}
+                href={`https://wa.me/${toInternationalDigits(cluster.whatsapp)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-white p-3.5 text-sm transition hover:border-[#075E54] ${FOCUS_RING.whatsapp}`}

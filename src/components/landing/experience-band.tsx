@@ -1,11 +1,15 @@
 import { getBranches, getClusters, getPackages } from "@/lib/catalog-data";
+import {
+  getSectionBody,
+  getSectionEyebrow,
+  getSectionHeader,
+} from "@/lib/copy";
 import { SectionHeader } from "@/components/ui";
 
 /*
  * Experience band — light-polarity architectural stats band (bg-white) between
- * Packages and LocationPicker. Keeps the landing strictly within design-contract
- * §5's max-2 primary blue bands (Hero + FinalCta/Footer) while delivering crisp
- * primary-blue kilometer-post numerals in a balanced 2-column desktop split.
+ * Packages and LocationPicker, delivering crisp text-primary-dark kilometer-post
+ * numerals in a balanced 2-column desktop split.
  */
 export function ExperienceBand() {
   const branchCount = getBranches().length;
@@ -21,9 +25,9 @@ export function ExperienceBand() {
         {/* Left column: narrative + accreditation */}
         <div>
           <SectionHeader
-            eyebrow="Pengalaman yang Bisa Dipercaya"
-            title="Lebih dari 25 tahun mengajar Surabaya berkendara dengan aman."
-            description="Pulung mengajar calon pengemudi Surabaya berkendara dengan aman dan percaya diri. Setiap cabang punya admin klaster yang siap membantu pendaftaranmu."
+            eyebrow={getSectionEyebrow("experience")}
+            title={getSectionHeader("experience")}
+            description={getSectionBody("experience")}
           />
 
           <p className="mt-6 inline-flex items-center gap-2 rounded-lg border border-primary/25 bg-primary/[0.06] px-4 py-2 text-[13px] font-semibold text-primary-dark">

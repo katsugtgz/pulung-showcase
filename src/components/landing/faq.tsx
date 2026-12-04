@@ -1,8 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { getFaq, getSectionBody, getSectionHeader } from "@/lib/copy";
-import { ChevronDownIcon, WhatsappIcon } from "@/components/landing/icons";
+import {
+  getFaq,
+  getFaqHelp,
+  getSectionBody,
+  getSectionHeader,
+} from "@/lib/copy";
+import { ChevronDownIcon, ForwardArrowIcon } from "@/components/landing/icons";
 import { SectionHeader } from "@/components/ui";
 import { buttonClasses, cardClasses, FOCUS_RING } from "@/lib/ui";
 
@@ -14,6 +19,7 @@ import { buttonClasses, cardClasses, FOCUS_RING } from "@/lib/ui";
 export function Faq() {
   const [openId, setOpenId] = useState<string | null>(null);
   const faq = getFaq();
+  const faqHelp = getFaqHelp();
 
   return (
     <section
@@ -32,22 +38,21 @@ export function Faq() {
 
           <div className={cardClasses("tinted", "hidden p-5 lg:block")}>
             <p className="font-display text-base font-bold uppercase tracking-[0.02em] text-neutral-900">
-              Butuh info lebih lanjut?
+              {faqHelp.title}
             </p>
             <p className="mt-1 text-[13px] leading-relaxed text-neutral-700">
-              Admin klaster siap membantu pilih paket, cek ketersediaan jadwal,
-              dan info area jemput.
+              {faqHelp.body}
             </p>
             <a
-              href="#lokasi"
+              href={faqHelp.ctaHref}
               className={buttonClasses({
-                variant: "whatsapp",
+                variant: "primary",
                 size: "sm",
                 className: "mt-3.5",
               })}
             >
-              <WhatsappIcon className="h-4 w-4 flex-shrink-0" />
-              <span>Tanya Admin via WhatsApp</span>
+              <ForwardArrowIcon className="h-4 w-4 flex-shrink-0" />
+              <span>{faqHelp.ctaLabel}</span>
             </a>
           </div>
         </div>

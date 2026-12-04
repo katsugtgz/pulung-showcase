@@ -124,7 +124,7 @@ export function PortalHeader({
                     className={`flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg px-2 py-2 text-center text-xs transition sm:px-3 sm:text-[13px] ${FOCUS_RING.dark} ${
                       active
                         ? "bg-white font-bold text-primary-dark shadow-xs"
-                        : "font-semibold text-white/95 hover:bg-primary/65 hover:text-white"
+                        : "font-semibold text-white hover:bg-primary/65"
                     }`}
                   >
                     {item.mobileLabel ?? item.label}

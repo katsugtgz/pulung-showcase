@@ -52,26 +52,26 @@ value is `bg-[#075E54]` for the WhatsApp dark-green CTA (see §6).
 | Accent (CTA red) | `--color-accent` | `#d22b3a` | The ONE conversion CTA per viewport; the PULUNG wordmark. ADR-004: wordmark only sits on a light plate. |
 | Accent (pressed/hover) | `--color-accent-dark` | `#a8222e` | Hover/active on accent buttons. |
 | Surface base | `--color-neutral-50` | `#f8fafc` | Page background; the wordmark plate surface (ADR-004). |
-| Surface card | white | `#ffffff` | Cards, primary CTA surface (so the red reads as 4.59:1+). |
+| Surface card | white | `#ffffff` | Cards, primary CTA surface (so the red reads as 5.06:1). |
 | Border hairline | `--color-neutral-200` | `#e2e8f0` | Card outlines, divider rules. |
 | Border emphasized | `--color-neutral-500` | `#64748b` | Interactive control borders in unselected state (4.76:1 on white, WCAG 1.4.11). |
 | Body text | `--color-neutral-900` | `#0f172a` | All body copy. |
 | Secondary text | `--color-neutral-600` | `#475569` | Captions, helper text. |
-| Tertiary text | `--color-neutral-500` | `#64748b` | Meta/disclaimer text (`text-xs` only). |
+| Placeholder / muted UI | `--color-neutral-500` | `#64748b` | Form input placeholders, disabled input text, and decorative input icons only (4.76:1 on white); all meta/disclaimer/caption copy uses ≥ `neutral-600`. |
 
 **Contrast pairs that pass WCAG AA (4.5:1 normal, 3:1 large):**
 
 | Pair | Ratio | Status |
 |---|---|---|
-| `neutral-900` on `neutral-50` | ~16.4:1 | Pass AAA |
-| `neutral-600` on white | ~7.5:1 | Pass AAA |
-| `neutral-500` on white | ~4.85:1 | Pass AA (normal) |
-| `primary` on white | ~4.88:1 | Pass AA (normal) |
-| `accent` on white | ~4.59:1 | Pass AA (large text ≥18px or ≥14px bold) |
-| `accent` on `neutral-50` | ~4.66:1 | Pass AA (large text) |
-| white on `primary-dark` | ~4.88:1 | Pass AA |
-| white on `#075E54` (WhatsApp dark green) | ~7.67:1 | Pass AAA |
-| `accent` on `primary` (forbidden — see ADR-003, ADR-004) | ~1.03:1 | **FAIL** — never use directly |
+| `neutral-900` on `neutral-50` | 17.06:1 | Pass AAA |
+| `neutral-600` on white | 7.58:1 | Pass AAA |
+| `neutral-500` on white | 4.76:1 | Pass AA (normal) |
+| `primary` on white | 5.22:1 | Pass AA (normal) |
+| `accent` on white | 5.06:1 | Pass AA (normal & large text) |
+| `accent` on `neutral-50` | 4.84:1 | Pass AA (normal & large text) |
+| white on `primary-dark` | 7.09:1 | Pass AAA |
+| white on `#075E54` (WhatsApp dark green) | 7.67:1 | Pass AAA |
+| `accent` on `primary` (forbidden — see ADR-003, ADR-004) | 1.03:1 | **FAIL** — never use directly |
 
 ### The one-red-primary-CTA rule
 
@@ -83,7 +83,7 @@ Each viewport (one scroll-stop on mobile, one screen on desktop) renders
   plate" lockup, materially different from a direct red element. The hero
   may therefore pair the pill wordmark with one `bg-accent` CTA button.
 - A second action in the same viewport must be `bg-primary`, a text link,
-  or an outline button (`border border-neutral-300`).
+  or an outline button (`border border-neutral-500`).
 - Trust badges, package headers, and rating stars use `text-accent` as a
   small glyph color — that is a third category and does not count toward
   the one-button rule.
@@ -101,7 +101,7 @@ Pulung pairs two Google fonts loaded via `next/font/google` in `src/app/layout.t
 Shared design tokens, semantic style builders, and reusable primitives live in:
 
 - `src/lib/ui/` (`BRAND_COLORS`, `SURFACE_RADIUS`, `FOCUS_RING`, `buttonClasses`, `badgeClasses`, `cardClasses`, `inputClasses`, `labelClasses`, plus canonical status presentation in `status.ts`)
-- `src/components/ui/` (`BrandWordmark`, `PortalHeader`, `AuthShell`, `PageHeader`, `SectionHeader`, `StatTile`, `StatusBadge`, `Callout`, `EmptyState`, `SkipLink`)
+- `src/components/ui/` (`BrandWordmark`, `PageHeader`, `SectionHeader`, `StatTile`, `StatusBadge`, `Callout`, `LiveCallout`, `EmptyState`, `SkipLink`; note `PortalHeader` `@/components/ui/portal-header`, `PortalShell` `@/components/ui/portal-shell`, and `AuthShell` `@/components/ui/auth-shell` stay outside the `@/components/ui` barrel per ADR-002)
 - Portal navigation shells (all aligned to `max-w-6xl`): `AppShell` (`/app/*`), `AdminShell` (`/admin/*`), `ProtectedShell` (`/dashboard`, `/catalog/*`), `AuthShell` (`/sign-in`, `/sign-up`)
 
 | Token | Class | Size / line-height | Weight | Tracking | Use |
@@ -136,7 +136,7 @@ Tailwind v4's default spacing scale. Pulung's spacing vocabulary:
 ```tsx
 <section id="…" aria-labelledby="…-heading" className="px-6 py-10 lg:px-8 lg:py-16">
   <div className="mx-auto max-w-md lg:max-w-7xl">
-    <h2 id="…-heading" className="text-2xl lg:text-3xl font-bold tracking-tight text-neutral-900">
+    <h2 id="…-heading" className="font-display text-3xl font-bold uppercase leading-[1.06] tracking-[0.01em] text-balance text-neutral-900 lg:text-4xl">
       …
     </h2>
     {/* section body */}
@@ -231,10 +231,11 @@ When a real photo is unavailable:
 
 - Use a generated SVG placeholder.
 - Every placeholder MUST carry a visible "Contoh" overlay
-  (`text-xs font-semibold uppercase tracking-wide`) so the visitor never
-  mistakes a placeholder for a real branch. The overlay uses a subtle
-  bordered neutral chip (`border border-neutral-300 bg-white/95 text-neutral-700`,
-  `rounded-md`) consistently across Hero and QRIS placeholders.
+  (`font-display text-xs font-semibold uppercase tracking-[0.12em]`) so the
+  visitor never mistakes a placeholder for a real branch. Both Hero and QRIS
+  share the bordered chip (`rounded-md border border-neutral-300 px-2.5 py-1 text-neutral-700`)
+  with surface-aware fill: Hero uses `bg-white/95 shadow-xs` overlaid on the
+  illustration, while QRIS uses `bg-neutral-100` inline in its white card header.
 - Imagery is never the primary CTA affordance. A photo of a car does not
   link to `/catalog` — text + button does.
 - Decorative imagery gets `aria-hidden="true"`. Informative imagery gets

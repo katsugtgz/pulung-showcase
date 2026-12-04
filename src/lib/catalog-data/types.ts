@@ -31,6 +31,13 @@ export interface Package {
   priceIsDummy: true;
 }
 
+export interface ClusterRegionParts {
+  /** Base region title before any parenthetical area list. */
+  readonly title: string;
+  /** Area list formatted with middle-dot separators when parenthetical exists. */
+  readonly areas?: string;
+}
+
 export interface Cluster {
   id: string;
   /** Human-readable area label, e.g. "Surabaya Selatan & Timur (MERR / Rungkut / Juanda)". */

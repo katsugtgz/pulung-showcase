@@ -22,6 +22,7 @@ vi.mock("@/lib/wa-router", () => ({
 
 import { LocationPicker } from "../location-picker";
 import { getBranches, getBranchesByCluster, getClusters } from "@/lib/catalog-data";
+import { getCta } from "@/lib/copy";
 
 function branchListItems() {
   // Use hidden:true so we observe every <li> (the component keeps hidden
@@ -237,5 +238,56 @@ describe("LocationPicker", () => {
   it("keeps Step 3 free of decorative cartoon raster stickers (design contract §8)", () => {
     const { container } = render(<LocationPicker />);
     expect(container.querySelectorAll('img[src*="stickers"]')).toHaveLength(0);
+  });
+
+  it("omits divide-y on <ul> and applies pt-1 / border-t / pb-0 to visible items in both Cluster A and Cluster B", async () => {
+    const user = userEvent.setup();
+    render(<LocationPicker />);
+
+    const list = screen.getByRole("list", { name: "Daftar cabang" });
+    expect(list).not.toHaveClass("divide-y");
+
+    const group = screen.getByRole("group", { name: "Pilih klaster area" });
+    const [clusterA, clusterB] = getClusters();
+
+    for (const cluster of [clusterA, clusterB]) {
+      const btn = within(group).getByRole("button", {
+        name: new RegExp(cluster.region.slice(0, 20)),
+      });
+      await user.click(btn);
+
+      const visibleItems = branchListItems().filter(
+        (item) => !item.hasAttribute("hidden"),
+      );
+      expect(visibleItems).toHaveLength(
+        getBranchesByCluster(cluster.id).length,
+      );
+
+      visibleItems.forEach((item, idx) => {
+        const isFirst = idx === 0;
+        const isLast = idx === visibleItems.length - 1;
+        if (isFirst) {
+          expect(item).toHaveClass("pt-1");
+          expect(item).not.toHaveClass("border-t");
+        } else {
+          expect(item).toHaveClass("border-t", "border-neutral-200", "pt-4");
+        }
+        if (isLast) {
+          expect(item).toHaveClass("pb-0");
+        } else {
+          expect(item).toHaveClass("pb-4");
+        }
+      });
+    }
+  });
+
+  it("renders getCta().branchWa as the default branch WhatsApp CTA label", () => {
+    render(<LocationPicker />);
+    const defaultLabel = getCta().branchWa;
+    const links = document.querySelectorAll('#lokasi a[href^="https://wa.me/mock"]');
+    expect(links).toHaveLength(getBranches().length);
+    for (const link of Array.from(links)) {
+      expect(link.textContent).toContain(defaultLabel);
+    }
   });
 });

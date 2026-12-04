@@ -8,7 +8,10 @@
  */
 
 import type { EnrollmentStatus, PembayaranStatus, SesiStatus } from "@/lib/domain";
+import { resolveEffectiveEnrollmentStatus } from "@/lib/domain/enrollment";
 import type { BadgeTone } from "./styles";
+
+export { resolveEffectiveEnrollmentStatus };
 
 export interface StatusPresentation {
   label: string;
@@ -85,54 +88,70 @@ export const SESI_STATUS_UI: Record<SesiStatus, StatusPresentation> = {
   },
 };
 
+function hasOwnKey<T extends object>(
+  obj: T,
+  key: string,
+): key is Extract<keyof T, string> {
+  return Object.hasOwn(obj, key);
+}
+
 export function getEnrollmentStatusUI(status: string): StatusPresentation {
-  return (
-    ENROLLMENT_STATUS_UI[status as EnrollmentStatus] ?? {
-      label: status,
-      longLabel: status,
-      tone: "neutral",
-    }
-  );
+  if (hasOwnKey(ENROLLMENT_STATUS_UI, status)) {
+    return ENROLLMENT_STATUS_UI[status];
+  }
+  return {
+    label: status,
+    longLabel: status,
+    tone: "neutral",
+  };
 }
 
 export function getPaymentStatusUI(status: string): StatusPresentation {
-  return (
-    PAYMENT_STATUS_UI[status as PembayaranStatus] ?? {
-      label: status,
-      longLabel: status,
-      tone: "neutral",
-    }
-  );
+  if (hasOwnKey(PAYMENT_STATUS_UI, status)) {
+    return PAYMENT_STATUS_UI[status];
+  }
+  return {
+    label: status,
+    longLabel: status,
+    tone: "neutral",
+  };
 }
 
 export function getSesiStatusUI(status: string): StatusPresentation {
-  return (
-    SESI_STATUS_UI[status as SesiStatus] ?? {
-      label: status,
-      longLabel: status,
-      tone: "neutral",
-    }
-  );
+  if (hasOwnKey(SESI_STATUS_UI, status)) {
+    return SESI_STATUS_UI[status];
+  }
+  return {
+    label: status,
+    longLabel: status,
+    tone: "neutral",
+  };
 }
 
 export function formatPaymentMethod(method: string): string {
-  return PAYMENT_METHOD_LABEL[method as "qris" | "manual"] ?? method.toUpperCase();
+  if (hasOwnKey(PAYMENT_METHOD_LABEL, method)) {
+    return PAYMENT_METHOD_LABEL[method];
+  }
+  return method.toUpperCase();
 }
 
+export type EnrollmentBucket = "waiting" | "active" | "done";
+
 /**
- * Reconcile a student's displayed enrollment status with live related records
- * (booked sessions and pending payments) so student portal, student ID card,
- * and admin views never contradict each other on the same student.
+ * Shared 3-bucket grouping for admin KPI summary counts and student directory
+ * filter chips so counts and filters stay 1:1 synchronized.
  */
-export function resolveEffectiveEnrollmentStatus(
-  rawStatus: EnrollmentStatus,
-  opts?: { bookedSesiCount?: number; hasPendingPayment?: boolean },
-): EnrollmentStatus {
-  if (rawStatus === "terkonfirmasi" && (opts?.bookedSesiCount ?? 0) > 0) {
-    return "jadwal_dipilih";
+export function getEnrollmentBucket(
+  status: EnrollmentStatus,
+): EnrollmentBucket {
+  switch (status) {
+    case "menunggu_bayar":
+    case "menunggu_konfirmasi":
+      return "waiting";
+    case "terkonfirmasi":
+    case "jadwal_dipilih":
+      return "active";
+    case "selesai":
+      return "done";
   }
-  if (rawStatus === "menunggu_bayar" && opts?.hasPendingPayment) {
-    return "menunggu_konfirmasi";
-  }
-  return rawStatus;
 }

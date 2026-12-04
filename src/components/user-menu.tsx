@@ -6,7 +6,7 @@ import { FOCUS_RING } from "@/lib/ui";
  * UserMenu — safe wrapper for Clerk <UserButton/> in authenticated portals.
  *
  * When Clerk keys are absent (demo preview mode, ADR-002), renders an actual
- * interactive link to `/dashboard` labeled "Mode Demo" with WCAG AAA contrast
+ * interactive link to `/dashboard` labeled "Demo" with WCAG AAA contrast
  * instead of a non-interactive fake avatar button.
  */
 const clerkEnabled = Boolean(
@@ -28,7 +28,7 @@ export function UserMenu({ tone = "light" }: UserMenuProps) {
     return (
       <Link
         href="/dashboard"
-        aria-label="Portal Demo — ganti tampilan akun"
+        aria-label="Buka Pusat Portal Demo"
         title="Buka Pusat Portal Demo"
         className={`inline-flex min-h-11 min-w-11 sm:min-h-9 sm:min-w-0 flex-shrink-0 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold transition ${surfaceCls}`}
       >

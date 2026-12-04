@@ -23,6 +23,8 @@ describe("Hero", () => {
     const wordmark = screen.getByText("PULUNG");
     expect(wordmark).toBeInTheDocument();
     expect(wordmark.tagName).not.toBe("H1");
+    expect(wordmark).toHaveClass("text-accent", "bg-white");
+    expect(wordmark).not.toHaveClass("text-white");
   });
 
   it("renders the active PAS variant headline as the semantic H1 (story #2)", () => {
@@ -67,6 +69,13 @@ describe("Hero", () => {
     }
   });
 
+  it("renders coverage summary and fleet badge from getHeroCopy() (no hardcoded strings)", () => {
+    render(<Hero />);
+    const { coverageSummary, fleetBadge } = getHeroCopy();
+    expect(screen.getByText(coverageSummary)).toBeInTheDocument();
+    expect(screen.getByText(fleetBadge)).toBeInTheDocument();
+  });
+
   it("uses the SEO business-category keyword as the eyebrow", () => {
     render(<Hero />);
     expect(screen.getByText(getSeoCopy().keywords[0]!)).toBeInTheDocument();
@@ -87,6 +96,8 @@ describe("Hero", () => {
     expect(alt.length).toBeGreaterThan(20);
     expect(alt.toLowerCase()).toContain("ilustrasi");
     expect(image).toHaveAttribute("data-nimg", "fill");
+    // Priority prevents lazy loading on the LCP hero image.
+    expect(image).not.toHaveAttribute("loading", "lazy");
     expect(image.className).toContain("object-contain");
     expect(image.className).toContain("object-center");
     expect(image.className).not.toContain("object-cover");

@@ -84,7 +84,8 @@ function normalizePrefix(quote: string): string {
 /**
  * Score 5-star verbatim reviews for editorial clarity without altering text:
  * prefers concise, substantive quotes (55–290 chars) that fit cleanly in cards
- * without truncation, avoids guarantee wording ("dijamin"), and ranks by clarity.
+ * without truncation, and ranks by clarity. (Guarantee-wording "dijamin"
+ * quotes are excluded earlier in `candidatesFor`.)
  */
 function editorialScore(quote: string): number {
   let score = 0;
@@ -98,17 +99,21 @@ function editorialScore(quote: string): number {
   } else {
     score += len;
   }
-  if (/dijamin/i.test(quote)) score -= 600;
   if (/(.)\1{3,}/.test(quote)) score -= 400; // repeated stretched letters like "buuuuuaik"
   return score;
 }
 
-/** 5-star reviews with a non-empty quote, ranked for balanced editorial readability. */
+/**
+ * 5-star reviews with a non-empty quote, excluding guarantee wording
+ * ("dijamin"), ranked for balanced editorial readability.
+ */
 function candidatesFor(branch: MapsBranch): Candidate[] {
   const candidates: Candidate[] = [];
   for (const [reviewIndex, review] of branch.reviews.entries()) {
     const quote = review.snippet.trim();
-    if (review.rating !== 5 || quote.length === 0) continue;
+    if (review.rating !== 5 || quote.length === 0 || /dijamin/i.test(quote)) {
+      continue;
+    }
     candidates.push({
       slug: branch.slug,
       label: branch.label,

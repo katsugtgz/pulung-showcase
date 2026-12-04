@@ -16,6 +16,7 @@ import {
 import type {
   Branch,
   Cluster,
+  ClusterRegionParts,
   Package,
   SocialPost,
 } from "./types";
@@ -23,6 +24,7 @@ import type {
 export type {
   Branch,
   Cluster,
+  ClusterRegionParts,
   Package,
   SocialPost,
   SocialPlatform,
@@ -75,4 +77,23 @@ export function getBranchCluster(branchId: string): Cluster {
 
 export function getSocialPosts(): SocialPost[] {
   return [...socialPosts];
+}
+
+/**
+ * Split a cluster `region` label such as
+ * `"Surabaya Selatan & Timur (MERR / Rungkut / Juanda)"` into its base
+ * title and middle-dot-separated area list.
+ */
+export function splitClusterRegion(region: string): ClusterRegionParts {
+  const trimmed = region.trim();
+  const match = /^([^(]+?)\s*\(([^)]+)\)$/.exec(trimmed);
+  if (!match) {
+    return { title: trimmed };
+  }
+  const areas = match[2]
+    .split(/[/,]/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(" · ");
+  return areas ? { title: match[1].trim(), areas } : { title: match[1].trim() };
 }

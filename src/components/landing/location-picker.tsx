@@ -8,7 +8,7 @@ import {
 } from "@/lib/catalog-data";
 import type { TransmissionType } from "@/lib/catalog-data";
 import { buildWhatsAppLink } from "@/lib/wa-router";
-import { getLocationTransmissionHelp } from "@/lib/copy";
+import { getCta, getLocationTransmissionHelp } from "@/lib/copy";
 import { PinIcon, WhatsappIcon } from "@/components/landing";
 import { SectionHeader } from "@/components/ui";
 import { FOCUS_RING } from "@/lib/ui";
@@ -41,17 +41,19 @@ export function LocationPicker() {
   const [selectedClusterId, setSelectedClusterId] = useState<
     string | undefined
   >(undefined);
+  const cta = getCta();
   const transmissionHelp = getLocationTransmissionHelp();
   const selectedTransmission = TRANSMISSION_OPTIONS.find(
     (option) => option.value === transmission,
   );
   const selectedCluster = clusters.find((c) => c.id === selectedClusterId);
-  const selectedBranchCount = selectedClusterId
-    ? getBranchesByCluster(selectedClusterId).length
-    : 0;
+  const selectedBranches = selectedClusterId
+    ? getBranchesByCluster(selectedClusterId)
+    : [];
+  const selectedBranchCount = selectedBranches.length;
   const waCtaLabel = selectedTransmission
     ? `Chat Admin (${selectedTransmission.label})`
-    : "Chat Admin via WA";
+    : cta.branchWa;
 
   return (
     <section
@@ -239,15 +241,26 @@ export function LocationPicker() {
               </div>
             ) : null}
 
-            <ul aria-label="Daftar cabang" className="divide-y divide-neutral-200">
+            <ul aria-label="Daftar cabang">
               {allBranches.map((branch) => {
-                const visible = selectedClusterId === branch.clusterId;
+                const visibleIndex = selectedBranches.findIndex(
+                  (b) => b.id === branch.id,
+                );
+                const visible = visibleIndex !== -1;
+                const isFirst = visibleIndex === 0;
+                const isLast =
+                  visible && visibleIndex === selectedBranches.length - 1;
                 return (
                   <li
                     key={branch.id}
                     hidden={!visible}
                     className={
-                      visible ? "py-4 first:pt-1 last:pb-0" : "hidden"
+                      !visible
+                        ? "hidden"
+                        : [
+                            isFirst ? "pt-1" : "border-t border-neutral-200 pt-4",
+                            isLast ? "pb-0" : "pb-4",
+                          ].join(" ")
                     }
                   >
                     <article className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-5">

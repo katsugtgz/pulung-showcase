@@ -10,7 +10,7 @@ const NAV_ITEMS = [
 ] as const;
 
 /*
- * Header — opaque sticky brand bar fused cleanly with the blue Hero band.
+ * Header — opaque brand bar fused cleanly with the blue Hero band (sticky on desktop lg+; non-sticky 2-row on mobile to preserve viewport height alongside StickyCta).
  * Wordmark uses the canonical ADR-004 white plate with red PULUNG display
  * lettering (zero invented monogram). Auth links stay static <Link> (ADR-002:
  * zero Clerk JS on `/`). All links meet WCAG AA/AAA text contrast and >=44px

@@ -3,7 +3,7 @@
 import { useState, useTransition, type FormEvent } from "react";
 import type { Instruktur, Sesi, SesiStatus } from "@/lib/domain";
 import { getBranchById } from "@/lib/catalog-data";
-import { Callout, EmptyState, StatusBadge } from "@/components/ui";
+import { EmptyState, LiveCallout, StatusBadge } from "@/components/ui";
 import {
   buttonClasses,
   cardClasses,
@@ -55,95 +55,108 @@ export function TambahSesiForm({ instrukturList }: TambahSesiFormProps) {
     });
   }
 
+  const error = result !== null && !result.ok ? result.error : null;
+  const success = result !== null && result.ok;
+
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <div>
-        <label htmlFor="instrukturId" className={labelClasses()}>
-          Instruktur
-        </label>
-        <select
-          id="instrukturId"
-          name="instrukturId"
-          required
-          value={selectedId}
-          onChange={(e) => setSelectedId(e.target.value)}
-          className={inputClasses()}
-        >
-          <option value="">— Pilih instruktur —</option>
-          {instrukturList.map((i) => (
-            <option key={i.id} value={i.id}>
-              {i.fullName}
-            </option>
-          ))}
-        </select>
-        {branchName ? (
-          <p className="mt-1.5 text-xs font-medium text-neutral-600">
-            Cabang: {branchName}
-          </p>
-        ) : null}
+    <form onSubmit={handleSubmit}>
+      <div className="flex flex-col gap-4">
+        <div>
+          <label htmlFor="instrukturId" className={labelClasses()}>
+            Instruktur
+          </label>
+          <select
+            id="instrukturId"
+            name="instrukturId"
+            required
+            value={selectedId}
+            onChange={(e) => setSelectedId(e.target.value)}
+            className={inputClasses()}
+          >
+            <option value="">— Pilih instruktur —</option>
+            {instrukturList.map((i) => (
+              <option key={i.id} value={i.id}>
+                {i.fullName}
+              </option>
+            ))}
+          </select>
+          {branchName ? (
+            <p className="mt-1.5 text-xs font-medium text-neutral-600">
+              Cabang: {branchName}
+            </p>
+          ) : null}
+        </div>
+
+        <input
+          type="hidden"
+          name="branchId"
+          value={selectedInstruktur?.branchId ?? ""}
+        />
+
+        <div>
+          <label htmlFor="date" className={labelClasses()}>
+            Tanggal
+          </label>
+          <input
+            id="date"
+            name="date"
+            type="date"
+            required
+            className={inputClasses()}
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label htmlFor="startTime" className={labelClasses()}>
+              Mulai
+            </label>
+            <input
+              id="startTime"
+              name="startTime"
+              type="time"
+              required
+              className={inputClasses()}
+            />
+          </div>
+          <div>
+            <label htmlFor="endTime" className={labelClasses()}>
+              Selesai
+            </label>
+            <input
+              id="endTime"
+              name="endTime"
+              type="time"
+              required
+              className={inputClasses()}
+            />
+          </div>
+        </div>
       </div>
 
-      <input
-        type="hidden"
-        name="branchId"
-        value={selectedInstruktur?.branchId ?? ""}
-      />
-
       <div>
-        <label htmlFor="date" className={labelClasses()}>
-          Tanggal
-        </label>
-        <input
-          id="date"
-          name="date"
-          type="date"
-          required
-          className={inputClasses()}
+        <LiveCallout
+          role="alert"
+          tone="error"
+          message={error}
+          className="mt-4"
+        />
+        <LiveCallout
+          role="status"
+          tone="success"
+          message={success ? "Sesi berhasil ditambahkan." : null}
+          className="mt-4"
         />
       </div>
-
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label htmlFor="startTime" className={labelClasses()}>
-            Mulai
-          </label>
-          <input
-            id="startTime"
-            name="startTime"
-            type="time"
-            required
-            className={inputClasses()}
-          />
-        </div>
-        <div>
-          <label htmlFor="endTime" className={labelClasses()}>
-            Selesai
-          </label>
-          <input
-            id="endTime"
-            name="endTime"
-            type="time"
-            required
-            className={inputClasses()}
-          />
-        </div>
-      </div>
-
-      {result !== null && !result.ok ? (
-        <Callout tone="error" role="alert">
-          {result.error}
-        </Callout>
-      ) : null}
-      {result !== null && result.ok ? (
-        <Callout tone="success" role="status">
-          Sesi berhasil ditambahkan.
-        </Callout>
-      ) : null}
 
       <button
         type="submit"
         disabled={isPending || !selectedId}
-        className={buttonClasses({ variant: "primary", fullWidth: true })}
+        className={buttonClasses({
+          variant: "primary",
+          fullWidth: true,
+          className: "mt-4",
+        })}
       >
         {isPending ? "Menyimpan…" : "Tambah Sesi"}
       </button>
@@ -264,12 +277,6 @@ function SesiCard({ sesi }: SesiCardProps) {
             </select>
           </div>
 
-          {error ? (
-            <Callout tone="error" role="alert">
-              {error}
-            </Callout>
-          ) : null}
-
           <div className="flex gap-2">
             <button
               type="submit"
@@ -311,14 +318,6 @@ function SesiCard({ sesi }: SesiCardProps) {
             })()}
           </div>
 
-          {error ? (
-            <div className="mt-3">
-              <Callout tone="error" role="alert">
-                {error}
-              </Callout>
-            </div>
-          ) : null}
-
           <div className="mt-3.5 flex gap-2">
             <button
               type="button"
@@ -356,6 +355,7 @@ function SesiCard({ sesi }: SesiCardProps) {
           </div>
         </div>
       )}
+      <LiveCallout role="alert" tone="error" message={error} className="mt-3" />
     </li>
   );
 }

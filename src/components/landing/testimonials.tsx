@@ -1,6 +1,7 @@
 import Image from "next/image";
 import {
   getSectionBody,
+  getSectionEyebrow,
   getSectionHeader,
   getTestimonials,
 } from "@/lib/copy";
@@ -104,7 +105,7 @@ export function Testimonials() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <SectionHeader
             id="testimoni-heading"
-            eyebrow="Ulasan Alumni"
+            eyebrow={getSectionEyebrow("testimonials")}
             title={getSectionHeader("testimonials")}
           />
 

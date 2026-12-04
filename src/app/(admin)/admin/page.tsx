@@ -2,14 +2,15 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import {
   getDomainSummary,
+  getEffectiveEnrollmentStatus,
+  getInstruktur,
   getPembayaran,
   getPembayaranByStatus,
   getSesi,
-  getSesiBySiswa,
   getSiswa,
 } from "@/lib/domain";
 import { formatDate, formatIDR } from "@/lib/format";
-import { getBranches, getPackageById } from "@/lib/catalog-data";
+import { getPackageById } from "@/lib/catalog-data";
 import {
   EmptyState,
   PageHeader,
@@ -20,9 +21,9 @@ import {
   cardClasses,
   FOCUS_RING,
   formatPaymentMethod,
+  getEnrollmentBucket,
   getEnrollmentStatusUI,
   getPaymentStatusUI,
-  resolveEffectiveEnrollmentStatus,
 } from "@/lib/ui";
 import PembayaranActionButtons from "./PembayaranActionButtons";
 import { OnboardingChecklist } from "./onboarding-checklist";
@@ -33,9 +34,10 @@ export const metadata: Metadata = {
 
 export default function AdminDashboardPage() {
   const summary = getDomainSummary();
-  const branchCount = getBranches().length;
+  const instrukturBranchCount = new Set(
+    getInstruktur().map((i) => i.branchId),
+  ).size;
   const pendingPayments = getPembayaranByStatus("pending");
-  const pendingSiswaIds = new Set(pendingPayments.map((p) => p.siswaId));
   const allPayments = getPembayaran();
   const nonPendingPayments = allPayments.filter((p) => p.status !== "pending");
   const allSiswa = getSiswa();
@@ -44,21 +46,21 @@ export default function AdminDashboardPage() {
   const terjadwalCount = allSesi.filter((s) => s.status === "dipesan").length;
   const tersediaCount = allSesi.filter((s) => s.status === "tersedia").length;
 
+  const effectiveStatusById = new Map(
+    allSiswa.map((s) => [s.id, getEffectiveEnrollmentStatus(s.id)]),
+  );
+
   // Reconcile student counts with /admin/siswa filter definitions so KPIs match directory chips exactly
   let aktifSiswaCount = 0;
   let menungguSiswaCount = 0;
   let selesaiSiswaCount = 0;
-  for (const s of allSiswa) {
-    const eff = resolveEffectiveEnrollmentStatus(s.enrollmentStatus, {
-      bookedSesiCount: getSesiBySiswa(s.id).filter((x) => x.status === "dipesan")
-        .length,
-      hasPendingPayment: pendingSiswaIds.has(s.id),
-    });
-    if (eff === "terkonfirmasi" || eff === "jadwal_dipilih") {
+  for (const eff of effectiveStatusById.values()) {
+    const bucket = getEnrollmentBucket(eff);
+    if (bucket === "active") {
       aktifSiswaCount += 1;
-    } else if (eff === "menunggu_bayar" || eff === "menunggu_konfirmasi") {
+    } else if (bucket === "waiting") {
       menungguSiswaCount += 1;
-    } else if (eff === "selesai") {
+    } else {
       selesaiSiswaCount += 1;
     }
   }
@@ -138,7 +140,7 @@ export default function AdminDashboardPage() {
           <StatTile
             label="Instruktur"
             value={summary.totalInstruktur}
-            hint={`aktif di ${branchCount} cabang`}
+            hint={`aktif di ${instrukturBranchCount} cabang`}
           />
           <StatTile
             label="Slot Aktif"
@@ -316,16 +318,8 @@ export default function AdminDashboardPage() {
             <ul className="flex flex-col gap-2.5">
               {recentSiswa.map((siswa) => {
                 const pkg = getPackageById(siswa.packageId);
-                const bookedCount = getSesiBySiswa(siswa.id).filter(
-                  (s) => s.status === "dipesan",
-                ).length;
-                const effectiveStatus = resolveEffectiveEnrollmentStatus(
-                  siswa.enrollmentStatus,
-                  {
-                    bookedSesiCount: bookedCount,
-                    hasPendingPayment: pendingSiswaIds.has(siswa.id),
-                  },
-                );
+                const effectiveStatus =
+                  effectiveStatusById.get(siswa.id) ?? siswa.enrollmentStatus;
                 const statusUi = getEnrollmentStatusUI(effectiveStatus);
                 return (
                   <li key={siswa.id}>

@@ -35,7 +35,7 @@ export function CaraKerja() {
           {steps.map((step, i) => (
             <li
               key={step.id}
-              className="flex flex-col rounded-2xl border border-neutral-200 bg-neutral-50/70 p-6 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-white hover:shadow-md"
+              className="flex flex-col rounded-2xl border border-neutral-200 bg-neutral-50/70 p-6 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-white hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-none"
             >
               <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-xs">
                 <NumberBadge number={STEP_NUMBERS[i]} className="h-7 w-7" />

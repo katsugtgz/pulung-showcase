@@ -11,7 +11,7 @@ interface PayButtonProps {
 
 export default function PayButton({
   packageId,
-  label = "Bayar dengan QRIS",
+  label = "Konfirmasi Pembayaran QRIS (Demo)",
 }: PayButtonProps) {
   const [isPending, startTransition] = useTransition();
 

@@ -30,10 +30,27 @@ const TRANSMISSION_CHIP_CLASS: Record<TransmissionType, string> = {
  * Kartu Kombinasi memakai bg-primary-dark (#185A99) + border-primary dengan
  * badge faktual "2 Transmisi" (tanpa klaim popularitas).
  */
-function PackageCard({ pkg }: { pkg: Package }) {
+export interface PackageCardProps {
+  pkg: Package;
+  headingLevel?: "h2" | "h3";
+  ctaLabel?: string;
+  ctaAriaLabel?: string;
+}
+
+export function PackageCard({
+  pkg,
+  headingLevel = "h3",
+  ctaLabel = "Pelajari",
+  ctaAriaLabel = `${ctaLabel} ${pkg.name}`,
+}: PackageCardProps) {
   const isMixed = pkg.transmission === "mixed";
   const TransmissionIcon = transmissionIconByKey(pkg.transmission);
   const sampleDisclaimer = getSamplePriceDisclaimer();
+  const Heading = headingLevel;
+  const headingClass =
+    headingLevel === "h2"
+      ? "font-display text-[1.3rem] font-bold uppercase leading-[1.15] tracking-[0.01em]"
+      : "font-display text-2xl font-bold uppercase leading-[1.12] tracking-[0.01em]";
 
   return (
     <article
@@ -60,13 +77,13 @@ function PackageCard({ pkg }: { pkg: Package }) {
       </div>
 
       {/* Balanced title slot */}
-      <h3
-        className={`font-display text-2xl font-bold uppercase leading-[1.12] tracking-[0.01em] ${
+      <Heading
+        className={`${headingClass} ${
           isMixed ? "text-white" : "text-neutral-900"
         }`}
       >
         {pkg.name}
-      </h3>
+      </Heading>
 
       {/* 3-column spec strip — unified baseline across Sesi, Durasi, Mobil */}
       <dl
@@ -177,14 +194,14 @@ function PackageCard({ pkg }: { pkg: Package }) {
 
         <Link
           href={`/catalog/${pkg.id}`}
-          aria-label={`Pelajari ${pkg.name}`}
+          aria-label={ctaAriaLabel}
           className={
             isMixed
               ? `inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-primary-dark shadow-xs transition hover:bg-neutral-100 active:scale-[0.98] ${FOCUS_RING.dark}`
               : `inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-primary-dark active:scale-[0.98] ${FOCUS_RING.light}`
           }
         >
-          Pelajari
+          {ctaLabel}
         </Link>
       </div>
     </article>

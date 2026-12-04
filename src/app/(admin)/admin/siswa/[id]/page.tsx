@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import {
+  getEffectiveEnrollmentStatus,
   getSiswaById,
   getPembayaranBySiswa,
   getSesiBySiswa,
@@ -22,7 +23,6 @@ import {
   getEnrollmentStatusUI,
   getPaymentStatusUI,
   getSesiStatusUI,
-  resolveEffectiveEnrollmentStatus,
 } from "@/lib/ui";
 import { EditSiswaForm } from "../edit-form";
 import { AdvanceStatusForm } from "../advance-status-form";
@@ -59,13 +59,7 @@ export default async function AdminSiswaDetailPage({ params }: PageProps) {
   const sesiList = getSesiBySiswa(siswa.id);
   const packages = getPackages();
   const branches = getBranches();
-  const effectiveStatus = resolveEffectiveEnrollmentStatus(
-    siswa.enrollmentStatus,
-    {
-      bookedSesiCount: sesiList.filter((s) => s.status === "dipesan").length,
-      hasPendingPayment: pembayaranList.some((p) => p.status === "pending"),
-    },
-  );
+  const effectiveStatus = getEffectiveEnrollmentStatus(siswa.id);
   const nextStatuses = nextEnrollmentStatus(effectiveStatus);
   const statusUi = getEnrollmentStatusUI(effectiveStatus);
 

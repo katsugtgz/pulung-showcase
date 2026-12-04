@@ -244,9 +244,9 @@ Halaman ekspor memungkinkan admin mengunduh data operasional dalam format `.xlsx
 3. Klik tombol biru **"Unduh .xlsx"** di kartu yang diinginkan.
 4. File akan langsung terunduh ke komputer Anda.
 
-### Impor Data (Stub Demo)
+### Impor Data (Mode Demo)
 
-Di bagian bawah halaman ekspor terdapat area **"Impor dari Spreadsheet"** — namun ini hanya tampilan demo dan **belum aktif**. Label "Stub demo — impor belum aktif" ditampilkan jelas di sebelah judul. Fitur impor akan tersedia di versi penuh.
+Di bagian bawah halaman ekspor terdapat area **"Impor dari Spreadsheet"** — namun ini hanya tampilan demo dan **belum aktif**. Label "Mode demo — belum aktif" ditampilkan jelas di sebelah judul. Fitur impor akan tersedia di versi penuh.
 
 ---
 

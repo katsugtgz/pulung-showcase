@@ -12,8 +12,8 @@ import { HoverTilt } from "./hover-tilt";
 /*
  * Hero — solid #1E6FB8 Pulung banner field (Primary Band #1 of max 2),
  * semantic <header id="hero"> inside <main> (preserves QA selectors header h1
- * and header a), single eyebrow without duplicating the sticky header's white
- * wordmark plate, white-framed conversion-red CTA (#lokasi) for >5:1 boundary
+ * and header a), compact ADR-004 white wordmark pill in the eyebrow,
+ * white-framed conversion-red CTA (#lokasi) for >5:1 boundary
  * contrast on blue (WCAG 1.4.11), and a crisp flat editorial vector illustration
  * with an honest visible "Contoh" chip.
  *
@@ -21,7 +21,7 @@ import { HoverTilt } from "./hover-tilt";
  */
 export function Hero() {
   const headline = getActiveHeroVariant().headline;
-  const { subheadline, trustBar } = getHeroCopy();
+  const { subheadline, trustBar, coverageSummary, fleetBadge } = getHeroCopy();
   const cta = getCta();
 
   return (
@@ -31,13 +31,15 @@ export function Hero() {
     >
       <div className="mx-auto grid max-w-md items-center gap-9 lg:max-w-7xl lg:grid-cols-[1.12fr_0.88fr] lg:gap-12">
         <div>
-          {/* Clean typographic brand + category eyebrow (zero extra dark-blue box clutter) */}
+          {/* Compact ADR-004 white wordmark pill + category eyebrow */}
           <p className="inline-flex flex-wrap items-center gap-2.5 font-display text-xs font-semibold uppercase tracking-[0.16em] text-white/95 sm:text-sm">
             <span
               aria-hidden="true"
               className="inline-block h-0.5 w-5 rounded-full bg-white"
             />
-            <span className="font-bold tracking-[0.18em] text-white">PULUNG</span>
+            <span className="rounded-md bg-white px-2 py-0.5 font-bold tracking-[0.18em] text-accent shadow-xs">
+              PULUNG
+            </span>
             <span aria-hidden="true" className="text-white/70">
               ·
             </span>
@@ -103,9 +105,9 @@ export function Hero() {
 
               {/* Practical fleet & coverage bar — zero duplication with CredibilityStrip */}
               <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 px-1 pt-3 text-[13px] font-semibold text-neutral-800">
-                <span>5 Cabang Surabaya · 2 Klaster Admin</span>
+                <span>{coverageSummary}</span>
                 <span className="rounded-md bg-primary/10 px-2.5 py-1 font-display text-xs font-bold uppercase tracking-wider text-primary-dark">
-                  Mobil Full AC
+                  {fleetBadge}
                 </span>
               </div>
             </div>

@@ -20,10 +20,12 @@ export {
   PAYMENT_STATUS_UI,
   PAYMENT_METHOD_LABEL,
   SESI_STATUS_UI,
+  getEnrollmentBucket,
   getEnrollmentStatusUI,
   getPaymentStatusUI,
   getSesiStatusUI,
   formatPaymentMethod,
   resolveEffectiveEnrollmentStatus,
+  type EnrollmentBucket,
   type StatusPresentation,
 } from "./status";

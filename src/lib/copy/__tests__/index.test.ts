@@ -2,15 +2,18 @@ import { describe, expect, it } from "vitest";
 import {
   getActiveHeroVariant,
   getCta,
+  getFaqHelp,
   getHeroCopy,
   getHeroVariant,
   getSectionBody,
+  getSectionEyebrow,
   getSectionHeader,
   getSeoCopy,
   getTestimonials,
 } from "../index";
 import type {
   BodySectionKey,
+  EyebrowSectionKey,
   HeroPasDirection,
   SectionKey,
 } from "../types";
@@ -53,13 +56,16 @@ describe("hero copy", () => {
     expect(getHeroCopy().subheadline.length).toBeGreaterThan(0);
   });
 
-  it("exposes the three required trust-bar items verbatim", () => {
-    const labels = getHeroCopy().trustBar.map((t) => t.label);
+  it("exposes the three required trust-bar items verbatim and factual hero summary/fleet metadata", () => {
+    const hero = getHeroCopy();
+    const labels = hero.trustBar.map((t) => t.label);
     expect(labels).toEqual([
-      "Tersedia antar-jemput",
+      "Jadwal fleksibel",
       "Instruktur berpengalaman",
       "Jangkauan seluruh Surabaya",
     ]);
+    expect(hero.coverageSummary).toBe("5 Cabang Surabaya · 2 Klaster Admin");
+    expect(hero.fleetBadge).toBe("Mobil Full AC");
   });
 
   it("returns fresh copies so source cannot be mutated", () => {
@@ -74,6 +80,9 @@ describe("hero copy", () => {
 describe("section headers", () => {
   it("returns the curated PAS header for each non-hero section", () => {
     expect(getSectionHeader("paket")).toBe("Paket yang Pas Buat Kamu");
+    expect(getSectionHeader("experience")).toBe(
+      "Lebih dari 25 tahun mengajar Surabaya berkendara dengan aman.",
+    );
     expect(getSectionHeader("testimonials")).toBe(
       "Kata Mereka yang Udah Bisa Nyetir",
     );
@@ -91,7 +100,12 @@ describe("section headers", () => {
 
 describe("section body", () => {
   it("returns non-empty Indonesian body copy for each body section", () => {
-    const sections: BodySectionKey[] = ["paket", "testimonials", "faq"];
+    const sections: BodySectionKey[] = [
+      "paket",
+      "experience",
+      "testimonials",
+      "faq",
+    ];
     for (const s of sections) {
       expect(getSectionBody(s).length).toBeGreaterThan(0);
     }
@@ -100,6 +114,16 @@ describe("section body", () => {
   it("throws TypeError for a section without body copy", () => {
     expect(() => getSectionBody("hero" as BodySectionKey)).toThrow(TypeError);
   });
+
+  it("returns typed section eyebrows and throws on unknown eyebrow keys", () => {
+    expect(getSectionEyebrow("testimonials")).toBe("Ulasan Google");
+    expect(getSectionEyebrow("experience")).toBe(
+      "Pengalaman yang Bisa Dipercaya",
+    );
+    expect(() =>
+      getSectionEyebrow("nope" as EyebrowSectionKey),
+    ).toThrow(TypeError);
+  });
 });
 
 describe("cta", () => {
@@ -107,8 +131,15 @@ describe("cta", () => {
     const c = getCta();
     expect(c.primary).toBe("Tanya Jadwal via WhatsApp");
     expect(c.secondary).toBe("Lihat Paket");
+    expect(c.branchWa).toBe("Chat Admin via WA");
     expect(c.primary).not.toMatch(/Daftar|Submit/i);
     expect(c.secondary).not.toMatch(/Daftar|Submit/i);
+  });
+
+  it("exposes FAQ help card copy pointing to #lokasi", () => {
+    const help = getFaqHelp();
+    expect(help.ctaHref).toBe("#lokasi");
+    expect(help.ctaLabel).toBe("Pilih Cabang & Chat WhatsApp");
   });
 
   it("exposes distinct in-page anchor destinations for the two hero CTAs (issue #50 story #7)", () => {

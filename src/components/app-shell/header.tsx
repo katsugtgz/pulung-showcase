@@ -1,6 +1,6 @@
 "use client";
 
-import { PortalHeader, type PortalNavItem } from "@/components/ui";
+import { PortalHeader, type PortalNavItem } from "@/components/ui/portal-header";
 import { TABS } from "@/components/app-shell/tabs";
 
 const STUDENT_NAV_ITEMS: readonly PortalNavItem[] = TABS.map(

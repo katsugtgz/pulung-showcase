@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import type { Sesi } from "@/lib/domain";
-import { Callout, EmptyState } from "@/components/ui";
+import { EmptyState, LiveCallout } from "@/components/ui";
 import { buttonClasses, cardClasses } from "@/lib/ui";
 import { bookSesiAction, batalkanSesiAction } from "./actions";
 
@@ -39,11 +39,7 @@ export function BookableSlotList({ groups }: BookableSlotListProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      {error ? (
-        <Callout tone="error" role="alert">
-          {error}
-        </Callout>
-      ) : null}
+      <LiveCallout role="alert" tone="error" message={error} />
 
       {groups.map((group) => (
         <section
@@ -62,7 +58,7 @@ export function BookableSlotList({ groups }: BookableSlotListProps) {
                 key={s.id}
                 className={cardClasses(
                   "default",
-                  "flex items-center justify-between gap-3 p-4 transition hover:border-primary/40",
+                  "flex items-center justify-between gap-3 p-4",
                 )}
               >
                 <div className="min-w-0">
@@ -105,7 +101,7 @@ export function MyBookingList({ bookings }: MyBookingListProps) {
 
   if (bookings.length === 0) {
     return (
-      <EmptyState description="Belum ada jadwal yang dipesan. Pilih slot di sebelah untuk mulai." />
+      <EmptyState description="Belum ada jadwal yang dipesan. Pilih dari daftar Slot Tersedia untuk mulai." />
     );
   }
 
@@ -121,11 +117,7 @@ export function MyBookingList({ bookings }: MyBookingListProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      {error ? (
-        <Callout tone="error" role="alert">
-          {error}
-        </Callout>
-      ) : null}
+      <LiveCallout role="alert" tone="error" message={error} />
 
       <ul className="flex flex-col gap-2.5">
         {bookings.map((s) => (

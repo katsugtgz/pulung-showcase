@@ -2,10 +2,7 @@ import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
 import { PageHeader, StatusBadge } from "@/components/ui";
 import { buttonClasses, cardClasses, FOCUS_RING } from "@/lib/ui";
-
-const clerkEnabled = Boolean(
-  process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
-);
+import { getDashboardModeBadge } from "./mode-badge";
 
 type NavCard = {
   href: string;
@@ -99,11 +96,15 @@ function CardIcon({ kind }: { kind: NavCard["icon"] }) {
 }
 
 export default async function DashboardPage() {
+  const clerkEnabled = Boolean(
+    process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
+  );
   let role: string | undefined;
   if (clerkEnabled) {
     const { sessionClaims } = await auth();
     role = sessionClaims?.metadata?.role;
   }
+  const modeBadge = getDashboardModeBadge(clerkEnabled, role);
 
   return (
     <div className="flex flex-col gap-8">
@@ -113,8 +114,8 @@ export default async function DashboardPage() {
         description="Pilih modul utama di bawah untuk menjelajahi alur pendaftaran, portal siswa, dan panel operasional admin Kursus Mengemudi Pulung."
         actionAlign="start"
         action={
-          <StatusBadge tone={role ? "primary" : "neutral"} dot>
-            Mode: {role ?? "Pratinjau Demo"}
+          <StatusBadge tone={modeBadge.tone} dot>
+            {modeBadge.label}
           </StatusBadge>
         }
       />

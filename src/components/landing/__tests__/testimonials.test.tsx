@@ -2,7 +2,11 @@ import "@testing-library/jest-dom/vitest";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { Testimonials } from "../testimonials";
-import { getSectionHeader, getTestimonials } from "@/lib/copy";
+import {
+  getSectionEyebrow,
+  getSectionHeader,
+  getTestimonials,
+} from "@/lib/copy";
 import { getMapsRating } from "@/lib/maps-reviews";
 
 afterEach(cleanup);
@@ -13,6 +17,15 @@ describe("Testimonials section", () => {
     expect(
       screen.getByRole("heading", { name: getSectionHeader("testimonials") }),
     ).toBeInTheDocument();
+  });
+
+  it("renders 'Ulasan Google' eyebrow from @/lib/copy and never mentions alumni", () => {
+    render(<Testimonials />);
+    const eyebrow = getSectionEyebrow("testimonials");
+    expect(eyebrow).toBe("Ulasan Google");
+    const eyebrowNode = screen.getByText(eyebrow);
+    expect(eyebrowNode).toBeInTheDocument();
+    expect(eyebrowNode.textContent).not.toMatch(/alumni/i);
   });
 
   it("renders the Google rating badge with id-ID decimal formatting", () => {

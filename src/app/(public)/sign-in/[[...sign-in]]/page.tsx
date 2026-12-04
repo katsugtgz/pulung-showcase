@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SignIn } from "@clerk/nextjs";
-import { AuthShell, Callout } from "@/components/ui";
+import { Callout } from "@/components/ui";
+import { AuthShell } from "@/components/ui/auth-shell";
 import { buttonClasses, cardClasses } from "@/lib/ui";
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);

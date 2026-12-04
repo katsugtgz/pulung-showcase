@@ -7,8 +7,10 @@ import { EmptyState, StatusBadge } from "@/components/ui";
 import {
   cardClasses,
   FOCUS_RING,
+  getEnrollmentBucket,
   getEnrollmentStatusUI,
   inputClasses,
+  type EnrollmentBucket,
 } from "@/lib/ui";
 
 export interface SiswaDirectoryRow {
@@ -20,7 +22,7 @@ export interface SiswaDirectoryRow {
   createdAtFormatted: string;
 }
 
-type FilterKey = "all" | "waiting" | "active" | "done";
+type FilterKey = "all" | EnrollmentBucket;
 
 const FILTER_OPTIONS: readonly { key: FilterKey; label: string }[] = [
   { key: "all", label: "Semua" },
@@ -31,13 +33,7 @@ const FILTER_OPTIONS: readonly { key: FilterKey; label: string }[] = [
 
 function matchesFilter(status: EnrollmentStatus, filter: FilterKey): boolean {
   if (filter === "all") return true;
-  if (filter === "waiting") {
-    return status === "menunggu_bayar" || status === "menunggu_konfirmasi";
-  }
-  if (filter === "active") {
-    return status === "terkonfirmasi" || status === "jadwal_dipilih";
-  }
-  return status === "selesai";
+  return getEnrollmentBucket(status) === filter;
 }
 
 function initialsOf(name: string): string {
@@ -194,12 +190,9 @@ export function SiswaDirectory({ rows }: { rows: readonly SiswaDirectoryRow[] })
                             {initialsOf(siswa.fullName)}
                           </span>
                           <div>
-                            <Link
-                              href={`/admin/siswa/${siswa.id}`}
-                              className={`rounded-sm font-bold text-neutral-900 hover:text-primary-dark hover:underline ${FOCUS_RING.light}`}
-                            >
+                            <p className="font-bold text-neutral-900">
                               {siswa.fullName}
-                            </Link>
+                            </p>
                             <p className="font-mono text-xs text-neutral-600">
                               {siswa.id}
                             </p>
@@ -225,7 +218,8 @@ export function SiswaDirectory({ rows }: { rows: readonly SiswaDirectoryRow[] })
                           href={`/admin/siswa/${siswa.id}`}
                           className={`inline-flex min-h-9 items-center gap-1 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-primary-dark transition hover:bg-primary/10 hover:text-primary ${FOCUS_RING.light}`}
                         >
-                          Detail
+                          Detail{" "}
+                          <span className="sr-only">{siswa.fullName}</span>
                           <span aria-hidden="true">→</span>
                         </Link>
                       </td>

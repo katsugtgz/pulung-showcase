@@ -63,5 +63,17 @@ describe("CaraKerja", () => {
     const { container } = render(<CaraKerja />);
     expect(container.querySelectorAll('img[src*="stickers"]')).toHaveLength(0);
   });
+
+  it("disables step card transitions and hover lift under prefers-reduced-motion", () => {
+    render(<CaraKerja />);
+    const items = screen.getAllByRole("listitem");
+    expect(items).toHaveLength(getCaraKerja().length);
+    for (const item of items) {
+      expect(item).toHaveClass(
+        "motion-reduce:transition-none",
+        "motion-reduce:hover:translate-none",
+      );
+    }
+  });
 });
 

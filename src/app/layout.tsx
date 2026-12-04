@@ -50,7 +50,7 @@ export default function RootLayout({
          * terlihat penuh bila IntersectionObserver tak pernah jalan.
          */}
         <noscript>
-          <style>{`.t-reveal{opacity:1!important;transform:none!important;filter:none!important}`}</style>
+          <style>{`.t-reveal{opacity:1!important;transform:none!important;filter:none!important}.t-sticky-cta{translate:none!important;transform:none!important;pointer-events:auto!important;box-shadow:0 -4px 16px rgba(15,23,42,0.2)!important}`}</style>
         </noscript>
         {children}
       </body>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Callout, EmptyState, StatusBadge } from "@/components/ui";
+import { EmptyState, LiveCallout, StatusBadge } from "@/components/ui";
 import {
   buttonClasses,
   cardClasses,
@@ -86,13 +86,12 @@ function BookedSesiCard({ sesi, bookableOptions }: BookedSesiCardProps) {
         </StatusBadge>
       </div>
 
-      {error ? (
-        <div className="mb-3.5">
-          <Callout tone="error" role="alert">
-            {error}
-          </Callout>
-        </div>
-      ) : null}
+      <LiveCallout
+        role="alert"
+        tone="error"
+        message={error}
+        className="mb-3.5"
+      />
 
       {isReassigning ? (
         <form onSubmit={handlePindahkan} className="flex flex-col gap-3.5">

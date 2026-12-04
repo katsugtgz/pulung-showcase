@@ -1,9 +1,13 @@
 /**
  * Pulung Brand Kit & Design System tokens (`src/lib/ui/tokens.ts`).
  *
- * Single source of truth for semantic colors, focus-ring utilities, radii,
- * and surface tokens shared across public landing, student app, catalog,
- * auth, and admin back office.
+ * Programmatic JS/TS mirror of the CSS `@theme` palette in `src/app/globals.css`
+ * (for consumers like Clerk `appearance`) plus canonical Tailwind utility sets
+ * (`FOCUS_RING`, `SURFACE_RADIUS`) shared across public landing, student app,
+ * catalog, auth, and admin back office.
+ *
+ * Note: `FOCUS_RING.whatsapp` keeps `#075E54` as a static literal so Tailwind
+ * v4's content scanner extracts the utility class reliably.
  *
  * Brand contract (DECISIONS.md ADR-004 & docs/design-contract.md):
  *   - Primary blue: #1E6FB8 (hover/dark #185A99, decorative tint #4A8FCE)

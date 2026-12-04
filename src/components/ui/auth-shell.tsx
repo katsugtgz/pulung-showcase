@@ -16,7 +16,7 @@ export interface AuthShellProps {
  * Shared branded shell for /sign-in and /sign-up.
  * Keeps header width aligned with all portals (max-w-6xl), includes SkipLink,
  * avoids repeating BrandWordmark inside the auth card, and displays Pulung's
- * verified accreditation footer.
+ * official registration footer (KORLANTAS POLRI & Dishub Surabaya).
  */
 export function AuthShell({
   children,

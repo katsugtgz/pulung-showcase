@@ -26,7 +26,7 @@ export type ButtonVariant =
 export type ButtonSize = "xs" | "sm" | "md" | "lg";
 
 const BUTTON_BASE =
-  "inline-flex items-center justify-center gap-2 font-semibold transition duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 font-semibold transition duration-200 not-disabled:active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-50";
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
   xs: `min-h-11 sm:min-h-9 ${SURFACE_RADIUS.controlCompact} px-3 py-1.5 text-xs sm:px-3.5 sm:text-[13px]`,
@@ -40,11 +40,12 @@ const BUTTON_VARIANTS: Record<
   { style: string; focus: FocusSurface }
 > = {
   primary: {
-    style: "bg-primary text-white shadow-xs hover:bg-primary-dark",
+    style: "bg-primary text-white shadow-xs not-disabled:hover:bg-primary-dark",
     focus: "light",
   },
   accent: {
-    style: "bg-accent text-white shadow-sm shadow-accent/25 hover:bg-accent-dark",
+    style:
+      "bg-accent text-white shadow-sm shadow-accent/25 not-disabled:hover:bg-accent-dark",
     focus: "light",
   },
   "accent-on-primary": {
@@ -53,49 +54,49 @@ const BUTTON_VARIANTS: Record<
      * blue (#1E6FB8), guaranteeing >5:1 adjacent boundary contrast (WCAG 1.4.11).
      */
     style:
-      "border-2 border-white bg-accent text-white shadow-lg shadow-primary-dark/35 hover:bg-accent-dark",
+      "border-2 border-white bg-accent text-white shadow-lg shadow-primary-dark/35 not-disabled:hover:bg-accent-dark",
     focus: "primary",
   },
   secondary: {
     style:
-      "border border-neutral-500 bg-neutral-100 text-neutral-900 hover:bg-neutral-200",
+      "border border-neutral-500 bg-neutral-100 text-neutral-900 not-disabled:hover:bg-neutral-200",
     focus: "light",
   },
   outline: {
     style:
-      "border border-neutral-500 bg-white text-neutral-800 hover:border-primary hover:bg-primary/5 hover:text-primary-dark",
+      "border border-neutral-500 bg-white text-neutral-800 not-disabled:hover:border-primary not-disabled:hover:bg-primary/5 not-disabled:hover:text-primary-dark",
     focus: "light",
   },
   "outline-on-primary": {
     style:
-      "border-2 border-white/85 bg-transparent text-white hover:border-white hover:bg-primary-dark/60",
+      "border-2 border-white/85 bg-transparent text-white not-disabled:hover:border-white not-disabled:hover:bg-primary-dark/60",
     focus: "primary",
   },
   inverted: {
-    style: "bg-white text-primary-dark shadow-xs hover:bg-neutral-100",
+    style: "bg-white text-primary-dark shadow-xs not-disabled:hover:bg-neutral-100",
     focus: "primary",
   },
   whatsapp: {
-    style: "bg-[#075E54] text-white shadow-xs hover:bg-[#064a43]",
+    style: "bg-[#075E54] text-white shadow-xs not-disabled:hover:bg-[#064a43]",
     focus: "whatsapp",
   },
   danger: {
-    style: "bg-accent text-white shadow-xs hover:bg-accent-dark",
+    style: "bg-accent text-white shadow-xs not-disabled:hover:bg-accent-dark",
     focus: "light",
   },
   "danger-outline": {
     style:
-      "border border-accent bg-white text-accent-dark hover:bg-accent hover:text-white",
+      "border border-accent bg-white text-accent-dark not-disabled:hover:bg-accent not-disabled:hover:text-white",
     focus: "light",
   },
   "destructive-outline": {
     style:
-      "border border-neutral-500 bg-white text-neutral-800 hover:border-accent hover:bg-red-50 hover:text-accent-dark active:bg-red-100",
+      "border border-neutral-500 bg-white text-neutral-800 not-disabled:hover:border-accent not-disabled:hover:bg-red-50 not-disabled:hover:text-accent-dark not-disabled:active:bg-red-100",
     focus: "light",
   },
   ghost: {
     style:
-      "bg-transparent text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900",
+      "bg-transparent text-neutral-700 not-disabled:hover:bg-neutral-100 not-disabled:hover:text-neutral-900",
     focus: "light",
   },
 };
@@ -174,7 +175,7 @@ const CARD_VARIANTS: Record<CardVariant, string> = {
   warning: `${SURFACE_RADIUS.card} border border-amber-300 bg-amber-50/40 shadow-xs`,
   "warning-outline": `${SURFACE_RADIUS.card} border border-amber-300 bg-white shadow-xs`,
   featured: `${SURFACE_RADIUS.card} border-2 border-primary bg-primary-dark text-white shadow-lg shadow-primary/20`,
-  interactive: `${SURFACE_RADIUS.card} border border-neutral-200 bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md`,
+  interactive: `${SURFACE_RADIUS.card} border border-neutral-200 bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0`,
 };
 
 export function cardClasses(
@@ -192,7 +193,7 @@ export function cardClasses(
 export function inputClasses(className?: string): string {
   return [
     `min-h-11 w-full ${SURFACE_RADIUS.controlCompact} border border-neutral-500 bg-white px-3.5 py-2.5 text-base text-neutral-900 placeholder:text-neutral-500 transition sm:text-sm`,
-    "hover:border-neutral-700 focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/35",
+    "not-disabled:hover:border-neutral-700 focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/35",
     "disabled:cursor-not-allowed disabled:border-neutral-300 disabled:bg-neutral-100 disabled:text-neutral-500",
     className ?? "",
   ]

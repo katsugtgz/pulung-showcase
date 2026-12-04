@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { getClusters } from "@/lib/catalog-data";
+import { getClusters, splitClusterRegion } from "@/lib/catalog-data";
+import { toInternationalDigits } from "@/lib/wa-router";
 import { InstagramIcon, WhatsappIcon } from "@/components/landing/icons";
 import { BrandWordmark } from "@/components/ui";
 import { FOCUS_RING } from "@/lib/ui";
@@ -10,19 +11,6 @@ const FOOTER_NAV: ReadonlyArray<{ href: string; label: string }> = [
   { href: "#lokasi", label: "Lokasi" },
   { href: "#faq", label: "FAQ" },
 ];
-
-function splitClusterRegion(region: string): { title: string; areas?: string } {
-  const match = region.match(/^([^(]+?)\s*\(([^)]+)\)$/);
-  if (!match) return { title: region };
-  return {
-    title: match[1].trim(),
-    areas: match[2]
-      .split(/[\/,]/)
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .join(" · "),
-  };
-}
 
 /*
  * Footer — anchored on bg-primary-dark (#185A99), remaining cleanly inside
@@ -79,7 +67,7 @@ export function Footer() {
                   ) : null}
                   <div className="mt-3.5 flex flex-col gap-1 text-sm">
                     <a
-                      href={`https://wa.me/${cluster.whatsapp.replace(/\D+/g, "")}`}
+                      href={`https://wa.me/${toInternationalDigits(cluster.whatsapp)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={`inline-flex min-h-11 w-fit items-center gap-2.5 rounded-lg py-1.5 font-display text-base font-semibold tracking-wide text-white transition hover:underline ${FOCUS_RING.dark}`}

@@ -68,4 +68,10 @@ describe("getMapsTestimonials", () => {
       expect(id).toMatch(/^maps-(manyar|gunung-anyar|merr)-\d+$/);
     }
   });
+
+  it("excludes guarantee-wording ('dijamin') reviews from curated testimonials", () => {
+    for (const t of getMapsTestimonials()) {
+      expect(t.quote).not.toMatch(/dijamin/i);
+    }
+  });
 });
