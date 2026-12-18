@@ -101,8 +101,9 @@ Pulung pairs two Google fonts loaded via `next/font/google` in `src/app/layout.t
 Shared design tokens, semantic style builders, and reusable primitives live in:
 
 - `src/lib/ui/` (`BRAND_COLORS`, `SURFACE_RADIUS`, `FOCUS_RING`, `buttonClasses`, `badgeClasses`, `cardClasses`, `inputClasses`, `labelClasses`, plus canonical status presentation in `status.ts`)
-- `src/components/ui/` (`BrandWordmark`, `PageHeader`, `SectionHeader`, `StatTile`, `StatusBadge`, `Callout`, `LiveCallout`, `EmptyState`, `SkipLink`; note `PortalHeader` `@/components/ui/portal-header`, `PortalShell` `@/components/ui/portal-shell`, and `AuthShell` `@/components/ui/auth-shell` stay outside the `@/components/ui` barrel per ADR-002)
-- Portal navigation shells (all aligned to `max-w-6xl`): `AppShell` (`/app/*`), `AdminShell` (`/admin/*`), `ProtectedShell` (`/dashboard`, `/catalog/*`), `AuthShell` (`/sign-in`, `/sign-up`)
+- `src/components/ui/` (`BrandWordmark`, `PageHeader`, `SectionHeader`, `StatTile`, `StatusBadge`, `Callout`, `LiveCallout`, `EmptyState`, `SkipLink`; note `PortalHeader` `@/components/ui/portal-header`, `PortalShell` `@/components/ui/portal-shell`, `PortalSideRail`/`PortalBottomNav` `@/components/ui/portal-side-rail`, and `AuthShell` `@/components/ui/auth-shell` stay outside the `@/components/ui` barrel per ADR-002)
+- `src/components/portal/` (`SurabayaTransitMap`, `TransitRouteStepper`, `SegmentedMeter`, `RadialGauge`, `CorridorPulseCard`, `PortalHeroBand`)
+- Portal navigation shells: top-bar portals (`ProtectedShell` `/dashboard`, `/catalog/*`, and `AuthShell` `/sign-in`, `/sign-up`) align to `max-w-7xl` matching the public landing; sidebar workspaces (`AppShell` `/app/*` and `AdminShell` `/admin/*`) use a persistent desktop left rail (`max-w-[1440px]`) paired with a Material-style sticky mobile bottom tab bar.
 
 | Token | Class | Size / line-height | Weight | Tracking | Use |
 |---|---|---|---|---|---|

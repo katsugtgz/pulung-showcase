@@ -43,7 +43,7 @@ export const ENROLLMENT_STATUS_UI: Record<EnrollmentStatus, StatusPresentation> 
   selesai: {
     label: "Selesai",
     longLabel: "Kursus Selesai",
-    tone: "neutral",
+    tone: "success",
   },
 };
 
@@ -84,7 +84,7 @@ export const SESI_STATUS_UI: Record<SesiStatus, StatusPresentation> = {
   selesai: {
     label: "Selesai",
     longLabel: "Sesi Selesai",
-    tone: "neutral",
+    tone: "success",
   },
 };
 

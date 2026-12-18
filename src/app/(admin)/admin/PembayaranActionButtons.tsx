@@ -64,7 +64,7 @@ export default function PembayaranActionButtons({
   }
 
   return (
-    <div className="mt-4 flex flex-col border-t border-neutral-200/80 pt-3.5">
+    <div className="mt-3.5 flex flex-col">
       <LiveCallout
         role="alert"
         tone="error"
@@ -84,7 +84,7 @@ export default function PembayaranActionButtons({
           >
             Yakin ingin menolak pembayaran ini?
           </p>
-          <div className="flex items-center gap-2">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
             <button
               ref={cancelBtnRef}
               type="button"
@@ -105,15 +105,16 @@ export default function PembayaranActionButtons({
           </div>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <div className="flex items-center justify-between gap-3 sm:justify-end sm:gap-2.5">
           <button
             ref={rejectBtnRef}
             type="button"
             onClick={() => setConfirmingReject(true)}
             disabled={busy}
             className={buttonClasses({
-              variant: "destructive-outline",
+              variant: "danger-outline",
               size: "sm",
+              className: "min-h-11 sm:min-h-10 px-4",
             })}
           >
             Tolak
@@ -125,6 +126,7 @@ export default function PembayaranActionButtons({
             className={buttonClasses({
               variant: "primary",
               size: "sm",
+              className: "min-h-11 sm:min-h-10 whitespace-nowrap px-4 text-xs sm:text-[13px]",
             })}
           >
             {isPendingKonfirmasi ? "Memproses..." : "Konfirmasi Bayar"}

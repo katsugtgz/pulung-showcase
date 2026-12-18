@@ -165,9 +165,13 @@ export function LocationPicker() {
                         <span className="block text-sm font-bold leading-snug text-neutral-900 text-pretty">
                           {cluster.region
                             .split(/(\S+\s\/)/g)
-                            .map((part, idx) =>
+                            .filter(Boolean)
+                            .map((part) =>
                               /\S+\s\/$/.test(part) ? (
-                                <span key={idx} className="whitespace-nowrap">
+                                <span
+                                  key={`${cluster.id}-${part}`}
+                                  className="whitespace-nowrap"
+                                >
                                   {part}
                                 </span>
                               ) : (

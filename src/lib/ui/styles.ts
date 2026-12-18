@@ -137,13 +137,13 @@ export type BadgeTone =
  * WCAG AA (≥4.5:1) semantic status badge classes.
  */
 const BADGE_TONES: Record<BadgeTone, string> = {
-  primary: "border-primary/25 bg-primary/10 text-primary-dark",
-  accent: "border-accent/25 bg-accent/10 text-accent-dark",
-  success: "border-emerald-300 bg-emerald-50 text-emerald-900",
-  warning: "border-amber-300 bg-amber-50 text-amber-950",
-  danger: "border-red-300 bg-red-50 text-red-900",
-  neutral: "border-neutral-300 bg-neutral-100 text-neutral-800",
-  inverted: "border-white/40 bg-primary-dark text-white",
+  primary: "border-primary/45 bg-primary/10 text-primary-dark",
+  accent: "border-accent/45 bg-accent/10 text-accent-dark",
+  success: "border-emerald-500/70 bg-emerald-50 text-emerald-900",
+  warning: "border-amber-500/70 bg-amber-50 text-amber-950",
+  danger: "border-red-500/70 bg-red-50 text-red-900",
+  neutral: "border-neutral-400 bg-neutral-100 text-neutral-800",
+  inverted: "border-white/50 bg-primary-dark text-white",
 };
 
 export function badgeClasses(
@@ -151,7 +151,7 @@ export function badgeClasses(
   className?: string,
 ): string {
   return [
-    `inline-flex items-center gap-1.5 ${SURFACE_RADIUS.badge} border px-2.5 py-1 text-[13px] font-semibold leading-none`,
+    `inline-flex flex-shrink-0 items-center gap-1.5 whitespace-nowrap ${SURFACE_RADIUS.badge} border px-2.5 py-1 text-[13px] font-semibold leading-none`,
     BADGE_TONES[tone],
     className ?? "",
   ]
@@ -192,7 +192,7 @@ export function cardClasses(
  */
 export function inputClasses(className?: string): string {
   return [
-    `min-h-11 w-full ${SURFACE_RADIUS.controlCompact} border border-neutral-500 bg-white px-3.5 py-2.5 text-base text-neutral-900 placeholder:text-neutral-500 transition sm:text-sm`,
+    `min-h-11 w-full ${SURFACE_RADIUS.controlCompact} border border-neutral-500 bg-white px-3.5 py-2.5 text-base text-neutral-900 placeholder:text-neutral-600 transition sm:text-sm`,
     "not-disabled:hover:border-neutral-700 focus:border-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/35",
     "disabled:cursor-not-allowed disabled:border-neutral-300 disabled:bg-neutral-100 disabled:text-neutral-500",
     className ?? "",

@@ -92,9 +92,11 @@ body {
 }
 
 /*
- * Road-marking motifs (aria-hidden decorative rules in JSX).
- * .road-line-x — dashed horizontal divider.
- * .road-line-y — dashed vertical timeline rail.
+ * Road-marking & transit-map motifs (aria-hidden decorative rules in JSX).
+ * .road-line-x         — dashed horizontal divider.
+ * .road-line-y         — dashed vertical timeline rail.
+ * .transit-grid-light  — subtle architectural blueprint grid on light canvas.
+ * .transit-grid-primary— crisp blueprint coordinate grid on Pulung Blue bands.
  */
 .road-line-x {
   block-size: 3px;
@@ -112,6 +114,114 @@ body {
     var(--road-color, var(--color-primary)) 0 18px,
     transparent 18px 32px
   );
+}
+
+.transit-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(203, 213, 225, 0.32) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(203, 213, 225, 0.32) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.transit-grid-primary {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.t-ticket-divider {
+  border-top: 2px dashed var(--color-neutral-200);
+}
+
+/*
+ * Lightweight, compositor-only portal animations (modern-web-guidance + AstryX motion).
+ * Content NEVER starts at opacity: 0 — always visible immediately, settling gently
+ * on entry ONLY when prefers-reduced-motion: no-preference.
+ */
+@keyframes t-settle-up {
+  from {
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes t-bar-grow {
+  from {
+    transform: scaleX(0.18);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes t-station-beacon {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.48;
+  }
+  50% {
+    transform: scale(1.42);
+    opacity: 0.12;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .t-enter {
+    animation: t-settle-up 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .t-enter-delay-1 {
+    animation: t-settle-up 320ms cubic-bezier(0.22, 1, 0.36, 1) 45ms both;
+  }
+
+  .t-enter-delay-2 {
+    animation: t-settle-up 340ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
+  }
+
+  .t-bar-fill {
+    transform-origin: left center;
+    animation: t-bar-grow 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .t-station-pulse {
+    animation: t-station-beacon 2.4s ease-in-out infinite;
+  }
+}
+
+.t-row-interactive {
+  position: relative;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.t-row-interactive::before {
+  content: "";
+  position: absolute;
+  inset-block: 6px;
+  inset-inline-start: 0;
+  inline-size: 3px;
+  border-radius: 0 9999px 9999px 0;
+  background-color: var(--color-primary);
+  opacity: 0;
+  transform: scaleY(0.45);
+  transition:
+    opacity 160ms ease,
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.t-row-interactive:hover::before,
+.t-row-interactive:focus-within::before {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.t-scroll-region {
+  overscroll-behavior: contain;
 }
 
 /* Smooth scroll anchor nav guarded by reduced-motion preference */
@@ -297,10 +407,22 @@ body {
   .t-tilt-card,
   .t-action,
   .t-header-action,
-  .t-nav-link {
+  .t-nav-link,
+  .t-enter,
+  .t-enter-delay-1,
+  .t-enter-delay-2,
+  .t-bar-fill,
+  .t-station-pulse {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
     transition: none !important;
+    animation: none !important;
+  }
+
+  .t-row-interactive,
+  .t-row-interactive::before {
+    transition: none !important;
+    animation: none !important;
   }
 }

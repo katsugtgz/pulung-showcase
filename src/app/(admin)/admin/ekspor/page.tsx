@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getPembayaran, getSesi, getSiswa } from "@/lib/domain";
 import { PageHeader, StatusBadge } from "@/components/ui";
 import { buttonClasses, cardClasses } from "@/lib/ui";
 
@@ -10,23 +11,33 @@ export const metadata: Metadata = {
 interface ExportCardProps {
   title: string;
   description: string;
+  countLabel: string;
   href: string;
   filename: string;
 }
 
-function ExportCard({ title, description, href, filename }: ExportCardProps) {
+function ExportCard({
+  title,
+  description,
+  countLabel,
+  href,
+  filename,
+}: ExportCardProps) {
   return (
     <div className={cardClasses("default", "flex h-full flex-col p-5")}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="font-display text-lg font-bold uppercase tracking-[0.02em] text-neutral-900">
+          <span className="inline-flex items-center rounded-md border border-primary/20 bg-primary/10 px-2 py-0.5 font-display text-xs font-bold uppercase tracking-wider text-primary-dark tabular-nums">
+            {countLabel}
+          </span>
+          <h3 className="mt-2 font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900">
             {title}
           </h3>
           <p className="mt-1 text-[13px] leading-relaxed text-neutral-600">
             {description}
           </p>
         </div>
-        <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-dark">
+        <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary-dark">
           <svg
             className="h-5 w-5"
             fill="none"
@@ -76,15 +87,19 @@ function ExportCard({ title, description, href, filename }: ExportCardProps) {
 }
 
 export default function EksporPage() {
+  const siswaCount = getSiswa().length;
+  const sesiCount = getSesi().length;
+  const pembayaranCount = getPembayaran().length;
+
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-7">
       <PageHeader
         eyebrow="Pelaporan & Rekap"
         title="Ekspor / Sinkron Excel"
         description="Unduh data operasional Kursus Mengemudi Pulung dalam format .xlsx untuk keperluan pelaporan dan rekap."
       />
 
-      <section aria-labelledby="ekspor-heading">
+      <section aria-labelledby="ekspor-heading" className="t-enter">
         <h2
           id="ekspor-heading"
           className="mb-3 font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900"
@@ -94,18 +109,21 @@ export default function EksporPage() {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <ExportCard
             title="Data Siswa"
+            countLabel={`${siswaCount} peserta`}
             description="Daftar seluruh siswa beserta paket, cabang, wilayah, dan status pendaftaran."
             href="/admin/ekspor/unduh/siswa"
             filename="pulung-siswa.xlsx"
           />
           <ExportCard
             title="Jadwal Sesi"
+            countLabel={`${sesiCount} slot sesi`}
             description="Seluruh slot sesi instruktur: tanggal, waktu, status, dan siswa yang dipesan."
             href="/admin/ekspor/unduh/jadwal"
             filename="pulung-jadwal.xlsx"
           />
           <ExportCard
             title="Pembayaran"
+            countLabel={`${pembayaranCount} transaksi`}
             description="Riwayat pembayaran siswa: jumlah, metode, status verifikasi, dan tanggal."
             href="/admin/ekspor/unduh/pembayaran"
             filename="pulung-pembayaran.xlsx"
@@ -113,7 +131,7 @@ export default function EksporPage() {
         </div>
       </section>
 
-      <section aria-labelledby="impor-heading">
+      <section aria-labelledby="impor-heading" className="t-enter-delay-1">
         <h2
           id="impor-heading"
           className="mb-3 font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900"
@@ -135,7 +153,7 @@ export default function EksporPage() {
 
           <div
             aria-disabled="true"
-            className="mt-4 flex flex-col items-center gap-2 rounded-xl border-2 border-dashed border-neutral-400 bg-neutral-50 px-6 py-8 text-center"
+            className="mt-4 flex flex-col items-center gap-2 rounded-xl border-2 border-dashed border-neutral-300 bg-neutral-50 px-6 py-8 text-center"
           >
             <svg
               className="h-8 w-8 text-neutral-600"

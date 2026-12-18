@@ -23,6 +23,33 @@ const TRANSMISSION_CHIP_CLASS: Record<TransmissionType, string> = {
   mixed: "border-white/40 bg-primary text-white",
 };
 
+const PACKAGE_TONE_STYLES = {
+  mixed: {
+    article:
+      "relative flex h-full flex-col overflow-hidden rounded-2xl border-2 border-primary bg-primary-dark p-6 text-white shadow-xl shadow-primary/20 transition duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+    heading: "text-white",
+    specGrid: "divide-white/25 border-white/25",
+    mutedLabel: "text-white/95",
+    strongValue: "text-white",
+    featureText: "text-white",
+    featureIcon: "text-white",
+    footerBorder: "border-white/25",
+    cta: `inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-primary-dark shadow-xs transition hover:bg-neutral-100 active:scale-[0.98] motion-reduce:transition-none ${FOCUS_RING.dark}`,
+  },
+  standard: {
+    article:
+      "flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white p-6 text-neutral-900 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0",
+    heading: "text-neutral-900",
+    specGrid: "divide-neutral-200 border-neutral-200",
+    mutedLabel: "text-neutral-600",
+    strongValue: "text-neutral-900",
+    featureText: "text-neutral-700",
+    featureIcon: "text-primary-dark",
+    footerBorder: "border-neutral-200",
+    cta: `inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-primary-dark active:scale-[0.98] motion-reduce:transition-none ${FOCUS_RING.light}`,
+  },
+} as const;
+
 /*
  * Paket (#packages) — tiga kartu dari getPackages(): Manual, Matic, Kombinasi.
  *
@@ -44,6 +71,7 @@ export function PackageCard({
   ctaAriaLabel = `${ctaLabel} ${pkg.name}`,
 }: PackageCardProps) {
   const isMixed = pkg.transmission === "mixed";
+  const tone = PACKAGE_TONE_STYLES[isMixed ? "mixed" : "standard"];
   const TransmissionIcon = transmissionIconByKey(pkg.transmission);
   const sampleDisclaimer = getSamplePriceDisclaimer();
   const Heading = headingLevel;
@@ -53,13 +81,7 @@ export function PackageCard({
       : "font-display text-2xl font-bold uppercase leading-[1.12] tracking-[0.01em]";
 
   return (
-    <article
-      className={
-        isMixed
-          ? "relative flex h-full flex-col overflow-hidden rounded-2xl border-2 border-primary bg-primary-dark p-6 text-white shadow-xl shadow-primary/20 transition duration-200 hover:-translate-y-0.5"
-          : "flex h-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white p-6 text-neutral-900 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-md"
-      }
-    >
+    <article className={tone.article}>
       {/* Top meta strip — identical height across all 3 cards */}
       <div className="mb-4 flex min-h-8 items-center justify-between gap-2">
         <span
@@ -77,66 +99,46 @@ export function PackageCard({
       </div>
 
       {/* Balanced title slot */}
-      <Heading
-        className={`${headingClass} ${
-          isMixed ? "text-white" : "text-neutral-900"
-        }`}
-      >
+      <Heading className={`${headingClass} ${tone.heading}`}>
         {pkg.name}
       </Heading>
 
       {/* 3-column spec strip — unified baseline across Sesi, Durasi, Mobil */}
       <dl
-        className={`my-5 grid grid-cols-3 divide-x border-y py-3.5 text-center ${
-          isMixed
-            ? "divide-white/25 border-white/25"
-            : "divide-neutral-200 border-neutral-200"
-        }`}
+        className={`my-5 grid grid-cols-3 divide-x border-y py-3.5 text-center ${tone.specGrid}`}
       >
         <div className="px-1">
           <dt
-            className={`text-xs font-semibold uppercase tracking-wider ${
-              isMixed ? "text-white/95" : "text-neutral-600"
-            }`}
+            className={`text-xs font-semibold uppercase tracking-wider ${tone.mutedLabel}`}
           >
             Sesi
           </dt>
           <dd
-            className={`mt-1.5 font-display text-xl font-bold leading-none tabular-nums ${
-              isMixed ? "text-white" : "text-neutral-900"
-            }`}
+            className={`mt-1.5 font-display text-xl font-bold leading-none tabular-nums ${tone.strongValue}`}
           >
             {pkg.sessionCount}x
           </dd>
         </div>
         <div className="px-1">
           <dt
-            className={`text-xs font-semibold uppercase tracking-wider ${
-              isMixed ? "text-white/95" : "text-neutral-600"
-            }`}
+            className={`text-xs font-semibold uppercase tracking-wider ${tone.mutedLabel}`}
           >
             Durasi
           </dt>
           <dd
-            className={`mt-1.5 font-display text-xl font-bold leading-none tabular-nums ${
-              isMixed ? "text-white" : "text-neutral-900"
-            }`}
+            className={`mt-1.5 font-display text-xl font-bold leading-none tabular-nums ${tone.strongValue}`}
           >
             {pkg.durationHours} jam
           </dd>
         </div>
         <div className="px-1">
           <dt
-            className={`text-xs font-semibold uppercase tracking-wider ${
-              isMixed ? "text-white/95" : "text-neutral-600"
-            }`}
+            className={`text-xs font-semibold uppercase tracking-wider ${tone.mutedLabel}`}
           >
             Armada
           </dt>
           <dd
-            className={`mt-1.5 font-display text-xl font-bold leading-none ${
-              isMixed ? "text-white" : "text-neutral-900"
-            }`}
+            className={`mt-1.5 font-display text-xl font-bold leading-none ${tone.strongValue}`}
           >
             {pkg.vehicle.replace(/^Mobil\s+/, "")}
           </dd>
@@ -148,14 +150,10 @@ export function PackageCard({
         {pkg.features.map((feature) => (
           <li
             key={feature}
-            className={`flex items-start gap-2.5 text-sm leading-snug ${
-              isMixed ? "text-white" : "text-neutral-700"
-            }`}
+            className={`flex items-start gap-2.5 text-sm leading-snug ${tone.featureText}`}
           >
             <CheckIcon
-              className={`mt-0.5 h-4 w-4 flex-shrink-0 ${
-                isMixed ? "text-white" : "text-primary-dark"
-              }`}
+              className={`mt-0.5 h-4 w-4 flex-shrink-0 ${tone.featureIcon}`}
             />
             <span>{feature}</span>
           </li>
@@ -164,30 +162,20 @@ export function PackageCard({
 
       {/* Price + CTA footer */}
       <div
-        className={`mt-auto flex items-end justify-between gap-3 border-t pt-5 ${
-          isMixed ? "border-white/25" : "border-neutral-200"
-        }`}
+        className={`mt-auto flex items-end justify-between gap-3 border-t pt-5 ${tone.footerBorder}`}
       >
         <div className="flex flex-col">
           <span
-            className={`text-xs font-semibold uppercase tracking-wide ${
-              isMixed ? "text-white/95" : "text-neutral-600"
-            }`}
+            className={`text-xs font-semibold uppercase tracking-wide ${tone.mutedLabel}`}
           >
             Mulai dari
           </span>
           <span
-            className={`mt-1 font-display text-3xl font-bold leading-none tracking-[0.01em] tabular-nums ${
-              isMixed ? "text-white" : "text-neutral-900"
-            }`}
+            className={`mt-1 font-display text-3xl font-bold leading-none tracking-[0.01em] tabular-nums ${tone.strongValue}`}
           >
             {formatIDR(pkg.priceIdr)}
           </span>
-          <span
-            className={`mt-1 text-xs italic ${
-              isMixed ? "text-white/95" : "text-neutral-600"
-            }`}
-          >
+          <span className={`mt-1 text-xs italic ${tone.mutedLabel}`}>
             {sampleDisclaimer}
           </span>
         </div>
@@ -195,11 +183,7 @@ export function PackageCard({
         <Link
           href={`/catalog/${pkg.id}`}
           aria-label={ctaAriaLabel}
-          className={
-            isMixed
-              ? `inline-flex min-h-11 items-center justify-center rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-primary-dark shadow-xs transition hover:bg-neutral-100 active:scale-[0.98] ${FOCUS_RING.dark}`
-              : `inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-primary-dark active:scale-[0.98] ${FOCUS_RING.light}`
-          }
+          className={tone.cta}
         >
           {ctaLabel}
         </Link>

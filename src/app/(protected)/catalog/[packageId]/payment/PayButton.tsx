@@ -27,7 +27,7 @@ export default function PayButton({
       onClick={handleClick}
       disabled={isPending}
       className={buttonClasses({
-        variant: "accent",
+        variant: "primary",
         size: "lg",
         fullWidth: true,
       })}

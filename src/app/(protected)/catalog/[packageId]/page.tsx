@@ -303,22 +303,27 @@ export default async function CourseDetailPage({ params }: Params) {
             </div>
           </div>
 
-          {/* Session syllabus — now visible above the fold on desktop */}
-          <section className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs">
-            <h2 className="font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900">
-              Rincian Pertemuan
-            </h2>
+          {/* Session syllabus — transit-station grid visible above the fold on desktop */}
+          <section className="t-enter-delay-1 rounded-2xl border border-neutral-200 bg-white p-6 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900">
+                Rincian Pertemuan
+              </h2>
+              <span className="rounded-md bg-primary/10 px-2.5 py-1 font-display text-xs font-bold uppercase tracking-wider text-primary-dark tabular-nums">
+                {sessions.length} Stasiun Latihan
+              </span>
+            </div>
             <ol className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               {sessions.map((session, idx) => (
                 <li
                   key={session.title}
-                  className="flex gap-3 rounded-xl border border-neutral-200 bg-neutral-50/70 p-3.5"
+                  className="flex gap-3 rounded-xl border border-neutral-200 bg-neutral-50/75 p-3.5"
                 >
                   <span
                     aria-hidden="true"
-                    className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-primary font-display text-sm font-bold text-white"
+                    className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full border-2 border-primary bg-white font-display text-xs font-bold text-primary-dark shadow-xs"
                   >
-                    {idx + 1}
+                    {String(idx + 1).padStart(2, "0")}
                   </span>
                   <div className="min-w-0">
                     <h3 className="text-sm font-semibold text-neutral-900">

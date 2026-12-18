@@ -158,7 +158,7 @@ export function OnboardingChecklist() {
             type="button"
             onClick={dismiss}
             aria-label="Tutup panduan awal admin"
-            className={`inline-flex min-h-11 min-w-11 sm:min-h-9 sm:min-w-0 items-center justify-center rounded-lg px-2 text-[13px] font-semibold text-neutral-600 transition hover:bg-neutral-100 hover:text-neutral-900 ${FOCUS_RING.light}`}
+            className={`inline-flex min-h-11 min-w-11 sm:min-h-9 sm:min-w-0 items-center justify-center rounded-lg border border-neutral-300 bg-neutral-50 px-3 text-[13px] font-semibold text-neutral-700 transition hover:border-neutral-400 hover:bg-neutral-100 hover:text-neutral-900 ${FOCUS_RING.light}`}
           >
             <svg
               className="h-4 w-4 sm:hidden"

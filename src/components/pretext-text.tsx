@@ -51,7 +51,9 @@ export function PretextText({
   }, []);
 
   const lines = useMemo(() => {
-    if (width === null || width <= 0 || typeof window === "undefined") return null;
+    // `width` is only populated in `useEffect` (client-only), so `width === null`
+    // guarantees identical SSR and initial client hydration without branching on `window`.
+    if (width === null || width <= 0) return null;
     try {
       const prepared = prepareWithSegments(text, font);
       const layoutResult = layoutWithLines(prepared, width, lineHeight);
@@ -83,8 +85,9 @@ export function PretextText({
           // If there is more text, append ellipsis
           displayText = displayText.replace(/\s+$/, "") + "…";
         }
+        const lineKey = `${line.start.segmentIndex}:${line.start.graphemeIndex}:${line.end.segmentIndex}`;
         return (
-          <div key={idx} className="block truncate">
+          <div key={lineKey} className="block truncate">
             {displayText}
           </div>
         );

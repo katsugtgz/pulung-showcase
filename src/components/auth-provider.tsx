@@ -17,8 +17,17 @@ const appearance = {
     colorBackground: BRAND_COLORS.surfaceCard,
     colorInputBackground: BRAND_COLORS.surfaceCard,
     colorInputText: BRAND_COLORS.inkPrimary,
+    colorNeutral: BRAND_COLORS.inkSecondary,
     fontFamily: "var(--font-inter), ui-sans-serif, system-ui, sans-serif",
     borderRadius: SURFACE_RADIUS.cssControl,
+  },
+  elements: {
+    card: "shadow-md border border-neutral-200 rounded-2xl",
+    headerTitle: "font-display uppercase tracking-wide",
+    formButtonPrimary:
+      "bg-primary hover:bg-primary-dark text-white font-semibold rounded-xl min-h-11",
+    formFieldInput:
+      "border-neutral-500 rounded-lg min-h-11 focus:border-primary",
   },
 };
 
