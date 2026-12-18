@@ -10,6 +10,7 @@ export interface SesiDisplay extends Sesi {
   instrukturName: string;
   branchName: string;
   branchAddress?: string;
+  branchMapsLink?: string;
   corridorCode?: string;
   dateFormatted: string;
   durationMinutes?: number;
@@ -84,10 +85,10 @@ function SlotFilterHeader({
     count: number;
     title?: string;
   }[] = [
-    { value: "all", label: "Semua Cabang", count: totalCount },
+    { value: "all", label: "Semua", count: totalCount },
     {
       value: "mine",
-      label: studentBranchName ? `${studentBranchName} (Saya)` : "Cabang Saya",
+      label: studentBranchName ?? "Cabang Saya",
       count: mineCount,
       title: studentBranchName
         ? `Hanya tampilkan slot di Cabang ${studentBranchName}`
@@ -102,26 +103,26 @@ function SlotFilterHeader({
   ];
 
   return (
-    <div className="mb-3.5 flex flex-col gap-3">
-      {/* Exact h-8 top-edge lock matching JADWAL KAMU heading on the left column */}
-      <div className="flex h-8 items-center gap-2.5">
+    <div className="mb-3 flex flex-col gap-2.5 sm:min-h-11 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+      {/* Matched min-h-11 header baseline locks JADWAL KAMU and SLOT TERSEDIA top card edges flush */}
+      <div className="flex items-center gap-2.5">
         <h2
           id={headingId}
           className="font-display text-lg font-bold uppercase tracking-[0.02em] text-neutral-900"
         >
           Slot Tersedia
         </h2>
-        <StatusBadge tone="success" dot>
+        <StatusBadge tone="success">
           {totalCount} slot
         </StatusBadge>
       </div>
 
       {hasCrossBranch && studentBranchName ? (
-        /* Strictly mutually exclusive 3-way partition: mineCount + otherCount === totalCount */
+        /* Strictly mutually exclusive 3-way partition with >=3:1 WCAG 1.4.11 chip boundaries */
         <div
           role="group"
           aria-label="Filter lokasi slot tersedia"
-          className="grid grid-cols-1 gap-1.5 rounded-xl border border-neutral-500 bg-neutral-100 p-1 sm:inline-flex sm:h-11 sm:w-fit sm:items-center sm:gap-1"
+          className="grid grid-cols-1 gap-1.5 sm:inline-flex sm:h-10 sm:w-fit sm:items-center sm:gap-1.5 sm:rounded-xl sm:bg-neutral-100 sm:p-1"
         >
           {scopeOptions.map((opt) => {
             const active = scopeFilter === opt.value;
@@ -135,7 +136,7 @@ function SlotFilterHeader({
                 className={`inline-flex min-h-11 sm:min-h-0 sm:h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-semibold transition ${FOCUS_RING.light} ${
                   active
                     ? "bg-primary text-white shadow-xs"
-                    : "border border-neutral-400 bg-white text-neutral-800 hover:bg-white hover:text-primary-dark sm:border-transparent sm:bg-transparent"
+                    : "border border-neutral-500/75 bg-white text-neutral-900 hover:border-primary hover:text-primary-dark"
                 }`}
               >
                 <span>{opt.label}</span>
@@ -143,7 +144,7 @@ function SlotFilterHeader({
                   className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums ${
                     active
                       ? "bg-white text-primary-dark"
-                      : "border border-neutral-300 bg-white text-neutral-800"
+                      : "bg-neutral-100 text-neutral-900"
                   }`}
                 >
                   {opt.count}
@@ -190,16 +191,16 @@ function BookableDateCard({
             {group.dateFormatted}
           </h3>
           {isSameDayAsBooking ? (
-            <span className="rounded-md border border-amber-500/70 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-950">
-              Hari sama dengan jadwalmu
+            <span className="rounded-md border border-primary/40 bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary-dark">
+              Hari sama · boleh 2 sesi/hari
             </span>
           ) : null}
         </div>
         <div className="flex items-center gap-1.5">
           {allOtherBranch ? (
-            <StatusBadge tone="warning" className="text-xs">
+            <StatusBadge tone="neutral" className="text-xs">
               <svg
-                className="h-3 w-3 flex-shrink-0 text-amber-900"
+                className="h-3 w-3 flex-shrink-0 text-neutral-700"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth={2.2}
@@ -246,7 +247,7 @@ function BookableDateCard({
             >
               <div className="min-w-0">
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                  <p className="font-display text-lg font-bold leading-none tabular-nums text-primary-dark">
+                  <p className="font-sans text-base font-bold leading-none tabular-nums text-primary-dark">
                     {s.startTime}–{s.endTime} WIB
                   </p>
                   {s.transmissionsLabel ? (
@@ -260,14 +261,24 @@ function BookableDateCard({
                     {s.instrukturName} · Cabang {s.branchName}
                   </span>
                   {showInlineBranchTag ? (
-                    <StatusBadge tone="warning" className="text-xs">
+                    <StatusBadge tone="neutral" className="text-xs">
                       Cabang lain{s.corridorCode ? ` · ${s.corridorCode}` : ""}
                     </StatusBadge>
                   ) : null}
                 </div>
                 {s.branchAddress ? (
-                  <p className="mt-0.5 text-xs text-neutral-600">
-                    {s.branchAddress}
+                  <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-neutral-700">
+                    <span>{s.branchAddress}</span>
+                    {s.branchMapsLink ? (
+                      <a
+                        href={s.branchMapsLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`font-semibold text-primary-dark underline underline-offset-2 hover:text-primary ${FOCUS_RING.light}`}
+                      >
+                        Rute Maps ↗
+                      </a>
+                    ) : null}
                   </p>
                 ) : null}
               </div>
@@ -439,47 +450,57 @@ export function MyBookingList({ bookings }: MyBookingListProps) {
             </StatusBadge>
           </div>
 
-          <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <p className="font-display text-lg font-bold leading-none tabular-nums text-primary-dark">
-                  {s.startTime}–{s.endTime} WIB
-                </p>
-                {s.transmissionsLabel ? (
-                  <span className="text-xs font-medium text-neutral-700">
-                    {s.transmissionsLabel}
-                  </span>
-                ) : null}
-              </div>
-              <p className="mt-1.5 text-[13px] text-neutral-700">
-                {s.instrukturName} · Cabang {s.branchName}
+          <div className="px-4 py-4 sm:px-5">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <p className="font-sans text-base font-bold leading-none tabular-nums text-primary-dark">
+                {s.startTime}–{s.endTime} WIB
               </p>
-              {s.branchAddress ? (
-                <p className="mt-0.5 text-xs text-neutral-600">
-                  {s.branchAddress}
-                </p>
+              {s.transmissionsLabel ? (
+                <span className="text-xs font-semibold text-neutral-700">
+                  {s.transmissionsLabel}
+                </span>
               ) : null}
             </div>
+            <p className="mt-1.5 text-[13px] font-medium text-neutral-800">
+              {s.instrukturName} · Cabang {s.branchName}
+            </p>
+            {s.branchAddress ? (
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-neutral-700">
+                <span>{s.branchAddress}</span>
+                {s.branchMapsLink ? (
+                  <a
+                    href={s.branchMapsLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`font-semibold text-primary-dark underline underline-offset-2 hover:text-primary ${FOCUS_RING.light}`}
+                  >
+                    Rute Maps ↗
+                  </a>
+                ) : null}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 bg-neutral-50/70 px-4 py-2.5 sm:px-5">
+            <p className="min-w-0 flex-1 text-xs leading-snug text-neutral-700">
+              Gratis batalkan hingga{" "}
+              <strong className="font-semibold text-neutral-900">
+                {formatPrevDayCutoff(s.date) ?? "H-1"}
+              </strong>{" "}
+              lalu pesan slot pengganti tanpa potong kuota.
+            </p>
             <button
               type="button"
               onClick={() => handleBatalkan(s.id)}
               disabled={pending !== null}
               className={buttonClasses({
                 variant: "danger-outline",
-                size: "md",
-                className: "flex-shrink-0 px-4",
+                size: "sm",
+                className: "min-h-11 sm:min-h-9 flex-shrink-0 px-3.5",
               })}
             >
               {pending === s.id ? "Membatalkan…" : "Batalkan"}
             </button>
-          </div>
-
-          <div className="border-t border-neutral-100 bg-neutral-50/70 px-4 py-2 text-xs text-neutral-600 sm:px-5">
-            Gratis batalkan hingga{" "}
-            <strong className="font-semibold text-neutral-800">
-              {formatPrevDayCutoff(s.date) ?? "H-1"}
-            </strong>{" "}
-            lalu pesan slot pengganti tanpa potong kuota — batal di hari-H mengurangi kuota sesi.
           </div>
         </article>
       ))}

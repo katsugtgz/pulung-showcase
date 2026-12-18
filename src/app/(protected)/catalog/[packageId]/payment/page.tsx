@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getBranchById, getPackages, getPackageById } from "@/lib/catalog-data";
+import {
+  getBranchById,
+  getBranchCluster,
+  getPackages,
+  getPackageById,
+} from "@/lib/catalog-data";
 import type { Package } from "@/lib/catalog-data";
 import {
   getEffectiveEnrollmentStatus,
@@ -79,7 +84,7 @@ const HEADER_COPY_BY_STATUS: Record<
     eyebrow: "Status Pembayaran",
     title: "Pembayaran Terverifikasi",
     description:
-      "Transaksi paket ini sudah dikonfirmasi admin cabang. Lanjutkan kelola jadwal latihan atau unduh dokumen resmi di Portal Siswa.",
+      "Transaksi paket ini sudah dikonfirmasi admin cabang. Kelola jadwal latihan atau unduh dokumen resmi melalui tombol di bawah.",
   },
   pending: {
     eyebrow: "Status Pembayaran",
@@ -115,6 +120,7 @@ function buildPaymentViewModel(pkg: Package, query: PaymentQuery) {
   const siswa = getSiswaById(DEMO_SISWA_ID);
   const isNewSignup = query.daftar === "1";
   const selectedBranch = resolveBranchOrFallback(query.cabang, siswa.branchId);
+  const selectedCluster = getBranchCluster(selectedBranch.id);
   const payments = isNewSignup
     ? []
     : getPembayaranBySiswa(DEMO_SISWA_ID).filter((p) => p.packageId === pkg.id);
@@ -122,19 +128,16 @@ function buildPaymentViewModel(pkg: Package, query: PaymentQuery) {
   const paymentStatus = latestPayment?.status;
   const isUnpaidPreview = !latestPayment;
 
+  const isNewParticipantFlow = isNewSignup || isUnpaidPreview;
   const participantName =
-    query.nama?.trim() || (isNewSignup ? "Budi Santoso" : siswa.fullName);
+    query.nama?.trim() || (isNewParticipantFlow ? "Budi Santoso" : siswa.fullName);
   const numericCode = (siswa.id.replace(/\D+/g, "") || "001").padStart(3, "0");
-  const participantCode = isNewSignup
+  const participantCode = isNewParticipantFlow
     ? undefined
     : `PLG-${siswa.createdAt.slice(0, 4)}-${numericCode}`;
   const participantWhatsapp =
     query.wa?.trim() ||
-    (isNewSignup
-      ? "0812-3456-7890"
-      : isUnpaidPreview
-        ? "0812-••••-7890"
-        : undefined);
+    (isNewParticipantFlow ? "0812-3456-7890" : undefined);
 
   const siswaSessions = getSesiBySiswa(DEMO_SISWA_ID);
   const trackedSessionsCount = siswaSessions.filter(
@@ -147,8 +150,9 @@ function buildPaymentViewModel(pkg: Package, query: PaymentQuery) {
     ? getInstrukturById(nextBooked.instrukturId)
     : undefined;
   const nextSessionLabel = nextBooked
-    ? `${formatDateWithDay(nextBooked.date)} · ${nextBooked.startTime}–${nextBooked.endTime}\u00A0WIB${nextInstruktur ? ` · ${nextInstruktur.fullName}` : ""}`
+    ? `${formatDateWithDay(nextBooked.date)} · ${nextBooked.startTime}–${nextBooked.endTime}\u00A0WIB`
     : undefined;
+  const nextSessionInstructor = nextInstruktur?.fullName;
 
   const statusUi = paymentStatus
     ? getPaymentStatusUI(paymentStatus)
@@ -172,14 +176,6 @@ function buildPaymentViewModel(pkg: Package, query: PaymentQuery) {
             : step,
         )
       : CHECKOUT_STEPS.map((step) => {
-          if (step.key === "paket" && !isNewSignup) {
-            return {
-              ...step,
-              label: "Pilih Paket",
-              fullLabel: "Paket & cabang dipilih",
-              sublabel: "Detail & cabang",
-            };
-          }
           if (step.key === "bayar" && paymentStatus === "pending") {
             return { ...step, sublabel: "Terkirim" };
           }
@@ -190,7 +186,10 @@ function buildPaymentViewModel(pkg: Package, query: PaymentQuery) {
         });
 
   return {
+    isNewSignup,
+    canEditParticipant: isNewParticipantFlow,
     selectedBranch,
+    selectedCluster,
     latestPayment,
     paymentStatus,
     participantName,
@@ -200,6 +199,7 @@ function buildPaymentViewModel(pkg: Package, query: PaymentQuery) {
     enrollmentStepIdx,
     trackedSessionsCount,
     nextSessionLabel,
+    nextSessionInstructor,
     statusUi,
     headerCopy,
     checkoutSteps,
@@ -261,13 +261,13 @@ export default async function PaymentPage({ params, searchParams }: Params) {
         }
         className={cardClasses("default", "t-enter px-5 py-3.5")}
       >
-        <div className="mb-2.5 flex items-center justify-between gap-2 text-xs">
-          <span className="font-display font-bold uppercase tracking-[0.1em] text-neutral-700">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 className="font-display text-lg font-bold uppercase tracking-[0.02em] text-neutral-900">
             {vm.paymentStatus === "terverifikasi"
               ? "Progres Kursus 5 Tahap"
               : "Alur Checkout · 3 Langkah"}
-          </span>
-          <span className="font-semibold tabular-nums text-primary-dark">
+          </h2>
+          <span className="rounded-md border border-primary/35 bg-primary/10 px-2.5 py-1 text-xs font-bold tabular-nums text-primary-dark">
             {vm.paymentStatus === "terverifikasi"
               ? `Tahap ${vm.enrollmentStepIdx + 1} dari ${ENROLLMENT_STEPS.length}`
               : vm.paymentStatus === "pending"
@@ -293,22 +293,25 @@ export default async function PaymentPage({ params, searchParams }: Params) {
         />
       </section>
 
-      <div className="t-enter-delay-1 grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+      <div className="t-enter-delay-1 grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2">
         <OrderSummaryCard
           pkg={pkg}
           branch={vm.selectedBranch}
           participantName={vm.participantName}
           participantCode={vm.participantCode}
           participantWhatsapp={vm.participantWhatsapp}
+          canEditParticipant={vm.canEditParticipant}
           latestPayment={vm.latestPayment}
         />
         <PaymentStatusPanel
           pkg={pkg}
           branch={vm.selectedBranch}
+          clusterWhatsapp={vm.selectedCluster.whatsapp}
           paymentStatus={vm.paymentStatus}
           effectiveStatus={vm.effectiveStatus}
           trackedSessionsCount={vm.trackedSessionsCount}
           nextSessionLabel={vm.nextSessionLabel}
+          nextSessionInstructor={vm.nextSessionInstructor}
           latestPayment={vm.latestPayment}
         />
       </div>

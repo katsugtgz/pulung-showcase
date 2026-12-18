@@ -26,6 +26,7 @@ import {
   AdminPaymentHistory,
   AdminPendingQueue,
   AdminRecentStudents,
+  AdminUpcomingSessions,
 } from "./admin-sections";
 
 export const metadata: Metadata = {
@@ -215,7 +216,7 @@ function AdminDesktopKpiGrid({ counts }: { counts: AdminKpiCounts }) {
                 <>
                   <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber-600" />
                   <span>
-                    {counts.pendingCount}/{counts.pendingCount + counts.verifiedPaymentsCount} antrean · {formatIDR(counts.pendingTotalIdr)}
+                    {counts.pendingCount} menunggu cek · {formatIDR(counts.pendingTotalIdr)}
                   </span>
                 </>
               ) : (
@@ -255,6 +256,9 @@ export default function AdminDashboardPage() {
   const allSesi = getSesi();
   const terjadwalCount = allSesi.filter((s) => s.status === "dipesan").length;
   const tersediaCount = allSesi.filter((s) => s.status === "tersedia").length;
+  const upcomingBookedSesi = allSesi
+    .filter((s) => s.status === "dipesan")
+    .sort((a, b) => a.date.localeCompare(b.date));
 
   const effectiveStatusById = new Map(
     allSiswa.map((s) => [s.id, getEffectiveEnrollmentStatus(s.id)]),
@@ -378,6 +382,10 @@ export default function AdminDashboardPage() {
           <CorridorPulseCard
             corridors={corridors}
             manageHref="/admin/jadwal-instruktur"
+          />
+          <AdminUpcomingSessions
+            sessions={upcomingBookedSesi}
+            allSiswa={allSiswa}
           />
         </div>
       </div>

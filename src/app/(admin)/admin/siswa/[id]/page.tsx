@@ -151,7 +151,7 @@ function SiswaPaymentsCard({
                   ) : null}
                 </div>
                 <div className="flex flex-shrink-0 flex-col items-end gap-1.5">
-                  <span className="font-display text-xl font-bold leading-none tabular-nums text-neutral-900">
+                  <span className="font-sans text-lg font-extrabold leading-none tracking-tight tabular-nums text-neutral-900">
                     {formatIDR(pembayaran.amountIdr)}
                   </span>
                   <StatusBadge tone={payUi.tone} dot>
@@ -237,7 +237,7 @@ function SiswaSessionsCard({
             <EmptyState description="Belum ada sesi yang terdaftar." />
           </div>
         ) : (
-          <ul className="mt-4 divide-y divide-neutral-200 rounded-xl border border-neutral-200 bg-neutral-50/60">
+          <ul className="mt-2 divide-y divide-neutral-200 rounded-xl bg-neutral-50/90">
             {sesiList.map((sesi) => {
               const sesiUi = getSesiStatusUI(sesi.status);
               const instruktur = getInstrukturById(sesi.instrukturId);
@@ -251,10 +251,10 @@ function SiswaSessionsCard({
                     <p className="text-sm font-bold text-neutral-900">
                       {formatDateWithDay(sesi.date)}
                     </p>
-                    <p className="mt-0.5 font-display text-base font-bold leading-tight tabular-nums text-primary-dark">
+                    <p className="mt-0.5 font-sans text-sm font-bold leading-tight tabular-nums text-primary-dark">
                       {sesi.startTime}–{sesi.endTime} WIB
                     </p>
-                    <p className="mt-1 text-xs text-neutral-700">
+                    <p className="mt-1 text-xs font-medium text-neutral-700">
                       {instruktur.fullName} · Cabang {sesiBranch.name}
                     </p>
                   </div>
@@ -330,12 +330,20 @@ export default async function AdminSiswaDetailPage({ params }: PageProps) {
           href="/admin/siswa"
           className={`-ml-2 inline-flex min-h-11 sm:min-h-10 items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-primary-dark transition hover:bg-primary/10 hover:text-primary ${FOCUS_RING.light}`}
         >
-          ← Daftar Siswa
+          ← Data Siswa
         </Link>
       </nav>
 
       <PageHeader
-        eyebrow={`Detail Peserta · ${participantCode} · ${corridorLabel}`}
+        eyebrow={
+          <span className="inline-flex flex-wrap items-center gap-1.5">
+            <span>Detail Peserta</span>
+            <span aria-hidden="true">·</span>
+            <span className="font-mono tracking-normal">{participantCode}</span>
+            <span aria-hidden="true">·</span>
+            <span>{corridorLabel}</span>
+          </span>
+        }
         title={siswa.fullName}
         description={`${pkg.name} (${pkg.sessionCount} sesi) · Cabang ${branch.name} · Terdaftar ${formatDate(siswa.createdAt)}`}
         action={
@@ -355,7 +363,7 @@ export default async function AdminSiswaDetailPage({ params }: PageProps) {
             id="stepper-heading"
             className="font-display text-lg font-bold uppercase tracking-[0.02em] text-neutral-900"
           >
-            Posisi Tahapan Pendaftaran
+            Posisi Tahapan Kursus
           </h2>
           <StatusBadge tone={statusUi.tone} dot>
             Tahap {currentStepIdx + 1} dari {STEPS.length}
@@ -398,15 +406,7 @@ export default async function AdminSiswaDetailPage({ params }: PageProps) {
               Edit Data Siswa
             </h2>
           </div>
-          <div className="flex flex-col p-5 sm:p-6">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-neutral-50/80 px-3.5 py-2.5 text-xs">
-              <span className="font-semibold text-neutral-700">
-                Koordinasi {corridorLabel}
-              </span>
-              <span className="font-mono font-bold tabular-nums text-neutral-900">
-                WA Admin: {cluster.whatsapp}
-              </span>
-            </div>
+          <div className="flex flex-col p-5">
             <EditSiswaForm
               siswa={siswa}
               packages={packages}

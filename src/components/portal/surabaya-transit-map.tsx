@@ -72,10 +72,10 @@ const STATIONS: readonly StationPoint[] = [
     x: 334,
     y: 76,
     pillX: 262,
-    pillY: 18,
+    pillY: 14,
     pillW: 144,
     tickX1: 334,
-    tickY1: 50,
+    tickY1: 46,
     tickX2: 334,
     tickY2: 59,
     corridor: "B",
@@ -88,12 +88,12 @@ const STATIONS: readonly StationPoint[] = [
     mobileLabel: "Pandugo",
     x: 428,
     y: 92,
-    pillX: 450,
+    pillX: 446,
     pillY: 76,
-    pillW: 116,
+    pillW: 114,
     tickX1: 440,
     tickY1: 92,
-    tickX2: 450,
+    tickX2: 446,
     tickY2: 92,
     corridor: "A",
   },
@@ -413,12 +413,12 @@ function InteractiveStationPlate({
         x={
           isHighlighted
             ? st.pillX + 22 + (st.pillW - 24) / 2
-            : st.pillX + 7 + (st.pillW - 7) / 2
+            : st.pillX + 7 + (st.pillW - 8) / 2
         }
         y={st.pillY + 21.5}
         textAnchor="middle"
         fill={pillText}
-        fontSize="15.5"
+        fontSize="15"
         fontWeight="700"
         letterSpacing="0.03em"
         fontFamily="var(--font-barlow), Arial Narrow, sans-serif"
@@ -617,7 +617,7 @@ function DesktopCorridorSvg({
         </text>
 
         <path
-          d="M 334 76 L 428 76 L 428 92"
+          d="M 334 76 L 418 76 Q 428 76 428 86 L 428 92"
           fill="none"
           stroke="#64748B"
           strokeWidth="3.2"
@@ -626,49 +626,71 @@ function DesktopCorridorSvg({
           strokeLinejoin="round"
         />
 
+        {/* Crisp white-rimmed Indonesian route-shield capsules positioned clear of bends & station labels */}
         <g aria-hidden="true">
-          <circle cx="164" cy="130" r="10.5" fill="#D22B3A" />
+          <rect
+            x="78"
+            y="126"
+            width="104"
+            height="24"
+            rx="12"
+            fill="#FFFFFF"
+            stroke="#D22B3A"
+            strokeWidth="1.4"
+          />
+          <circle cx="91" cy="138" r="9" fill="#D22B3A" />
           <text
-            x="164"
-            y="134.5"
+            x="91"
+            y="142"
             textAnchor="middle"
             fill="#FFFFFF"
-            fontSize="12.5"
+            fontSize="11.5"
             fontWeight="800"
             fontFamily="var(--font-barlow), Arial Narrow, sans-serif"
           >
             B
           </text>
           <text
-            x="181"
-            y="135"
-            fill="#334155"
-            fontSize="13.5"
+            x="106"
+            y="142.5"
+            fill="#0F172A"
+            fontSize="12.5"
             fontWeight="700"
-            letterSpacing="0.08em"
+            letterSpacing="0.06em"
             fontFamily="var(--font-barlow), Arial Narrow, sans-serif"
           >
             JL. MANYAR
           </text>
-          <circle cx="456" cy="130" r="10.5" fill="#1E6FB8" />
+
+          <rect
+            x="448"
+            y="122"
+            width="92"
+            height="24"
+            rx="12"
+            fill="#FFFFFF"
+            stroke="#1E6FB8"
+            strokeWidth="1.4"
+          />
+          <circle cx="461" cy="134" r="9" fill="#1E6FB8" />
           <text
-            x="456"
-            y="134.5"
+            x="461"
+            y="138"
             textAnchor="middle"
             fill="#FFFFFF"
-            fontSize="12.5"
+            fontSize="11.5"
             fontWeight="800"
             fontFamily="var(--font-barlow), Arial Narrow, sans-serif"
           >
             A
           </text>
           <text
-            x="473"
-            y="135"
-            fill="#334155"
-            fontSize="13.5"
+            x="476"
+            y="138.5"
+            fill="#0F172A"
+            fontSize="12.5"
             fontWeight="700"
-            letterSpacing="0.08em"
+            letterSpacing="0.06em"
             fontFamily="var(--font-barlow), Arial Narrow, sans-serif"
           >
             JL. MERR

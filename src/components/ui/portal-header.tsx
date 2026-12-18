@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { UserMenu } from "@/components/user-menu";
@@ -32,7 +33,7 @@ export interface PortalHeaderProps {
   /** Optional global workspace links shown in the desktop header on sidebar shells. */
   workspaceItems?: readonly PortalNavItem[];
   /** Optional signed-in identity or workspace mode pill rendered cleanly on desktop (lg+). */
-  identityBadge?: string;
+  identityBadge?: ReactNode;
   /** Hides the desktop top-right UserMenu when sidebar Pintasan already exposes Pusat Portal. */
   hideDesktopUserMenu?: boolean;
   maxWidthClass?: string;
@@ -152,7 +153,7 @@ function PortalHeaderActions({
   showUserMenu,
   hideUserMenuOnLg,
 }: {
-  identityBadge?: string;
+  identityBadge?: ReactNode;
   secondaryAction?: PortalSecondaryAction;
   showUserMenu: boolean;
   hideUserMenuOnLg: boolean;
@@ -160,12 +161,12 @@ function PortalHeaderActions({
   return (
     <div className="flex items-center gap-2.5">
       {identityBadge ? (
-        <span className="hidden min-h-9 items-center gap-2 rounded-full bg-primary-dark/60 px-3 py-1 text-xs font-medium text-white/95 lg:inline-flex">
+        <span className="hidden min-h-10 items-center gap-2 rounded-lg bg-[#144B80] px-3.5 py-2 text-xs font-semibold text-white lg:inline-flex">
           <span
             aria-hidden="true"
             className="h-2 w-2 rounded-full bg-emerald-300"
           />
-          <span>{identityBadge}</span>
+          <span className="inline-flex items-center gap-1.5">{identityBadge}</span>
         </span>
       ) : null}
       {secondaryAction ? (

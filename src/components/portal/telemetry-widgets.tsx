@@ -53,7 +53,7 @@ export function SegmentedMeter({
     <div
       role="img"
       aria-label={ariaLabel}
-      className={`flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full border border-neutral-500/80 bg-neutral-200/80 p-[1px] ${className ?? ""}`.trim()}
+      className={`flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full border border-neutral-600 bg-neutral-200 p-[1px] ${className ?? ""}`.trim()}
     >
       {total > 0
         ? activeSegments.map((seg) => {
@@ -299,27 +299,44 @@ export function CorridorPulseCard({
                 instruktur{coverageNote}
               </p>
 
-              <div className="mt-2 flex flex-wrap items-center gap-1.5 pl-8 text-xs">
+              {/* Student share bar anchored directly beneath student count so it never reads as instructor coverage */}
+              <div
+                role="img"
+                aria-label={`${c.name}: ${c.siswaCount} dari ${totalSiswa} siswa (${share}%)`}
+                className="mt-2 ml-8 h-2.5 overflow-hidden rounded-full border border-neutral-600 bg-neutral-200 p-[1px]"
+              >
+                <div
+                  className={`t-bar-fill h-full rounded-full ${toneBg}`}
+                  style={{ width: `${Math.max(12, share)}%` }}
+                />
+              </div>
+
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5 pl-8 text-xs">
                 {c.branchCoverage ? (
-                  c.branchCoverage.map((bc) => (
-                    <span
-                      key={bc.name}
-                      title={`${bc.name}: ${bc.instructorCount} instruktur`}
-                      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 font-medium ${
-                        bc.instructorCount > 0
-                          ? "border-neutral-300 bg-neutral-50 text-neutral-900"
-                          : "border-amber-400 bg-amber-50 text-amber-950"
-                      }`}
-                    >
-                      <span>
-                        {bc.name}
-                        {bc.isMain ? " ★" : ""}
-                      </span>
-                      <span className="text-[11px] font-bold tabular-nums opacity-85">
-                        ({bc.instructorCount})
-                      </span>
+                  <>
+                    <span className="text-[11px] font-semibold text-neutral-700">
+                      Instruktur:
                     </span>
-                  ))
+                    {c.branchCoverage.map((bc) => (
+                      <span
+                        key={bc.name}
+                        title={`${bc.name}: ${bc.instructorCount} instruktur`}
+                        className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 font-medium ${
+                          bc.instructorCount > 0
+                            ? "border-neutral-300 bg-neutral-50 text-neutral-900"
+                            : "border-amber-500 bg-amber-50 text-amber-950"
+                        }`}
+                      >
+                        <span>
+                          {bc.name}
+                          {bc.isMain ? " ★" : ""}
+                        </span>
+                        <span className="text-[11px] font-bold tabular-nums opacity-85">
+                          · {bc.instructorCount}
+                        </span>
+                      </span>
+                    ))}
+                  </>
                 ) : (
                   c.branches.map((branch) => (
                     <span
@@ -331,30 +348,24 @@ export function CorridorPulseCard({
                   ))
                 )}
               </div>
-
-              <div
-                role="img"
-                aria-label={`${c.name}: ${c.siswaCount} dari ${totalSiswa} siswa (${share}%)`}
-                className="mt-2.5 ml-8 h-2.5 overflow-hidden rounded-full border border-neutral-500/80 bg-neutral-200/80 p-[1px]"
-              >
-                <div
-                  className={`t-bar-fill h-full rounded-full ${toneBg}`}
-                  style={{ width: `${Math.max(12, share)}%` }}
-                />
-              </div>
             </li>
           );
         })}
       </ul>
 
       <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-neutral-200 bg-neutral-50/70 px-5 py-3 text-xs font-medium text-neutral-700">
-        <span className="inline-flex flex-wrap items-center gap-1.5">
-          <span>★ Cabang utama ·</span>
-          <span className="rounded border border-amber-400 bg-amber-50 px-1.5 py-0.5 text-[11px] font-bold leading-none text-amber-950">
-            (0)
+        <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1">
+          <span className="whitespace-nowrap">★ Cabang utama</span>
+          <span aria-hidden="true">·</span>
+          <span className="inline-flex items-center gap-1 whitespace-nowrap">
+            <span className="rounded border border-amber-500 bg-amber-50 px-1.5 py-0.5 text-[11px] font-bold leading-none text-amber-950">
+              0
+            </span>
+            <span>= belum ada instruktur</span>
           </span>
-          <span>
-            belum ada instruktur ({coveredBranches}/{totalBranches})
+          <span aria-hidden="true">·</span>
+          <span className="whitespace-nowrap tabular-nums">
+            {coveredBranches}/{totalBranches} cabang terisi
           </span>
         </span>
         {manageHref ? (

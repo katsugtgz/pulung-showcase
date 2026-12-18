@@ -8,8 +8,9 @@ import {
   getPackages,
 } from "@/lib/catalog-data";
 import { formatIDR } from "@/lib/format";
+import { toInternationalDigits } from "@/lib/wa-router";
 import { PortalHeroBand, SurabayaTransitMap } from "@/components/portal";
-import { CheckIcon, ForwardArrowIcon } from "@/components/landing/icons";
+import { ForwardArrowIcon, WhatsappIcon } from "@/components/landing/icons";
 import { buttonClasses, cardClasses, FOCUS_RING } from "@/lib/ui";
 import { getDashboardModeBadge } from "./mode-badge";
 
@@ -48,11 +49,106 @@ function WorkspaceIcon({ kind }: { kind: WorkspaceCard["icon"] }) {
   );
 }
 
-const PUBLIC_SITE_HIGHLIGHTS = [
-  "Operasional Senin–Sabtu, 08:00–17:00\u00A0WIB",
-  "Pilih 5 cabang Surabaya & hubungi WhatsApp admin",
-  "Ulasan Google Maps terverifikasi · Terdaftar KORLANTAS",
-] as const;
+function DashboardQuickAccessCard({
+  clusters,
+}: {
+  clusters: ReturnType<typeof getClusters>;
+}) {
+  return (
+    <section
+      aria-label="Pintasan tambahan"
+      className={cardClasses(
+        "default",
+        "flex h-full flex-col justify-between gap-4 p-5 sm:p-6",
+      )}
+    >
+      <div>
+        <p className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-primary-dark">
+          Akses Cepat &amp; Layanan
+        </p>
+        <h2 className="mt-1 font-display text-2xl font-bold uppercase leading-tight tracking-[0.01em] text-neutral-900">
+          Daftar &amp; Kontak Admin
+        </h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-neutral-700 text-pretty">
+          Mulai pendaftaran peserta baru, ganti peran pratinjau, atau hubungi
+          admin koridor Surabaya{" "}
+          <span className="whitespace-nowrap">(Senin–Sabtu, 08:00–17:00 WIB)</span>.
+        </p>
+
+        {/* Direct actionable Corridor WhatsApp links with >=44px mobile touch ergonomics */}
+        <ul className="mt-4 flex flex-col gap-2">
+          {clusters.map((cluster, idx) => {
+            const isCorridorA = idx === 0;
+            return (
+              <li key={cluster.id}>
+                <a
+                  href={`https://wa.me/${toInternationalDigits(cluster.whatsapp)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`group flex min-h-14 items-center justify-between gap-2.5 rounded-xl bg-neutral-50 px-3.5 py-2.5 text-xs transition hover:bg-primary/[0.06] ${FOCUS_RING.whatsapp}`}
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className={`inline-flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full font-display text-[11px] font-bold text-white ${
+                        isCorridorA ? "bg-primary" : "bg-accent"
+                      }`}
+                    >
+                      {isCorridorA ? "A" : "B"}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-bold text-neutral-900">
+                        {isCorridorA
+                          ? "Admin Koridor A · MERR"
+                          : "Admin Koridor B · Manyar"}
+                      </span>
+                      <span className="block font-sans font-semibold tabular-nums text-neutral-700">
+                        {cluster.whatsapp}
+                      </span>
+                    </span>
+                  </span>
+                  <span className="inline-flex min-h-10 flex-shrink-0 items-center gap-1.5 rounded-lg border border-[#075E54] bg-white px-3 py-1.5 text-xs font-bold text-[#075E54] transition group-hover:bg-[#075E54] group-hover:text-white">
+                    <WhatsappIcon className="h-3.5 w-3.5" />
+                    <span>Chat WA</span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div className="flex flex-col gap-2.5 border-t border-neutral-200 pt-4">
+        <Link
+          href="/sign-up"
+          className={buttonClasses({
+            variant: "outline",
+            size: "md",
+            fullWidth: true,
+            className:
+              "border-primary bg-white text-primary-dark hover:bg-primary hover:text-white",
+          })}
+        >
+          <span>Daftar Peserta Baru</span>
+          <ForwardArrowIcon className="h-4 w-4" />
+        </Link>
+        <Link
+          href="/sign-in"
+          className={buttonClasses({
+            variant: "outline",
+            size: "md",
+            fullWidth: true,
+            className:
+              "border-neutral-500 bg-white text-neutral-900 hover:border-primary hover:bg-primary/5 hover:text-primary-dark",
+          })}
+        >
+          <span>Masuk / Ganti Peran</span>
+          <ForwardArrowIcon className="h-4 w-4 text-neutral-700" />
+        </Link>
+      </div>
+    </section>
+  );
+}
 
 export default async function DashboardPage() {
   const clerkEnabled = Boolean(
@@ -78,17 +174,6 @@ export default async function DashboardPage() {
 
   const workspaces: readonly WorkspaceCard[] = [
     {
-      href: "/catalog",
-      category: "Program & Tarif",
-      tag: "Publik",
-      title: "Katalog Paket",
-      desc: "Bandingkan paket Manual, Matic & Kombinasi, cek silabus, serta simulasi pembayaran QRIS.",
-      metric: `${packages.length} program · mulai ${formatIDR(minPrice)}`,
-      cta: "Lihat Paket",
-      primary: false,
-      icon: "catalog",
-    },
-    {
       href: "/app",
       category: "Ruang Siswa",
       tag: "Tahap 4/5",
@@ -98,6 +183,17 @@ export default async function DashboardPage() {
       cta: "Buka Portal Siswa",
       primary: true,
       icon: "student",
+    },
+    {
+      href: "/catalog",
+      category: "Program & Tarif",
+      tag: "Publik",
+      title: "Katalog Paket",
+      desc: "Bandingkan paket Manual, Matic & Kombinasi, cek silabus, serta simulasi pembayaran QRIS.",
+      metric: `${packages.length} program · mulai ${formatIDR(minPrice)}`,
+      cta: "Lihat Paket",
+      primary: false,
+      icon: "catalog",
     },
     {
       href: "/admin",
@@ -119,46 +215,47 @@ export default async function DashboardPage() {
     <div className="flex flex-col gap-5 sm:gap-7">
       <PortalHeroBand
         compactMobile
+        hideDescriptionOnMobile
         eyebrow="Ringkasan Portal"
         title="Portal Terpadu Pulung"
         description="Jelajahi katalog paket, ruang belajar siswa, hingga operasional admin Pulung Surabaya."
         meta={
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/45 bg-primary-dark px-3 py-1 text-xs font-semibold text-white">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/45 bg-[#144B80] px-3 py-1 text-xs font-semibold text-white">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white" />
             {modeBadge.label}
           </span>
         }
         aside={
-          <dl className="grid grid-cols-2 gap-x-5 gap-y-3 text-left sm:gap-x-6">
+          <dl className="grid grid-cols-2 gap-x-5 gap-y-2 text-left sm:gap-x-6 sm:gap-y-3">
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-wider text-white">
+              <dt className="text-[11px] font-semibold uppercase tracking-wider text-white sm:text-xs">
                 Siswa
               </dt>
-              <dd className="mt-1 font-display text-2xl font-bold leading-none tabular-nums text-white">
+              <dd className="mt-0.5 font-display text-xl font-bold leading-none tabular-nums text-white sm:mt-1 sm:text-2xl">
                 {summary.totalSiswa}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-wider text-white">
+              <dt className="text-[11px] font-semibold uppercase tracking-wider text-white sm:text-xs">
                 Instruktur
               </dt>
-              <dd className="mt-1 font-display text-2xl font-bold leading-none tabular-nums text-white">
+              <dd className="mt-0.5 font-display text-xl font-bold leading-none tabular-nums text-white sm:mt-1 sm:text-2xl">
                 {summary.totalInstruktur}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-wider text-white">
+              <dt className="text-[11px] font-semibold uppercase tracking-wider text-white sm:text-xs">
                 Cabang
               </dt>
-              <dd className="mt-1 font-display text-2xl font-bold leading-none tabular-nums text-white">
+              <dd className="mt-0.5 font-display text-xl font-bold leading-none tabular-nums text-white sm:mt-1 sm:text-2xl">
                 {branches.length}
               </dd>
             </div>
             <div>
-              <dt className="whitespace-nowrap text-xs font-semibold uppercase tracking-wider text-white">
+              <dt className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-wider text-white sm:text-xs">
                 Antrean Bayar
               </dt>
-              <dd className="mt-1 font-display text-2xl font-bold leading-none tabular-nums text-white">
+              <dd className="mt-0.5 font-display text-xl font-bold leading-none tabular-nums text-white sm:mt-1 sm:text-2xl">
                 {summary.pembayaranMenungguKonfirmasi}
               </dd>
             </div>
@@ -166,23 +263,16 @@ export default async function DashboardPage() {
         }
       />
 
-      {/* Non-sequential 3-role workspace launcher (Portal Siswa first on mobile so primary CTA sits above fold) */}
+      {/* Consistent 3-role workspace launcher across desktop & mobile (Portal Siswa first) */}
       <nav aria-label="Modul aplikasi" className="t-enter-delay-1">
         <ul className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-3">
           {workspaces.map((card) => (
-            <li
-              key={card.href}
-              className={`h-full ${
-                card.primary ? "order-first md:order-none" : ""
-              }`.trim()}
-            >
+            <li key={card.href} className="h-full">
               <Link
                 href={card.href}
                 className={`${cardClasses(
                   "interactive",
-                  `group flex h-full flex-col p-5 sm:p-6 ${
-                    card.primary ? "border-primary/55 ring-1 ring-primary/15" : ""
-                  }`.trim(),
+                  "group flex h-full flex-col p-5 sm:p-6",
                 )} ${FOCUS_RING.light}`}
               >
                 <div className="mb-3.5 flex items-center justify-between gap-3">
@@ -243,7 +333,7 @@ export default async function DashboardPage() {
                     {card.metric}
                   </p>
                   <span
-                    className={`inline-flex min-h-11 w-full items-center justify-between rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+                    className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
                       card.primary
                         ? "bg-primary text-white shadow-xs group-hover:bg-primary-dark"
                         : "border border-neutral-500 bg-white text-neutral-900 group-hover:border-primary group-hover:bg-primary group-hover:text-white"
@@ -259,8 +349,8 @@ export default async function DashboardPage() {
         </ul>
       </nav>
 
-      {/* Bottom 2-column split: Natural content-hugging rhythm (zero hollow card voids) */}
-      <div className="t-enter-delay-2 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.22fr_0.78fr]">
+      {/* Bottom 2-column split: Equalized heights with crisp direct corridor WA contacts */}
+      <div className="t-enter-delay-2 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[1.22fr_0.78fr]">
         <SurabayaTransitMap
           context="network"
           variant="compact"
@@ -269,67 +359,7 @@ export default async function DashboardPage() {
           footerRight="★ Cabang Utama = Registrasi & Uji"
         />
 
-        <section
-          aria-label="Pintasan tambahan"
-          className={cardClasses(
-            "default",
-            "flex flex-col gap-4 p-6",
-          )}
-        >
-          <div>
-            <p className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-primary-dark">
-              Akses Cepat Publik
-            </p>
-            <h2 className="mt-1.5 font-display text-2xl font-bold uppercase leading-tight tracking-[0.01em] text-neutral-900">
-              Situs Publik &amp; Pendaftaran
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-neutral-700 text-pretty">
-              Buka beranda publik Kursus Mengemudi Pulung atau mulai alur
-              pendaftaran peserta baru secara langsung.
-            </p>
-
-            <ul className="mt-4 flex flex-col gap-2.5 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
-              {PUBLIC_SITE_HIGHLIGHTS.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-2 text-[13px] font-medium leading-snug text-neutral-800"
-                >
-                  <CheckIcon className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary-dark" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="flex flex-col gap-2.5 border-t border-neutral-200 pt-4">
-            <Link
-              href="/sign-up"
-              className={buttonClasses({
-                variant: "outline",
-                size: "md",
-                fullWidth: true,
-                className:
-                  "justify-between! border-primary bg-white text-primary-dark hover:bg-primary hover:text-white",
-              })}
-            >
-              <span>Daftar Peserta Baru</span>
-              <ForwardArrowIcon className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/"
-              className={buttonClasses({
-                variant: "outline",
-                size: "md",
-                fullWidth: true,
-                className:
-                  "justify-between! border-neutral-500 bg-white text-neutral-900 hover:border-primary hover:bg-primary/5 hover:text-primary-dark",
-              })}
-            >
-              <span>Buka Situs Publik</span>
-              <ForwardArrowIcon className="h-4 w-4 text-neutral-600" />
-            </Link>
-          </div>
-        </section>
+        <DashboardQuickAccessCard clusters={clusters} />
       </div>
     </div>
   );

@@ -164,19 +164,19 @@ interface KartuCardViewModel {
   validUntilFormatted: string;
 }
 
-function StudentIdPhotoSlot() {
+function StudentIdPhotoSlot({ initials }: { initials: string }) {
   return (
     <div
       aria-hidden="true"
-      className="flex h-[78px] w-[62px] flex-shrink-0 flex-col items-center justify-end overflow-hidden rounded-lg border-2 border-primary/40 bg-primary/[0.07] shadow-2xs"
+      className="flex h-[78px] w-[62px] flex-shrink-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-lg border-2 border-primary/40 bg-primary/10 shadow-2xs"
     >
-      <svg
-        className="h-14 w-14 text-primary/50"
-        fill="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path d="M12 12a4.25 4.25 0 100-8.5 4.25 4.25 0 000 8.5zm0 2c-3.9 0-7.25 2.05-7.75 5.25-.08.5.32.95.83.95h13.84c.51 0 .91-.45.83-.95C19.25 16.05 15.9 14 12 14z" />
-      </svg>
+      <span className="font-display text-2xl font-bold leading-none tracking-tight text-primary-dark">
+        {initials}
+      </span>
+      <span className="h-0.5 w-7 rounded-full bg-primary/45" />
+      <span className="font-display text-[9px] font-bold uppercase tracking-widest text-primary-dark/80">
+        Siswa
+      </span>
     </div>
   );
 }
@@ -185,9 +185,15 @@ function KartuPreviewCard({ vm }: { vm: KartuCardViewModel }) {
   const corridorBadgeCls = vm.isCorridorB ? "bg-accent" : "bg-primary";
   const corridorLineCls = vm.isCorridorB ? "bg-accent/55" : "bg-primary/55";
   const corridorTextCls = vm.isCorridorB ? "text-accent-dark" : "text-primary-dark";
+  const initials = vm.fullName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <HoverTilt maxDegrees={3.5}>
         <section
           aria-labelledby="kartu-preview-heading"
@@ -213,10 +219,10 @@ function KartuPreviewCard({ vm }: { vm: KartuCardViewModel }) {
             aria-hidden="true"
           />
 
-          <div className="p-4 sm:px-5 sm:py-4">
+          <div className="bg-[radial-gradient(#cbd5e1_0.8px,transparent_0.8px)] [background-size:12px_12px] p-4 sm:px-5 sm:py-4">
             <div className="flex items-start justify-between gap-4">
               <div className="flex min-w-0 items-center gap-3.5">
-                <StudentIdPhotoSlot />
+                <StudentIdPhotoSlot initials={initials} />
                 <div className="min-w-0">
                   <h2
                     id="kartu-preview-heading"
@@ -226,6 +232,9 @@ function KartuPreviewCard({ vm }: { vm: KartuCardViewModel }) {
                   </h2>
                   <p className="mt-1 font-display text-2xl font-bold uppercase leading-none tracking-[0.01em] text-neutral-900 sm:text-3xl">
                     {vm.fullName}
+                  </p>
+                  <p className="mt-1 font-mono text-xs font-bold text-neutral-700">
+                    No. Registrasi: {vm.cardNumber}
                   </p>
                   <div className="mt-2">
                     <StatusBadge
@@ -258,7 +267,7 @@ function KartuPreviewCard({ vm }: { vm: KartuCardViewModel }) {
                 <dt className="text-[11px] font-semibold uppercase tracking-wider text-neutral-600">
                   No. Invoice
                 </dt>
-                <dd className="mt-0.5 font-mono text-[13px] font-bold text-neutral-900">
+                <dd className="mt-0.5 font-mono text-sm font-bold text-neutral-900">
                   {vm.invCode ?? "Menunggu"}
                 </dd>
               </div>
@@ -313,7 +322,7 @@ function KartuPreviewCard({ vm }: { vm: KartuCardViewModel }) {
                 {vm.isMainBranch ? " ★" : ""} · {vm.corridorLabel}
               </span>
             </div>
-            <span className="font-mono text-xs font-semibold text-neutral-700">
+            <span className="font-display text-xs font-bold uppercase tracking-wider text-neutral-700">
               Surabaya
             </span>
           </div>
@@ -337,8 +346,14 @@ function KartuPreviewCard({ vm }: { vm: KartuCardViewModel }) {
           Panduan Penggunaan Kartu
         </p>
         <ul className="mt-2 flex flex-col gap-1.5 text-xs leading-relaxed text-neutral-700">
-          <li>• Tunjukkan versi PDF atau layar ponsel beserta KTP/identitas dan kenakan sepatu tertutup saat sesi latihan dimulai.</li>
-          <li>• Kartu berlaku di seluruh 5 cabang Pulung Surabaya (<strong className="font-semibold text-neutral-900">★</strong> menandakan cabang utama registrasi &amp; uji).</li>
+          <li className="flex items-start gap-2">
+            <span aria-hidden="true" className="font-bold text-primary-dark">•</span>
+            <span>Tunjukkan versi PDF atau layar ponsel beserta KTP/identitas dan kenakan sepatu tertutup saat sesi latihan dimulai.</span>
+          </li>
+          <li className="flex items-start gap-2">
+            <span aria-hidden="true" className="font-bold text-primary-dark">•</span>
+            <span>Kartu berlaku di seluruh 5 cabang Pulung Surabaya (<strong className="font-semibold text-neutral-900">★</strong> menandakan cabang utama registrasi &amp; uji).</span>
+          </li>
         </ul>
       </section>
     </div>
@@ -362,12 +377,19 @@ function KartuActionSidebar({
   completedCount: number;
   bookedCount: number;
   sessionCount: number;
-  nextSessionDetail: { date: string; time: string; instructor: string; branch: string } | null;
+  nextSessionDetail: {
+    date: string;
+    time: string;
+    instructor: string;
+    branch: string;
+    address: string;
+    mapsLink?: string;
+  } | null;
 }) {
   const remainingCount = Math.max(0, sessionCount - completedCount - bookedCount);
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       {isBlocked ? (
         <Callout tone="warning" title="Kartu belum tersedia">
           <p>
@@ -407,7 +429,7 @@ function KartuActionSidebar({
                 prefetch={false}
                 className={buttonClasses({
                   variant: "primary",
-                  size: "lg",
+                  size: "md",
                   fullWidth: true,
                 })}
               >
@@ -504,16 +526,29 @@ function KartuActionSidebar({
           </div>
 
           {nextSessionDetail ? (
-            <div className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50/80 px-3.5 py-3 text-xs">
-              <p className="font-semibold uppercase tracking-wider text-neutral-600">
+            <div className="mt-4 rounded-xl bg-neutral-100/80 px-3.5 py-3 text-xs">
+              <p className="font-semibold uppercase tracking-wider text-neutral-700">
                 Sesi Check-In Berikutnya
               </p>
-              <p className="mt-1 text-sm font-bold text-neutral-900">
+              <p className="mt-1 text-sm font-bold tabular-nums text-neutral-900">
                 {nextSessionDetail.date} · {nextSessionDetail.time}
               </p>
-              <p className="mt-0.5 text-neutral-700">
+              <p className="mt-0.5 font-medium text-neutral-800">
                 {nextSessionDetail.instructor} · Cabang {nextSessionDetail.branch}
               </p>
+              <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-neutral-700">
+                <span>{nextSessionDetail.address}</span>
+                {nextSessionDetail.mapsLink ? (
+                  <a
+                    href={nextSessionDetail.mapsLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-primary-dark underline underline-offset-2 hover:text-primary"
+                  >
+                    Rute Maps ↗
+                  </a>
+                ) : null}
+              </div>
             </div>
           ) : null}
 
@@ -522,7 +557,7 @@ function KartuActionSidebar({
               href="/app/jadwal"
               className={buttonClasses({
                 variant: "outline",
-                size: "sm",
+                size: "md",
                 fullWidth: true,
                 className: "border-primary text-primary-dark",
               })}
@@ -558,6 +593,8 @@ function buildNextSessionDetail(siswaId: string) {
     time: `${nextSession.startTime}–${nextSession.endTime}\u00A0WIB`,
     instructor: instructor.fullName,
     branch: branch.name,
+    address: branch.address,
+    mapsLink: branch.mapsLink,
   };
 }
 

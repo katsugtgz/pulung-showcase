@@ -35,7 +35,7 @@ export function DemoAuthCardFrame({
           />
           {eyebrow}
         </p>
-        <span className="whitespace-nowrap rounded-md border border-primary/25 bg-primary/10 px-2.5 py-1 font-display text-xs font-bold uppercase tracking-wider text-primary-dark">
+        <span className="whitespace-nowrap rounded-md border border-primary/25 bg-primary/10 px-2.5 py-1 font-display text-xs font-bold uppercase tracking-wider text-primary-dark lg:hidden">
           Mode Pratinjau
         </span>
       </div>
@@ -128,27 +128,33 @@ export function AuthShell({
               surface="primary"
               contextLabel={mode === "sign-in" ? "Masuk" : "Daftar"}
             />
-            <Link
-              href="/"
-              className={`inline-flex min-h-11 sm:min-h-10 items-center gap-2 whitespace-nowrap rounded-lg border border-white bg-primary-dark/45 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-primary-dark ${FOCUS_RING.primary}`}
-            >
-              <svg
-                className="h-3.5 w-3.5 flex-shrink-0"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                viewBox="0 0 24 24"
-                aria-hidden="true"
+            <div className="flex items-center gap-2.5">
+              <span className="hidden min-h-10 items-center gap-2 rounded-lg bg-[#144B80] px-3.5 py-2 text-xs font-semibold text-white lg:inline-flex">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-300" />
+                <span>Mode Pratinjau</span>
+              </span>
+              <Link
+                href="/"
+                className={`inline-flex min-h-11 sm:min-h-10 items-center gap-2 whitespace-nowrap rounded-lg border border-white bg-primary-dark/45 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-primary-dark ${FOCUS_RING.primary}`}
               >
-                <circle cx={12} cy={12} r={9} />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18"
-                />
-              </svg>
-              <span>Situs Publik</span>
-            </Link>
+                <svg
+                  className="h-3.5 w-3.5 flex-shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <circle cx={12} cy={12} r={9} />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 010 18M12 3a14.5 14.5 0 000 18"
+                  />
+                </svg>
+                <span>Situs Publik</span>
+              </Link>
+            </div>
           </div>
         </header>
 
@@ -157,11 +163,11 @@ export function AuthShell({
           tabIndex={-1}
           className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-4 outline-none sm:px-6 lg:px-8 lg:py-7"
         >
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.06fr_0.94fr] lg:items-center lg:gap-8">
-            {/* Desktop Left Column: Pulung Blue Transit-Map Showcase */}
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.06fr_0.94fr] lg:items-stretch lg:gap-8">
+            {/* Desktop Left Column: Pulung Blue Transit-Map Showcase (bottom-locked with right card) */}
             <aside
               aria-label="Informasi jaringan cabang Pulung"
-              className="t-enter relative hidden flex-col gap-4 overflow-hidden rounded-2xl border border-primary-dark bg-primary p-5 text-white shadow-sm transit-grid-primary lg:flex xl:p-6"
+              className="t-enter relative hidden h-full flex-col gap-4 overflow-hidden rounded-2xl border border-primary-dark bg-primary p-5 text-white shadow-sm transit-grid-primary lg:flex xl:p-6"
             >
               <div>
                 <p className="inline-flex items-center gap-2.5 font-display text-xs font-semibold uppercase tracking-[0.16em] text-white">
@@ -196,7 +202,7 @@ export function AuthShell({
                 />
               </div>
 
-              <ul className="flex flex-col gap-1.5 border-t border-white/25 pt-3.5">
+              <ul className="mt-auto flex flex-col gap-1.5 border-t border-white/25 pt-3.5">
                 {copy.highlights.map((item) => (
                   <li
                     key={item}
@@ -209,26 +215,29 @@ export function AuthShell({
               </ul>
             </aside>
 
-            {/* Right Column: Natural content-hugging auth card (zero hollow stretched voids) */}
+            {/* Right Column: Unified card frame stretched to exact desktop bottom baseline */}
             <div className="t-enter-delay-1 flex flex-col">
-              <div className="mx-auto flex w-full max-w-md flex-col gap-3 lg:max-w-none">
-                {children}
+              <div className="mx-auto flex h-full w-full max-w-md flex-col gap-3 lg:max-w-none">
+                <div className="flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-lg shadow-neutral-900/8 [&>div:first-child]:flex-1 [&>div:first-child]:rounded-none [&>div:first-child]:border-0 [&>div:first-child]:shadow-none">
+                  {children}
 
-                <div className="rounded-xl border border-neutral-200 bg-white px-4 py-1 text-center shadow-2xs">
-                  <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-sm text-neutral-700">
-                    <span>{alternatePrompt}</span>
-                    <Link
-                      href={alternateHref}
-                      className={`inline-flex min-h-11 items-center rounded-lg px-2.5 font-semibold text-primary-dark underline underline-offset-4 hover:bg-primary/5 hover:text-primary ${FOCUS_RING.light}`}
-                    >
-                      {alternateLabel}
-                    </Link>
-                  </p>
+                  <div className="border-t border-neutral-200 bg-neutral-50/90 px-5 py-2.5 text-center sm:px-7">
+                    <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-neutral-700">
+                      <span>{alternatePrompt}</span>
+                      <Link
+                        href={alternateHref}
+                        className={`inline-flex min-h-11 items-center rounded-lg border border-primary/75 bg-white px-3.5 text-sm font-bold text-primary-dark transition hover:bg-primary hover:text-white ${FOCUS_RING.light}`}
+                      >
+                        {alternateLabel}
+                      </Link>
+                    </p>
+                  </div>
                 </div>
 
-                {/* Compact mobile trust strip */}
-                <p className="text-center text-xs font-semibold text-neutral-700 lg:hidden">
-                  Terdaftar KORLANTAS POLRI &amp; Dishub · 5 Cabang Surabaya · Sejak 2000
+                {/* Compact mobile trust strip without orphan middot or city truncation */}
+                <p className="text-center text-xs font-semibold leading-relaxed text-neutral-700 lg:hidden">
+                  <span className="block">Terdaftar KORLANTAS POLRI &amp; Dishub Surabaya</span>
+                  <span className="block">5 Cabang Surabaya · Sejak 2000</span>
                 </p>
               </div>
             </div>

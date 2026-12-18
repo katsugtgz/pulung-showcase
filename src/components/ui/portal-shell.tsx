@@ -14,7 +14,7 @@ export interface PortalShellProps {
   /** Optional global workspace switcher links for desktop top chrome on sidebar layouts. */
   workspaceItems?: readonly PortalNavItem[];
   /** Optional signed-in identity or mode badge rendered on desktop top bar (lg+). */
-  identityBadge?: string;
+  identityBadge?: ReactNode;
   /** "sidebar" enables AstryX frame-first left rail on desktop (lg+) & bottom tab bar on mobile. */
   layout?: "top" | "sidebar";
   hideUserMenuOnDashboard?: boolean;

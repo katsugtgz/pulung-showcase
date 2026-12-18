@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export interface PortalHeroBandProps {
-  eyebrow: string;
+  eyebrow: ReactNode;
   /** Optional right-aligned chip on the eyebrow row (e.g., mobile preview badge). */
   eyebrowRight?: ReactNode;
   title: string;
@@ -82,7 +82,7 @@ export function PortalHeroBand({
 
         {aside ? (
           <div
-            className={`flex-shrink-0 rounded-xl border border-white/30 bg-primary-dark/80 px-3.5 py-2.5 shadow-xs sm:px-4 sm:py-3 ${
+            className={`flex-shrink-0 rounded-xl border border-white/25 bg-[#144B80] px-3.5 py-2.5 shadow-xs sm:px-4 sm:py-3 ${
               hideAsideOnMobile ? "hidden sm:block" : ""
             }`}
           >

@@ -105,7 +105,7 @@ export default function PembayaranActionButtons({
           </div>
         </div>
       ) : (
-        <div className="flex items-center justify-between gap-3 sm:justify-end sm:gap-2.5">
+        <div className="flex items-center justify-between gap-3">
           <button
             ref={rejectBtnRef}
             type="button"

@@ -58,10 +58,10 @@ export function TransitRouteStepper({
 
   return (
     <div className="relative">
-      {/* Continuous transit rail anchored precisely between first & last station centers (>=3:1 WCAG 1.4.11) */}
+      {/* Continuous transit rail anchored precisely between first & last station centers (>=4.5:1 WCAG 1.4.11) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-[14px] h-1 rounded-full bg-neutral-400/80"
+        className="pointer-events-none absolute top-[14px] h-1 rounded-full bg-neutral-500"
         style={{ left: `${insetPercent}%`, right: `${insetPercent}%` }}
       >
         <div
@@ -110,11 +110,11 @@ export function TransitRouteStepper({
                     <StepCheckGlyph />
                   </span>
                 ) : current ? (
-                  <span className="relative flex h-7 w-7 items-center justify-center rounded-full border-[3px] border-primary bg-white font-display text-xs font-bold text-primary-dark shadow-sm ring-2 ring-primary/20">
+                  <span className="relative flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-primary font-display text-xs font-bold text-white shadow-sm ring-2 ring-primary">
                     {idx + 1}
                   </span>
                 ) : (
-                  <span className="relative flex h-7 w-7 items-center justify-center rounded-full border-2 border-neutral-500 bg-white font-display text-xs font-bold text-neutral-700">
+                  <span className="relative flex h-7 w-7 items-center justify-center rounded-full border-2 border-neutral-600 bg-white font-display text-xs font-bold text-neutral-800">
                     {idx + 1}
                   </span>
                 )}

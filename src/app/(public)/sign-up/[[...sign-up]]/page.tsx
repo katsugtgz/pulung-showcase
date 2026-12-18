@@ -26,11 +26,12 @@ export default function SignUpPage() {
   const packageOptions = packages.map((pkg) => {
     const shortName = pkg.name.split(" (")[0];
     const priceFormatted = formatIDR(pkg.priceIdr);
+    const theoryHours = Math.max(0, pkg.durationHours - pkg.sessionCount);
     return {
       id: pkg.id,
       label: `${shortName} · ${priceFormatted}`,
       priceFormatted,
-      summary: `${shortName} · ${pkg.sessionCount} sesi (${pkg.durationHours} jam termasuk teori)`,
+      summary: `${shortName} · ${pkg.sessionCount} sesi praktik + ${theoryHours} jam teori (${pkg.durationHours} jam total)`,
     };
   });
 

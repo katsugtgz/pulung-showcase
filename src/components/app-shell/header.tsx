@@ -22,7 +22,15 @@ export function AppHeader() {
       contextLabel="Siswa"
       navLabel="Navigasi utama siswa"
       items={STUDENT_NAV_ITEMS}
-      identityBadge="Rizki Pratama · PLG-2026-001 · Pratinjau"
+      identityBadge={
+        <>
+          <span>Rizki Pratama</span>
+          <span aria-hidden="true">·</span>
+          <span className="font-mono">PLG-2026-001</span>
+          <span aria-hidden="true">·</span>
+          <span>Pratinjau</span>
+        </>
+      }
       hideDesktopUserMenu
       maxWidthClass="max-w-[1440px]"
       showDesktopNav={false}

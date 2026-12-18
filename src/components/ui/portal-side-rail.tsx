@@ -107,7 +107,7 @@ function RailGlyph({ icon }: { icon?: RailIconName }) {
 }
 
 const RAIL_BADGE_TONE = {
-  warning: "border-amber-700 bg-amber-700 text-white",
+  warning: "border-accent bg-accent text-white",
   primary: "border-primary/25 bg-primary/10 text-primary-dark",
   neutral: "border-neutral-300 bg-neutral-100 text-neutral-800",
 } as const;
@@ -347,21 +347,19 @@ export function PortalBottomNav({
                 }`}
               >
                 <span
-                  className={`flex h-7 w-12 items-center justify-center rounded-full transition ${
+                  className={`relative flex h-7 w-12 items-center justify-center rounded-full transition ${
                     active ? "bg-primary text-white shadow-xs" : ""
                   }`}
                 >
-                  <span className="relative inline-flex items-center justify-center">
-                    <RailGlyph icon={item.icon} />
-                    {hasWarningBadge ? (
-                      <span
-                        aria-hidden="true"
-                        className="absolute -right-2.5 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-amber-700 px-1 text-[10px] font-bold leading-none text-white"
-                      >
-                        {item.badge}
-                      </span>
-                    ) : null}
-                  </span>
+                  <RailGlyph icon={item.icon} />
+                  {hasWarningBadge ? (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white"
+                    >
+                      {item.badge}
+                    </span>
+                  ) : null}
                 </span>
                 <span className="whitespace-nowrap text-[11px] leading-none">
                   {item.mobileLabel ?? item.label}

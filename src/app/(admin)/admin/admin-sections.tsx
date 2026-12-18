@@ -1,7 +1,13 @@
 import Link from "next/link";
-import type { EnrollmentStatus, Pembayaran, Siswa } from "@/lib/domain";
+import {
+  getInstrukturById,
+  type EnrollmentStatus,
+  type Pembayaran,
+  type Sesi,
+  type Siswa,
+} from "@/lib/domain";
 import { getBranchById, getPackageById } from "@/lib/catalog-data";
-import { formatDate, formatIDR } from "@/lib/format";
+import { formatDate, formatDateWithDay, formatIDR } from "@/lib/format";
 import { EmptyState, StatusBadge } from "@/components/ui";
 import { ForwardArrowIcon } from "@/components/landing/icons";
 import {
@@ -47,7 +53,7 @@ export function AdminPendingQueue({
       className={cardClasses("default", "flex flex-col overflow-hidden shadow-xs")}
     >
       {pendingPayments.length > 0 ? (
-        <div className="h-1 bg-amber-500" aria-hidden="true" />
+        <div className="h-1.5 w-full bg-amber-500" aria-hidden="true" />
       ) : null}
       <div className="flex items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50/80 px-5 py-3.5">
         <h2
@@ -128,7 +134,7 @@ export function AdminPendingQueue({
                               <span className="inline-flex items-center gap-1">
                                 <span
                                   aria-hidden="true"
-                                  className={`inline-flex items-center rounded px-1.5 py-0.5 font-display text-[10px] font-bold uppercase leading-none tracking-wide text-white ${
+                                  className={`inline-flex items-center rounded px-2 py-0.5 font-sans text-[11px] font-bold uppercase leading-none text-white ${
                                     isCorridorB ? "bg-accent" : "bg-primary"
                                   }`}
                                 >
@@ -177,8 +183,24 @@ export function AdminPendingQueue({
                     branchName={branch?.name}
                   />
                   {branch && uncoveredBranchIds?.has(branch.id) ? (
-                    <p className="mt-2 rounded-lg border border-amber-400/80 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-950">
-                      Cabang {branch.name} belum ada instruktur tetap — jadwalkan di cabang terdekat {isCorridorB ? "Koridor B" : "Koridor A"}.
+                    <p className="mt-2.5 flex items-start gap-2 rounded-lg border border-amber-500/80 bg-amber-50 px-3 py-2 text-[11px] font-semibold leading-snug text-amber-950">
+                      <svg
+                        className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-amber-900"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2.2}
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+                        />
+                      </svg>
+                      <span>
+                        Cabang {branch.name} belum ada instruktur tetap — jadwalkan di cabang {isCorridorB ? "Koridor B" : "Koridor A"}.
+                      </span>
                     </p>
                   ) : null}
                 </div>
@@ -278,7 +300,7 @@ export function AdminPaymentHistory({
                           <span className="inline-flex items-center gap-1">
                             <span
                               aria-hidden="true"
-                              className={`inline-flex items-center rounded px-1.5 py-0.5 font-display text-[10px] font-bold uppercase leading-none tracking-wide text-white ${
+                              className={`inline-flex items-center rounded px-2 py-0.5 font-sans text-[11px] font-bold uppercase leading-none text-white ${
                                 branch.clusterId !== "cluster_a_merr_selatan"
                                   ? "bg-accent"
                                   : "bg-primary"
@@ -373,16 +395,16 @@ export function AdminRecentStudents({
         </Link>
       </div>
 
-      {/* Consistent student metadata rows wrapped naturally to content height */}
+      {/* Consistent student metadata rows; capped to top 3 on mobile to eliminate duplicate scroll fatigue */}
       <ul className="divide-y divide-neutral-200">
-        {recentSiswa.map((siswa) => {
+        {recentSiswa.map((siswa, idx) => {
           const pkg = getPackageById(siswa.packageId);
           const branch = getBranchById(siswa.branchId);
           const effectiveStatus =
             effectiveStatusById.get(siswa.id) ?? siswa.enrollmentStatus;
           const statusUi = getEnrollmentStatusUI(effectiveStatus);
           return (
-            <li key={siswa.id}>
+            <li key={siswa.id} className={idx >= 3 ? "hidden lg:block" : undefined}>
               <Link
                 href={`/admin/siswa/${siswa.id}`}
                 className={`t-row-interactive group flex w-full items-start gap-3 px-4 py-3 transition hover:bg-primary/[0.04] sm:items-center sm:px-5 ${FOCUS_RING.light}`}
@@ -405,7 +427,7 @@ export function AdminRecentStudents({
                     <p className="mt-0.5 flex items-center gap-1.5 whitespace-nowrap text-xs text-neutral-600">
                       <span
                         aria-hidden="true"
-                        className={`inline-flex flex-shrink-0 items-center rounded px-1.5 py-0.5 font-display text-[10px] font-bold uppercase leading-none tracking-wide text-white ${
+                        className={`inline-flex flex-shrink-0 items-center rounded px-2 py-0.5 font-sans text-[11px] font-bold uppercase leading-none text-white ${
                           branch.clusterId !== "cluster_a_merr_selatan"
                             ? "bg-accent"
                             : "bg-primary"
@@ -437,6 +459,87 @@ export function AdminRecentStudents({
                   </div>
                 </div>
               </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+export function AdminUpcomingSessions({
+  sessions,
+  allSiswa,
+}: {
+  sessions: readonly Sesi[];
+  allSiswa: readonly Siswa[];
+}) {
+  if (sessions.length === 0) return null;
+
+  return (
+    <section
+      aria-labelledby="upcoming-sessions-heading"
+      className={cardClasses("default", "flex flex-col overflow-hidden")}
+    >
+      <div className="flex items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50/70 px-5 py-2.5">
+        <h2
+          id="upcoming-sessions-heading"
+          className="font-display text-lg font-bold uppercase tracking-[0.02em] text-neutral-900"
+        >
+          Jadwal Latihan Mendatang
+        </h2>
+        <Link
+          href="/admin/jadwal-siswa"
+          className={`inline-flex min-h-11 sm:min-h-9 sm:-mr-2 items-center gap-1 rounded-lg max-sm:border max-sm:border-primary max-sm:bg-white px-3 text-[13px] font-bold text-primary-dark transition hover:bg-primary/10 hover:text-primary sm:px-2.5 ${FOCUS_RING.light}`}
+        >
+          <span>Kelola</span>
+          <ForwardArrowIcon className="h-3.5 w-3.5" />
+        </Link>
+      </div>
+
+      <ul className="divide-y divide-neutral-200">
+        {sessions.map((sesi) => {
+          const siswa = sesi.siswaId
+            ? allSiswa.find((s) => s.id === sesi.siswaId)
+            : undefined;
+          const instruktur = getInstrukturById(sesi.instrukturId);
+          const branch = getBranchById(sesi.branchId);
+          const isCorridorB = branch.clusterId !== "cluster_a_merr_selatan";
+          return (
+            <li
+              key={sesi.id}
+              className="flex items-start justify-between gap-3 px-4 py-3 sm:px-5"
+            >
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-neutral-900">
+                  {siswa ? siswa.fullName : "Slot Terbuka"}
+                </p>
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs font-semibold tabular-nums text-primary-dark">
+                  <span>{formatDateWithDay(sesi.date)}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="whitespace-nowrap">
+                    {sesi.startTime}–{sesi.endTime}&nbsp;WIB
+                  </span>
+                </p>
+                <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-neutral-700">
+                  <span>{instruktur.fullName}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1">
+                    <span
+                      aria-hidden="true"
+                      className={`inline-flex items-center rounded px-2 py-0.5 font-sans text-[11px] font-bold uppercase leading-none text-white ${
+                        isCorridorB ? "bg-accent" : "bg-primary"
+                      }`}
+                    >
+                      {isCorridorB ? "Kor. B" : "Kor. A"}
+                    </span>
+                    <span>{branch.name}</span>
+                  </span>
+                </p>
+              </div>
+              <StatusBadge tone="primary" dot className="flex-shrink-0">
+                Terjadwal
+              </StatusBadge>
             </li>
           );
         })}

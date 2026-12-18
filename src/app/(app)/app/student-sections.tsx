@@ -58,7 +58,7 @@ export function StudentScheduleSection({
         "flex h-full flex-col overflow-hidden",
       )}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50/70 px-5 py-2.5">
+      <div className="flex items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50/70 px-4 py-2 sm:px-5 sm:py-2.5">
         <h2
           id="schedule-heading"
           className="font-display text-lg font-bold uppercase tracking-[0.02em] text-neutral-900"
@@ -67,7 +67,7 @@ export function StudentScheduleSection({
         </h2>
         <Link
           href="/app/jadwal"
-          className={`inline-flex min-h-11 sm:min-h-10 items-center gap-1 rounded-lg max-sm:border max-sm:border-primary max-sm:bg-white px-2.5 text-[13px] font-bold text-primary-dark transition hover:bg-primary/10 hover:text-primary sm:-mr-2 sm:px-2 ${FOCUS_RING.light}`}
+          className={`inline-flex min-h-11 sm:min-h-9 items-center gap-1 rounded-lg border border-primary/75 bg-white px-3 text-xs font-bold text-primary-dark transition hover:bg-primary hover:text-white ${FOCUS_RING.light}`}
         >
           <span>Lihat semua</span>
           <ForwardArrowIcon className="h-3.5 w-3.5" />
@@ -106,50 +106,71 @@ export function StudentScheduleSection({
             return (
               <li
                 key={sesi.id}
-                className="flex flex-1 flex-col justify-between p-4 sm:p-5"
+                className="flex flex-1 flex-col justify-between p-3.5 sm:p-5"
               >
-                <div className="flex items-start gap-3.5">
-                  {/* Transit ticket date stamp */}
-                  <div
-                    aria-hidden="true"
-                    className="flex h-14 w-13 flex-shrink-0 flex-col items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary-dark"
-                  >
-                    <span className="font-display text-2xl font-bold leading-none tabular-nums">
-                      {shortDate.day}
-                    </span>
-                    <span className="mt-0.5 font-display text-xs font-bold uppercase tracking-wider">
-                      {shortDate.month}
-                    </span>
+                <div>
+                  <div className="flex items-start gap-3">
+                    {/* Transit ticket date stamp */}
+                    <div
+                      aria-hidden="true"
+                      className="flex h-13 w-12 flex-shrink-0 flex-col items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary-dark sm:h-14 sm:w-13"
+                    >
+                      <span className="font-display text-xl font-bold leading-none tabular-nums sm:text-2xl">
+                        {shortDate.day}
+                      </span>
+                      <span className="mt-0.5 font-display text-[11px] font-bold uppercase tracking-wider sm:text-xs">
+                        {shortDate.month}
+                      </span>
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                        <p className="text-sm font-bold text-neutral-900 sm:text-base">
+                          {formatDateWithDay(sesi.date)}
+                        </p>
+                        <StatusBadge
+                          tone={sesiUi.tone}
+                          dot
+                          className="flex-shrink-0"
+                        >
+                          {sesiUi.label}
+                        </StatusBadge>
+                      </div>
+                      <p className="mt-1 font-sans text-base font-bold leading-tight tabular-nums text-primary-dark">
+                        {sesi.startTime}–{sesi.endTime} WIB
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-                      <p className="text-sm font-bold text-neutral-900 sm:text-base">
-                        {formatDateWithDay(sesi.date)}
+                  <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 sm:mt-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="flex flex-col gap-0.5 text-[13px] font-medium text-neutral-800 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-1.5">
+                        <span>{instruktur.fullName}</span>
+                        <span aria-hidden="true" className="hidden sm:inline">
+                          ·
+                        </span>
+                        <span className="whitespace-nowrap">
+                          Cabang {sesiBranch.name}
+                        </span>
                       </p>
-                      <StatusBadge tone={sesiUi.tone} dot className="flex-shrink-0">
-                        {sesiUi.label}
-                      </StatusBadge>
+                      <p className="mt-0.5 text-xs text-neutral-700">
+                        {sesiBranch.address}
+                      </p>
                     </div>
-                    <p className="mt-0.5 font-display text-lg font-bold leading-tight tabular-nums text-primary-dark">
-                      {sesi.startTime}–{sesi.endTime} WIB
-                    </p>
-                    <p className="mt-1.5 flex flex-col gap-0.5 text-[13px] text-neutral-700 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-1.5">
-                      <span>{instruktur.fullName}</span>
-                      <span aria-hidden="true" className="hidden sm:inline">
-                        ·
-                      </span>
-                      <span className="whitespace-nowrap">
-                        Cabang {sesiBranch.name}
-                      </span>
-                    </p>
-                    <p className="mt-0.5 text-xs text-neutral-600">
-                      {sesiBranch.address}
-                    </p>
+                    {sesiBranch.mapsLink ? (
+                      <a
+                        href={sesiBranch.mapsLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`inline-flex min-h-11 sm:min-h-8 flex-shrink-0 items-center gap-1 rounded-lg border border-primary/75 bg-white px-3 text-xs font-bold text-primary-dark transition hover:bg-primary hover:text-white ${FOCUS_RING.light}`}
+                      >
+                        <span>Rute Maps ↗</span>
+                      </a>
+                    ) : null}
                   </div>
                 </div>
 
-                <div className="mt-3 border-t border-neutral-200 pt-3 sm:mt-4 sm:pt-3.5">
+                <div className="mt-2.5 border-t border-neutral-200 pt-2.5 sm:mt-4 sm:pt-3.5">
                   <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
                     <span className="font-semibold text-neutral-700">
                       Terpakai (selesai &amp; terjadwal)
@@ -220,7 +241,7 @@ export function StudentPaymentSection({
         "flex h-full flex-col overflow-hidden",
       )}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50/70 px-5 py-2.5">
+      <div className="flex items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50/70 px-4 py-2 sm:px-5 sm:py-2.5">
         <h2
           id="payment-heading"
           className="font-display text-lg font-bold uppercase tracking-[0.02em] text-neutral-900"
@@ -229,7 +250,7 @@ export function StudentPaymentSection({
         </h2>
         <Link
           href="/app/invoice"
-          className={`inline-flex min-h-11 sm:min-h-10 items-center gap-1 rounded-lg max-sm:border max-sm:border-primary max-sm:bg-white px-2.5 text-[13px] font-bold text-primary-dark transition hover:bg-primary/10 hover:text-primary sm:-mr-2 sm:px-2 ${FOCUS_RING.light}`}
+          className={`inline-flex min-h-11 sm:min-h-9 items-center gap-1 rounded-lg border border-primary/75 bg-white px-3 text-xs font-bold text-primary-dark transition hover:bg-primary hover:text-white ${FOCUS_RING.light}`}
         >
           <span>Lihat invoice</span>
           <ForwardArrowIcon className="h-3.5 w-3.5" />
@@ -237,7 +258,7 @@ export function StudentPaymentSection({
       </div>
 
       <div className="flex flex-1 flex-col justify-between">
-        <div className="p-4 sm:p-5">
+        <div className="p-3.5 sm:p-5">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-wider text-neutral-600">
@@ -252,18 +273,23 @@ export function StudentPaymentSection({
               </p>
             </div>
             <div className="flex-shrink-0 text-right">
-              <p className="text-xs font-semibold uppercase tracking-wider text-neutral-600">
+              <p className="text-xs font-semibold uppercase tracking-wider text-neutral-700">
                 Nominal
               </p>
-              <span className="mt-1 block font-display text-2xl font-bold leading-none tabular-nums text-neutral-900 sm:text-3xl">
+              <span className="mt-1 block font-sans text-xl font-extrabold leading-none tracking-tight tabular-nums text-neutral-900 sm:text-2xl">
                 {formatIDR(latestPayment.amountIdr)}
               </span>
+              <div className="mt-1.5 sm:hidden">
+                <StatusBadge tone={payUi.tone} dot>
+                  {payUi.label}
+                </StatusBadge>
+              </div>
             </div>
           </div>
 
           {invNum ? (
-            <div className="mt-3.5 flex items-center justify-between gap-2 rounded-lg border border-neutral-200 bg-neutral-50/80 px-3.5 py-2 text-xs">
-              <span className="font-semibold text-neutral-600">
+            <div className="mt-3.5 flex items-center justify-between gap-2 rounded-lg bg-neutral-100/80 px-3.5 py-2 text-xs">
+              <span className="font-semibold text-neutral-700">
                 No. Invoice Resmi
               </span>
               <span className="font-mono font-bold text-neutral-900">
@@ -301,14 +327,14 @@ export function StudentPaymentSection({
 const QUICK_ACTIONS = [
   {
     href: "/app/kartu",
-    title: "Unduh Kartu Siswa",
-    desc: "Kartu resmi saat sesi latihan",
+    title: "Kartu Siswa Digital",
+    desc: "Tunjukkan kartu saat check-in",
     icon: "card",
   },
   {
     href: "/app/invoice",
     title: "Invoice & Bukti Bayar",
-    desc: "Unduh bukti pembayaran PDF",
+    desc: "Unduh invoice & bukti lunas",
     icon: "invoice",
   },
   {
@@ -342,17 +368,12 @@ export function StudentQuickActions() {
   return (
     <section aria-labelledby="aksi-cepat-heading" className="t-enter-delay-2">
       <div className="mb-3 flex items-baseline justify-between gap-2">
-        <div>
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-primary-dark">
-            Layanan Siswa
-          </p>
-          <h2
-            id="aksi-cepat-heading"
-            className="mt-0.5 font-display text-lg font-bold uppercase tracking-[0.02em] text-neutral-900"
-          >
-            Aksi Cepat
-          </h2>
-        </div>
+        <h2
+          id="aksi-cepat-heading"
+          className="font-display text-sm font-bold uppercase tracking-[0.14em] text-neutral-700"
+        >
+          Aksi Cepat
+        </h2>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {QUICK_ACTIONS.map((item) => (
@@ -361,12 +382,12 @@ export function StudentQuickActions() {
             href={item.href}
             className={`${cardClasses(
               "interactive",
-              "group flex min-h-20 items-center gap-3.5 p-4 sm:p-5",
+              "group flex min-h-20 items-start gap-3.5 p-4 sm:p-5",
             )} ${FOCUS_RING.light}`}
           >
             <span
               aria-hidden="true"
-              className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary-dark transition group-hover:bg-primary group-hover:text-white"
+              className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-dark transition group-hover:bg-primary group-hover:text-white"
             >
               {item.icon === "card" ? (
                 <CardIcon className="h-5 w-5" />
@@ -380,11 +401,11 @@ export function StudentQuickActions() {
               <p className="text-sm font-bold text-neutral-900 group-hover:text-primary-dark">
                 {item.title}
               </p>
-              <p className="mt-1 text-[13px] leading-snug text-neutral-600">
+              <p className="mt-1 text-[13px] leading-snug text-neutral-700">
                 {item.desc}
               </p>
             </div>
-            <ForwardArrowIcon className="h-4 w-4 flex-shrink-0 text-primary-dark transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none" />
+            <ForwardArrowIcon className="mt-1 h-4 w-4 flex-shrink-0 text-primary-dark transition-transform group-hover:translate-x-0.5 motion-reduce:transform-none" />
           </Link>
         ))}
       </div>

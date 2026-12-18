@@ -45,8 +45,8 @@ const STEPS: readonly Step[] = [
   {
     number: 1,
     stationCode: "Bayar",
-    title: "Pilih paket & bayar via QRIS",
-    desc: "Bandingkan Paket Manual, Matic, atau Kombinasi di Katalog Paket, lalu daftar dan kirim konfirmasi pembayaran QRIS di cabang pilihanmu.",
+    title: "Pilih paket & bayar via QRIS / Transfer",
+    desc: "Bandingkan Paket Manual, Matic, atau Kombinasi di Katalog Paket, lalu daftar dan kirim konfirmasi pembayaran QRIS atau transfer di cabang pilihanmu.",
     links: [
       { href: "/catalog", label: "Ke Katalog Paket" },
       { href: "/sign-up", label: "Daftar Peserta Baru" },
@@ -56,7 +56,7 @@ const STEPS: readonly Step[] = [
     number: 2,
     stationCode: "Cek Admin",
     title: "Verifikasi pembayaran oleh admin",
-    desc: "Admin cabang memeriksa konfirmasi pembayaran QRIS di jam operasional Senin–Sabtu (08:00–17:00 WIB).",
+    desc: "Admin cabang memeriksa konfirmasi pembayaran QRIS / Transfer di jam operasional Senin–Sabtu (08:00–17:00 WIB).",
     links: [{ href: "/app/invoice", label: "Pantau Status Invoice" }],
   },
   {
@@ -167,7 +167,7 @@ export default function CaraPakaiPage() {
       <PageHeader
         eyebrow="Panduan Siswa"
         title="Panduan Kursus"
-        description="5 tahap pendaftaran — dari Bayar, Cek Admin, Aktif, Jadwal hingga Selesai."
+        description="5 tahap kursus — dari Bayar, Cek Admin, Aktif, Jadwal hingga Selesai."
       />
 
       {/* Continuous vertical transit rail isolated in left gutter so every segment stays uniform */}
@@ -185,23 +185,23 @@ export default function CaraPakaiPage() {
                 aria-current={isCurrent ? "step" : undefined}
                 className={`relative flex gap-4 ${isLast ? "" : "pb-5"}`}
               >
-                {/* Uniform solid transit rail spanning cleanly from node center to next node */}
+                {/* Uniform solid transit rail centered strictly at left-[18px] */}
                 {!isLast ? (
                   <span
                     aria-hidden="true"
-                    className={`pointer-events-none absolute -bottom-1 left-[18px] top-11 w-1 rounded-full ${
-                      connectorDone ? "bg-primary" : "bg-neutral-300"
+                    className={`pointer-events-none absolute -bottom-2 left-[18px] top-12 w-1 rounded-full ${
+                      connectorDone ? "bg-primary" : "bg-neutral-400/75"
                     }`}
                   />
                 ) : null}
 
                 <span
                   aria-hidden="true"
-                  className={`relative z-10 mt-1 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border-[3px] font-display text-sm font-bold shadow-xs ${
+                  className={`relative z-10 mt-2.5 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border-[3px] font-display text-sm font-bold shadow-xs ${
                     isDone
                       ? "border-primary bg-primary text-white"
                       : isCurrent
-                        ? "border-primary bg-white text-primary-dark ring-4 ring-primary/15"
+                        ? "border-white bg-primary text-white ring-2 ring-primary"
                         : "border-neutral-500 bg-white text-neutral-700"
                   }`}
                 >
@@ -224,11 +224,12 @@ export default function CaraPakaiPage() {
                   )}
                 </span>
 
+                {/* Uniform 1px border & padding across ALL 5 steps locks Steps 1–5 titles onto ONE vertical scanline */}
                 <div
-                  className={`min-w-0 flex-1 ${
+                  className={`min-w-0 flex-1 rounded-xl border px-4 py-3 ${
                     isCurrent
-                      ? "rounded-xl border border-primary/35 bg-primary/[0.04] p-4"
-                      : "pt-1"
+                      ? "border-primary/35 bg-primary/[0.04]"
+                      : "border-transparent"
                   }`}
                 >
                   <div className="flex flex-wrap items-center gap-2">
@@ -250,8 +251,8 @@ export default function CaraPakaiPage() {
                     ) : null}
                   </div>
                   <p
-                    className={`mt-1.5 text-sm leading-relaxed text-pretty ${
-                      isDone ? "text-neutral-600" : "text-neutral-700"
+                    className={`mt-1.5 max-w-2xl text-sm leading-relaxed text-pretty ${
+                      isDone ? "text-neutral-700" : "text-neutral-700"
                     }`}
                   >
                     {step.desc}
@@ -275,7 +276,7 @@ export default function CaraPakaiPage() {
                           <Link
                             key={`${step.number}-${link.href}`}
                             href={link.href}
-                            className={`inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-md text-[13px] font-bold uppercase tracking-wide text-primary-dark hover:text-primary hover:underline ${FOCUS_RING.light}`}
+                            className={`inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 rounded-md text-sm font-semibold text-primary-dark hover:text-primary hover:underline ${FOCUS_RING.light}`}
                           >
                             <span>{link.label}</span>
                             <ForwardArrowIcon className="h-3.5 w-3.5" />
@@ -376,16 +377,10 @@ export default function CaraPakaiPage() {
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-100 pt-3">
-                    <span className="font-mono text-xs font-semibold tabular-nums text-neutral-800">
+                    <span className="font-sans text-xs font-bold tabular-nums text-neutral-800">
                       {cluster.whatsapp}
                     </span>
-                    <span
-                      className={`inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
-                        isMyCorridor
-                          ? "bg-[#075E54] text-white shadow-xs group-hover:bg-[#064a43]"
-                          : "border border-[#075E54] bg-white text-[#075E54] group-hover:bg-[#075E54] group-hover:text-white"
-                      }`}
-                    >
+                    <span className="inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-1.5 rounded-xl bg-[#075E54] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition group-hover:bg-[#064a43]">
                       <WhatsappIcon className="h-4 w-4" />
                       <span>Chat WhatsApp</span>
                     </span>

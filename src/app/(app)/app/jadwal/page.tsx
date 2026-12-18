@@ -51,6 +51,7 @@ function toSesiDisplay(
     instrukturName: instruktur.fullName,
     branchName: branch.name,
     branchAddress: branch.address,
+    branchMapsLink: branch.mapsLink,
     corridorCode,
     dateFormatted: formatDateWithDay(s.date),
     durationMinutes: computeDurationMinutes(s.startTime, s.endTime),
@@ -100,9 +101,9 @@ export default async function JadwalSiswaPage() {
   const packageTransmissionLabel =
     TRANSMISSION_NAME[pkg.transmission] ?? pkg.transmission;
 
-  const packageLabel = `60 mnt praktik · Transmisi ${packageTransmissionLabel}`;
+  const packageLabel = `60 mnt · Transmisi ${packageTransmissionLabel}`;
   const bookable = getBookableSesi().map((s) =>
-    toSesiDisplay(s, `60 mnt · Transmisi ${packageTransmissionLabel}`),
+    toSesiDisplay(s, packageLabel),
   );
   const groups = groupByDate(bookable);
 
@@ -136,7 +137,7 @@ export default async function JadwalSiswaPage() {
       {/* Full-width 3-column telemetry row with balanced supporting density */}
       <div className="t-enter grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatTile
-          label="Kuota Paket"
+          label="Kuota Terpakai"
           value={`${trackedCount} / ${pkg.sessionCount}`}
           accent="primary"
           segments={[
@@ -215,10 +216,10 @@ export default async function JadwalSiswaPage() {
         />
       </div>
 
-      <div className="t-enter-delay-1 grid grid-cols-1 items-start gap-7 lg:grid-cols-[0.88fr_1.12fr]">
-        {/* Active bookings — exact h-8 header top-edge lock with Slot Tersedia */}
+      <div className="t-enter-delay-1 grid grid-cols-1 items-start gap-7 lg:grid-cols-[0.82fr_1.18fr]">
+        {/* Active bookings — exact min-h-11 header lock matching Slot Tersedia + inline filter */}
         <section aria-labelledby="my-booking-heading">
-          <div className="mb-3 flex h-8 items-center gap-2.5">
+          <div className="mb-3 flex sm:min-h-11 items-center gap-2.5">
             <h2
               id="my-booking-heading"
               className="font-display text-lg font-bold uppercase tracking-[0.02em] text-neutral-900"

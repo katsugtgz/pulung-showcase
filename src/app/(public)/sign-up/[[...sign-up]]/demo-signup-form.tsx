@@ -100,7 +100,7 @@ export function DemoSignUpWorkspace({
       <DemoAuthCardFrame
         eyebrow="Pendaftaran Peserta"
         title="Daftar Kursus PULUNG"
-        description="Isi data awal, pilih cabang Surabaya (atau klik langsung di peta) dan paket latihan untuk lanjut ke pembayaran QRIS."
+        description="Isi data awal, pilih cabang & paket, lalu lanjut QRIS — akses Portal Siswa aktif otomatis setelah verifikasi admin."
         footer={
           <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-neutral-700">
             <span>
@@ -122,7 +122,7 @@ export function DemoSignUpWorkspace({
           </div>
         }
       >
-        <div className="mt-4 rounded-xl border border-neutral-200 bg-neutral-50/80 px-3 py-3.5">
+        <div className="mt-4 border-y border-neutral-200 py-3.5">
           <TransitRouteStepper
             steps={SIGNUP_STEPS}
             currentIndex={0}
@@ -145,7 +145,7 @@ export function DemoSignUpWorkspace({
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Contoh: Budi Santoso"
                 autoComplete="name"
-                className={inputClasses()}
+                className={inputClasses("placeholder:font-normal placeholder:text-neutral-500")}
               />
             </div>
 
@@ -162,7 +162,7 @@ export function DemoSignUpWorkspace({
                 onChange={(e) => setWhatsapp(e.target.value)}
                 placeholder="Contoh: 0812-3456-7890"
                 autoComplete="tel"
-                className={inputClasses()}
+                className={inputClasses("placeholder:font-normal placeholder:text-neutral-500")}
               />
             </div>
           </div>
@@ -178,7 +178,7 @@ export function DemoSignUpWorkspace({
                   name="branchId"
                   value={branchId}
                   onChange={(e) => setBranchId(e.target.value)}
-                  className={inputClasses("appearance-none pr-10")}
+                  className={inputClasses("appearance-none pr-10 font-semibold text-neutral-900")}
                 >
                   {branches.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -200,7 +200,7 @@ export function DemoSignUpWorkspace({
                   name="packageId"
                   value={packageId}
                   onChange={(e) => setPackageId(e.target.value)}
-                  className={inputClasses("appearance-none pr-10")}
+                  className={inputClasses("appearance-none pr-10 font-semibold text-neutral-900")}
                 >
                   {packages.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -214,19 +214,19 @@ export function DemoSignUpWorkspace({
           </div>
 
           {activeBranch && activePackage ? (
-            <div className="flex flex-col gap-1.5 rounded-xl border border-primary/25 bg-primary/[0.04] px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+            <div className="flex flex-col gap-1.5 rounded-xl bg-primary/[0.06] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
               <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-wider text-primary-dark">
                   Ringkasan Pilihan
                 </p>
-                <p className="mt-0.5 text-xs font-semibold text-neutral-800">
+                <p className="mt-0.5 text-xs font-semibold text-neutral-900">
                   {activePackage.summary}
                 </p>
                 <p className="mt-0.5 text-xs font-medium text-neutral-700">
                   {activeBranch.label} · {activeBranch.corridorLabel}
                 </p>
               </div>
-              <p className="flex-shrink-0 whitespace-nowrap font-display text-2xl font-bold leading-none tabular-nums text-neutral-900">
+              <p className="flex-shrink-0 whitespace-nowrap font-sans text-xl font-extrabold leading-none tabular-nums text-neutral-900">
                 {activePackage.priceFormatted}
               </p>
             </div>
@@ -244,7 +244,7 @@ export function DemoSignUpWorkspace({
             <span>Lanjut ke Pembayaran QRIS</span>
             <ForwardArrowIcon className="h-4 w-4" />
           </button>
-          <p className="text-center text-xs text-neutral-600">
+          <p className="text-center text-xs font-medium text-neutral-700">
             Simulasi pratinjau — pendaftaran demo tidak menarik dana nyata.
           </p>
         </form>

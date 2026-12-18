@@ -187,14 +187,14 @@ function SiswaDesktopTable({ rows }: { rows: readonly SiswaDirectoryRow[] }) {
                       </div>
                     </div>
                   </th>
-                  <td className="px-4 py-3 font-medium text-neutral-800">
+                  <td className="whitespace-nowrap px-4 py-3 font-medium text-neutral-800">
                     {shortPackageName(siswa.packageName)}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-neutral-700">
                     <span className="inline-flex items-center gap-2 text-[13px] font-medium text-neutral-800">
                       <span
                         aria-hidden="true"
-                        className={`inline-flex flex-shrink-0 items-center rounded px-1.5 py-0.5 font-display text-[10px] font-bold uppercase leading-none tracking-wide text-white ${
+                        className={`inline-flex flex-shrink-0 items-center rounded px-2 py-0.5 font-sans text-[11px] font-bold uppercase leading-none text-white ${
                           CORRIDOR_B_BRANCHES.has(siswa.branchName)
                             ? "bg-accent"
                             : "bg-primary"
@@ -219,7 +219,7 @@ function SiswaDesktopTable({ rows }: { rows: readonly SiswaDirectoryRow[] }) {
                   <td className="whitespace-nowrap px-5 py-3 text-right">
                     <Link
                       href={`/admin/siswa/${siswa.id}`}
-                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-primary bg-white px-3 py-1.5 text-[13px] font-bold text-primary-dark transition hover:bg-primary hover:text-white ${FOCUS_RING.light}`}
+                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-neutral-500 bg-white px-3 py-1.5 text-[13px] font-bold text-primary-dark transition hover:border-primary hover:bg-primary hover:text-white ${FOCUS_RING.light}`}
                     >
                       <span>
                         Detail <span className="sr-only">{siswa.fullName}</span>
@@ -239,11 +239,11 @@ function SiswaDesktopTable({ rows }: { rows: readonly SiswaDirectoryRow[] }) {
         </span>
         <span className="inline-flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden="true" className="inline-flex items-center rounded bg-primary px-1.5 py-0.5 font-display text-[10px] font-bold uppercase leading-none text-white">Kor. A</span>
+            <span aria-hidden="true" className="inline-flex items-center rounded bg-primary px-2 py-0.5 font-sans text-[11px] font-bold uppercase leading-none text-white">Kor. A</span>
             <span>MERR / Selatan</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden="true" className="inline-flex items-center rounded bg-accent px-1.5 py-0.5 font-display text-[10px] font-bold uppercase leading-none text-white">Kor. B</span>
+            <span aria-hidden="true" className="inline-flex items-center rounded bg-accent px-2 py-0.5 font-sans text-[11px] font-bold uppercase leading-none text-white">Kor. B</span>
             <span>Manyar / Pusat</span>
           </span>
         </span>
@@ -277,7 +277,7 @@ function SiswaMobileList({ rows }: { rows: readonly SiswaDirectoryRow[] }) {
                         {siswa.fullName}
                       </p>
                       {siswa.code ? (
-                        <span className="flex-shrink-0 font-mono text-xs text-neutral-600">
+                        <span className="flex-shrink-0 font-mono text-xs font-semibold text-neutral-700">
                           {siswa.code}
                         </span>
                       ) : null}
@@ -288,7 +288,7 @@ function SiswaMobileList({ rows }: { rows: readonly SiswaDirectoryRow[] }) {
                       <span className="inline-flex items-center gap-1 whitespace-nowrap">
                         <span
                           aria-hidden="true"
-                          className={`inline-flex items-center rounded px-1.5 py-0.5 font-display text-[10px] font-bold uppercase leading-none tracking-wide text-white ${
+                          className={`inline-flex items-center rounded px-2 py-0.5 font-sans text-[11px] font-bold uppercase leading-none text-white ${
                             CORRIDOR_B_BRANCHES.has(siswa.branchName)
                               ? "bg-accent"
                               : "bg-primary"
@@ -301,7 +301,7 @@ function SiswaMobileList({ rows }: { rows: readonly SiswaDirectoryRow[] }) {
                         <span>{siswa.branchName}</span>
                       </span>
                     </p>
-                    <p className="mt-0.5 text-xs text-neutral-600">
+                    <p className="mt-0.5 text-xs font-medium text-neutral-700">
                       Terdaftar {siswa.createdAtFormatted}
                     </p>
                   </div>
@@ -384,7 +384,7 @@ export function SiswaDirectory({ rows }: { rows: readonly SiswaDirectoryRow[] })
       <div
         className={cardClasses(
           "default",
-          "flex flex-col gap-2.5 p-3 sm:p-4 lg:flex-row lg:items-center lg:justify-between lg:gap-3",
+          "flex flex-col gap-2.5 p-2.5 sm:p-4 lg:flex-row lg:items-center lg:justify-between lg:gap-3",
         )}
       >
         {/* Full-width mobile search + side-by-side Corridor & Sort selects for complete mobile parity */}
@@ -482,11 +482,11 @@ export function SiswaDirectory({ rows }: { rows: readonly SiswaDirectoryRow[] })
           </div>
         </div>
 
-        {/* 2x2 generous 44px thumb grid on mobile; exact 44px segmented bar on sm+ matching Search & Selects */}
+        {/* Single-row zero-clip 4-chip bar on 390px mobile + exact 44px height parity with search/selects */}
         <div
           role="group"
           aria-label="Filter status pendaftaran"
-          className="grid grid-cols-2 gap-1.5 rounded-xl border border-neutral-500 bg-neutral-100 p-1 sm:flex sm:h-11 sm:items-center sm:gap-1"
+          className="flex items-center justify-between gap-1 sm:justify-start sm:gap-1.5"
         >
           {FILTER_OPTIONS.map((opt) => {
             const active = filter === opt.key;
@@ -500,18 +500,18 @@ export function SiswaDirectory({ rows }: { rows: readonly SiswaDirectoryRow[] })
                 title={opt.title}
                 aria-pressed={active}
                 onClick={() => setFilter(opt.key)}
-                className={`inline-flex min-h-11 sm:min-h-0 sm:h-8 flex-shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs font-semibold transition sm:text-[13px] ${FOCUS_RING.light} ${
+                className={`inline-flex h-11 flex-shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2 text-[11px] font-semibold transition sm:gap-1.5 sm:px-3 sm:text-[13px] ${FOCUS_RING.light} ${
                   active
                     ? "bg-primary text-white shadow-xs"
-                    : "border border-neutral-400 bg-white text-neutral-800 hover:border-neutral-300 hover:bg-white hover:text-primary-dark sm:border-transparent sm:bg-transparent"
+                    : "border border-neutral-500 bg-white text-neutral-900 hover:border-primary hover:text-primary-dark"
                 }`}
               >
                 <span>{opt.label}</span>
                 <span
-                  className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums ${
+                  className={`rounded-md px-1 py-0.5 text-[10px] font-bold leading-none tabular-nums sm:px-1.5 sm:text-[11px] ${
                     active
                       ? "bg-white text-primary-dark"
-                      : "border border-neutral-300 bg-white text-neutral-900"
+                      : "bg-neutral-100 text-neutral-900"
                   }`}
                 >
                   {count}

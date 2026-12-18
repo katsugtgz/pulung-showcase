@@ -158,7 +158,7 @@ export default function SignInPage() {
                 </div>
 
                 <span
-                  className={`inline-flex min-h-11 sm:min-h-10 sm:min-w-[196px] flex-shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-[13px] font-bold transition ${
+                  className={`inline-flex min-h-11 sm:min-h-10 sm:w-[208px] flex-shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-[13px] font-bold transition ${
                     item.primary
                       ? "bg-primary text-white shadow-xs group-hover:bg-primary-dark"
                       : "border border-neutral-800 bg-neutral-900/[0.04] text-neutral-900 group-hover:border-primary group-hover:bg-primary group-hover:text-white"

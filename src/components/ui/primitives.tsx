@@ -98,7 +98,7 @@ export function SectionHeader({
  * ------------------------------------------------------------------------ */
 
 export interface PageHeaderProps {
-  eyebrow: string;
+  eyebrow: ReactNode;
   title: string;
   description?: string;
   titleBadge?: ReactNode;

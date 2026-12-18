@@ -7,8 +7,8 @@ import { PortalShell } from "@/components/ui/portal-shell";
 
 const PROTECTED_NAV_ITEMS: readonly PortalNavItem[] = [
   { href: "/dashboard", label: "Pusat Portal", mobileLabel: "Portal", exact: true },
-  { href: "/catalog", label: "Katalog Paket", mobileLabel: "Katalog" },
   { href: "/app", label: "Portal Siswa", mobileLabel: "Siswa" },
+  { href: "/catalog", label: "Katalog Paket", mobileLabel: "Katalog" },
   { href: "/admin", label: "Panel Admin", mobileLabel: "Admin" },
 ];
 
@@ -40,6 +40,7 @@ export function ProtectedShell({ children }: { children: ReactNode }) {
       contextLabel="Portal"
       navLabel="Navigasi portal"
       items={PROTECTED_NAV_ITEMS}
+      identityBadge={pathname === "/dashboard" ? undefined : "Mode Pratinjau"}
       hideUserMenuOnDashboard
       secondaryAction={{
         href: "/",

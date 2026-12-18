@@ -211,7 +211,7 @@ export default async function SiswaDashboardPage() {
   );
 
   const scheduleAndPaymentGrid = (
-    <div className="t-enter-delay-1 grid grid-cols-1 items-stretch gap-5 sm:gap-6 lg:grid-cols-2 lg:gap-7">
+    <div className="t-enter-delay-1 grid grid-cols-1 items-stretch gap-3.5 sm:gap-6 lg:grid-cols-2 lg:gap-7">
       <StudentScheduleSection trackedSessions={trackedSessions} pkg={pkg} />
 
       {latestPayment ? (
@@ -229,10 +229,16 @@ export default async function SiswaDashboardPage() {
       <PortalHeroBand
         compactMobile
         hideAsideOnMobile
-        eyebrow={`${corridorLabel} · ${studentCode}`}
+        eyebrow={
+          <span className="inline-flex flex-wrap items-center gap-1.5">
+            <span>{corridorLabel}</span>
+            <span aria-hidden="true">·</span>
+            <span className="font-mono tracking-normal">{studentCode}</span>
+          </span>
+        }
         eyebrowRight={
           !clerkEnabled ? (
-            <span className="flex-shrink-0 rounded border border-white/50 bg-primary-dark px-1.5 py-0.5 font-display text-[10px] font-bold uppercase tracking-wider text-white sm:hidden">
+            <span className="flex-shrink-0 rounded border border-white/50 bg-[#144B80] px-1.5 py-0.5 font-display text-[10px] font-bold uppercase tracking-wider text-white sm:hidden">
               Pratinjau
             </span>
           ) : undefined
@@ -260,12 +266,12 @@ export default async function SiswaDashboardPage() {
         aside={
           <div className="flex flex-col gap-1.5 text-left text-white">
             <p className="font-display text-xs font-semibold uppercase tracking-[0.12em] text-white">
-              Sesi &amp; Kartu Aktif
+              Kartu Siswa Aktif
             </p>
-            <p className="font-display text-xl font-bold leading-tight tabular-nums text-white">
+            <p className="font-sans text-lg font-extrabold leading-tight tabular-nums text-white">
               {completedSessionsCount} Selesai · {bookedSessionsCount} Terjadwal
             </p>
-            <div className="flex items-center justify-between gap-4 pt-0.5 text-xs font-medium text-white/95">
+            <div className="flex items-center justify-between gap-5 pt-0.5 text-xs font-medium text-white">
               <span className="tabular-nums">
                 {remainingSessionsCount} sesi tersisa
               </span>
@@ -273,7 +279,7 @@ export default async function SiswaDashboardPage() {
                 href="/app/kartu"
                 className={`inline-flex items-center gap-1 rounded font-bold text-white underline underline-offset-4 hover:text-white/90 ${FOCUS_RING.primary}`}
               >
-                <span>Kartu Siswa</span>
+                <span>Buka Kartu</span>
                 <ForwardArrowIcon className="h-3 w-3" />
               </Link>
             </div>
