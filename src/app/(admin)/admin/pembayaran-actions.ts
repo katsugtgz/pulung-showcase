@@ -1,7 +1,7 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
+import { getAdminId, requireAdmin } from "@/lib/auth/caller";
 import {
   konfirmasiPembayaran,
   tolakPembayaranFlow,
@@ -9,22 +9,11 @@ import {
 import { getPembayaranById } from "@/lib/domain";
 import { todayYmd } from "@/lib/format";
 
-/*
- * Server actions untuk konfirmasi / penolakan pembayaran di panel admin.
- *
- * Penjagaan requireAdmin direplikasi dari ./actions.ts — file itu tidak
- * diubah agar tidak mengganggu pekerjaan agen lain yang berjalan paralel.
- */
+/* Server actions untuk konfirmasi / penolakan pembayaran di panel admin. */
 
 export type PembayaranActionResult =
   | { ok: true }
   | { ok: false; error: string };
-
-/** Verifikasi bahwa pemanggil adalah admin. */
-async function requireAdmin(): Promise<boolean> {
-  const { sessionClaims } = await auth();
-  return sessionClaims?.metadata?.role === "admin";
-}
 
 /**
  * konfirmasiPembayaranAction — memverifikasi pembayaran pending dan
@@ -53,8 +42,7 @@ export async function konfirmasiPembayaranAction(
     };
   }
 
-  const { sessionClaims } = await auth();
-  const adminId = sessionClaims?.sub ?? "admin";
+  const adminId = await getAdminId();
 
   try {
     konfirmasiPembayaran(pembayaranId, adminId, todayYmd());
@@ -97,8 +85,7 @@ export async function tolakPembayaranAction(
     };
   }
 
-  const { sessionClaims } = await auth();
-  const adminId = sessionClaims?.sub ?? "admin";
+  const adminId = await getAdminId();
 
   try {
     tolakPembayaranFlow(pembayaranId, adminId, todayYmd());

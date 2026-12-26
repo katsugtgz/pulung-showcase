@@ -1,7 +1,7 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth/caller";
 import {
   addSesi,
   updateSesi,
@@ -21,12 +21,6 @@ import type { AddSesiInput, Sesi, SesiStatus } from "@/lib/domain";
  */
 
 export type SesiActionResult = { ok: true } | { ok: false; error: string };
-
-/** Verifikasi pemanggil adalah admin — sama persis dengan guards di admin/actions.ts */
-async function requireAdmin(): Promise<boolean> {
-  const { sessionClaims } = await auth();
-  return sessionClaims?.metadata?.role === "admin";
-}
 
 /** Buat slot sesi baru. Branch diambil dari instruktur yang dipilih. */
 export async function tambahSesiAction(
