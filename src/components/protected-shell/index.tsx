@@ -45,7 +45,7 @@ export function ProtectedShell({ children }: { children: ReactNode }) {
       secondaryAction={{
         href: "/",
         label: "Situs Publik",
-        mobileLabel: "Situs Publik",
+        mobileLabel: "Situs",
       }}
     >
       {children}

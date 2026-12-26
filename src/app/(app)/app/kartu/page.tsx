@@ -222,7 +222,10 @@ function KartuPreviewCard({ vm }: { vm: KartuCardViewModel }) {
           <div className="bg-[radial-gradient(#cbd5e1_0.8px,transparent_0.8px)] [background-size:12px_12px] p-4 sm:px-5 sm:py-4">
             <div className="flex items-start justify-between gap-4">
               <div className="flex min-w-0 items-center gap-3.5">
-                <StudentIdPhotoSlot initials={initials} />
+                {/* Phones give the photo's width to the name, status, and QR */}
+                <div className="hidden shrink-0 min-[30rem]:block">
+                  <StudentIdPhotoSlot initials={initials} />
+                </div>
                 <div className="min-w-0">
                   <h2
                     id="kartu-preview-heading"
