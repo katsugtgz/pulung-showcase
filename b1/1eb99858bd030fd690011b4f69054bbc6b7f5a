@@ -1,0 +1,37 @@
+src/app/(admin)/admin/jadwal-instruktur/actions.ts
+  s_461103380a0229::t_12149f487b7b40 4
+src/app/(admin)/admin/jadwal-siswa/actions.ts
+  s_461103380a0229::t_fd7e8b16e0a6e2 4
+src/app/(admin)/admin/pembayaran-actions.ts
+  s_461103380a0229::t_5c9490a9b63ed6 4,12,45,88
+src/app/(admin)/admin/siswa/actions.ts
+  s_461103380a0229::t_79a2725e5caa92 4
+src/app/(app)/app/jadwal/actions.ts
+  s_461103380a0229::t_55f47a707f3f4f 5,45,71
+src/app/(public)/sign-in/[[...sign-in]]/page.tsx
+  s_461103380a0229::t_a92b2f56ba5e18 4,72
+src/app/(public)/sign-up/[[...sign-up]]/page.tsx
+  s_461103380a0229::t_1ebe2a1c236a5e 4,19
+src/components/auth-provider.tsx
+  s_461103380a0229::t_0c632b65da6856 33-53
+src/lib/auth/__tests__/caller.test.ts
+  s_461103380a0229::t_379a8597f2f0e6 1-47
+src/lib/auth/caller.ts
+  s_461103380a0229::t_b815e0d77bc1a2 1-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "b11eb99858bd030fd690011b4f69054bbc6b7f5a",
+  "prompts": {},
+  "sessions": {
+    "s_461103380a0229": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "72fc4525-d31c-4848-bc5c-356856290bdd",
+        "model": "unknown"
+      },
+      "human_author": "Muhammad Naufal Mahdi <053792227@ecampus.ut.ac.id>"
+    }
+  }
+}
