@@ -1,8 +1,8 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { bookSesi, batalkanSesi } from "@/lib/jadwal-booking";
+import { getCallerUserId } from "@/lib/auth/caller";
 import { getMySiswaId } from "@/lib/auth/siswa-id";
 
 /*
@@ -20,11 +20,6 @@ import { getMySiswaId } from "@/lib/auth/siswa-id";
 export type JadwalActionResult =
   | { ok: true }
   | { ok: false; error: string };
-
-async function requireAuth(): Promise<string | null> {
-  const { userId } = await auth();
-  return userId;
-}
 
 /** Petakan pesan domain (English dev) ke pesan Indonesia untuk UI. */
 function mapBentrokMessage(msg: string): string {
@@ -47,7 +42,7 @@ function mapBentrokMessage(msg: string): string {
 export async function bookSesiAction(
   sesiId: string,
 ): Promise<JadwalActionResult> {
-  const userId = await requireAuth();
+  const userId = await getCallerUserId();
   if (!userId) {
     return { ok: false, error: "Anda harus login untuk memilih jadwal." };
   }
@@ -73,7 +68,7 @@ export async function bookSesiAction(
 export async function batalkanSesiAction(
   sesiId: string,
 ): Promise<JadwalActionResult> {
-  const userId = await requireAuth();
+  const userId = await getCallerUserId();
   if (!userId) {
     return { ok: false, error: "Anda harus login." };
   }

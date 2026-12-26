@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SignIn } from "@clerk/nextjs";
 import { getDomainSummary } from "@/lib/domain";
+import { authCardAppearance } from "@/components/auth-provider";
 import { AuthShell, DemoAuthCardFrame } from "@/components/ui/auth-shell";
 import { ForwardArrowIcon } from "@/components/landing/icons";
 import { FOCUS_RING } from "@/lib/ui";
@@ -68,7 +69,7 @@ export default function SignInPage() {
       alternateLabel="Daftar sekarang"
     >
       {clerkEnabled ? (
-        <SignIn />
+        <SignIn appearance={authCardAppearance} />
       ) : (
         <DemoAuthCardFrame
           eyebrow="Akses Portal"

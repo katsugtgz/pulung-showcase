@@ -1,7 +1,7 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth/caller";
 import { pindahkanSesi, batalkanSesi } from "@/lib/jadwal-booking";
 import { getSesiById } from "@/lib/domain";
 
@@ -14,11 +14,6 @@ import { getSesiById } from "@/lib/domain";
 export type JadwalSiswaActionResult =
   | { ok: true }
   | { ok: false; error: string };
-
-async function requireAdmin(): Promise<boolean> {
-  const { sessionClaims } = await auth();
-  return sessionClaims?.metadata?.role === "admin";
-}
 
 function revalidateAll() {
   revalidatePath("/admin/jadwal-siswa");

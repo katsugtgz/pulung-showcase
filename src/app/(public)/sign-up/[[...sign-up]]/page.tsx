@@ -1,6 +1,7 @@
 import { SignUp } from "@clerk/nextjs";
 import { getBranches, getPackages } from "@/lib/catalog-data";
 import { formatIDR } from "@/lib/format";
+import { authCardAppearance } from "@/components/auth-provider";
 import { AuthShell } from "@/components/ui/auth-shell";
 import { DemoSignUpWorkspace } from "./demo-signup-form";
 
@@ -15,7 +16,7 @@ export default function SignUpPage() {
         alternateHref="/sign-in"
         alternateLabel="Masuk di sini"
       >
-        <SignUp />
+        <SignUp appearance={authCardAppearance} />
       </AuthShell>
     );
   }

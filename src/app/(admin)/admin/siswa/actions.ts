@@ -1,7 +1,7 @@
 "use server";
 
-import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth/caller";
 import {
   canTransitionEnrollment,
   getEffectiveEnrollmentStatus,
@@ -23,15 +23,6 @@ import type { EnrollmentStatus } from "@/lib/domain";
 export type SiswaActionResult =
   | { ok: true }
   | { ok: false; error: string };
-
-/**
- * Verifikasi bahwa pemanggil adalah admin. Mengembalikan true jika boleh
- * melanjutkan, false jika tidak.
- */
-async function requireAdmin(): Promise<boolean> {
-  const { sessionClaims } = await auth();
-  return sessionClaims?.metadata?.role === "admin";
-}
 
 /**
  * Perbarui data dasar siswa: nama lengkap, paket, dan cabang.
