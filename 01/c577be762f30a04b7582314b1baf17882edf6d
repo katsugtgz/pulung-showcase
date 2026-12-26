@@ -1,0 +1,21 @@
+README.md
+  s_461103380a0229::t_870add11eb783e 1-73,76-77,79,82,84,86
+docs/architecture.md
+  s_461103380a0229::t_381f266bf0e5dd 1-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "01c577be762f30a04b7582314b1baf17882edf6d",
+  "prompts": {},
+  "sessions": {
+    "s_461103380a0229": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "72fc4525-d31c-4848-bc5c-356856290bdd",
+        "model": "unknown"
+      },
+      "human_author": "Muhammad Naufal Mahdi <053792227@ecampus.ut.ac.id>"
+    }
+  }
+}
