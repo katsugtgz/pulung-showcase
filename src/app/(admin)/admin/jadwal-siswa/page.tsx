@@ -50,28 +50,44 @@ export default function JadwalSiswaPage() {
   });
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-7">
       <PageHeader
         eyebrow="Manajemen Booking"
         title="Jadwal Siswa"
         description="Kelola booking sesi aktif — pindahkan ke slot lain atau batalkan jadwal peserta."
       />
 
-      <div className="grid grid-cols-2 gap-3.5 sm:max-w-md">
+      <div className="t-enter grid grid-cols-1 gap-4 sm:grid-cols-2">
         <StatTile
           label="Sesi Aktif"
           value={bookedSesi.length}
-          hint="booking terjadwal"
           accent="primary"
+          segments={[
+            { id: "booked", label: "Aktif", value: bookedSesi.length, tone: "primary" },
+            { id: "open", label: "Tersedia", value: bookableOptions.length, tone: "neutral" },
+          ]}
+          segmentsAriaLabel={`${bookedSesi.length} sesi aktif dari ${bookedSesi.length + bookableOptions.length} total slot`}
+          hint={
+            <span className="inline-flex items-center gap-2 text-xs">
+              <span className="inline-flex items-center gap-1">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-primary" />
+                {bookedSesi.length} terjadwal
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full border border-neutral-600 bg-neutral-200" />
+                {bookableOptions.length} tersedia
+              </span>
+            </span>
+          }
         />
         <StatTile
           label="Slot Tersedia"
           value={bookableOptions.length}
-          hint="siap dipesan siswa"
+          hint="slot siap dipesan oleh peserta"
         />
       </div>
 
-      <section aria-labelledby="booked-heading">
+      <section aria-labelledby="booked-heading" className="t-enter-delay-1">
         <h2
           id="booked-heading"
           className="mb-3 font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900"

@@ -81,13 +81,13 @@ export function BrandWordmark({
   if (!contextLabel) return plateNode;
 
   return (
-    <div className="inline-flex items-center gap-2">
+    <div className="inline-flex items-center gap-2.5">
       {plateNode}
       <span
         className={
           surface === "primary" || surface === "dark"
-            ? "inline-flex items-center rounded-md border border-white/40 bg-primary-dark px-2 py-1 font-display text-xs font-semibold uppercase tracking-[0.12em] text-white"
-            : "inline-flex items-center rounded-md border border-primary/25 bg-primary/10 px-2 py-1 font-display text-xs font-semibold uppercase tracking-[0.12em] text-primary-dark"
+            ? "inline-flex items-center border-l border-white/40 pl-2.5 font-display text-xs font-bold uppercase tracking-[0.14em] text-white"
+            : "inline-flex items-center border-l border-neutral-300 pl-2.5 font-display text-xs font-bold uppercase tracking-[0.14em] text-primary-dark"
         }
       >
         {contextLabel}

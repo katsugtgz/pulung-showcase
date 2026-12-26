@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { badgeClasses, cardClasses, FOCUS_RING, type BadgeTone } from "@/lib/ui";
+import { SegmentedMeter, type MeterSegment } from "@/components/portal/telemetry-widgets";
 
 /* --------------------------------------------------------------------------
  * SkipLink — keyboard-first bypass link (WCAG 2.4.1)
@@ -97,11 +98,12 @@ export function SectionHeader({
  * ------------------------------------------------------------------------ */
 
 export interface PageHeaderProps {
-  eyebrow: string;
+  eyebrow: ReactNode;
   title: string;
   description?: string;
+  titleBadge?: ReactNode;
   action?: ReactNode;
-  actionAlign?: "start" | "end";
+  actionAlign?: "start" | "center" | "end";
   className?: string;
 }
 
@@ -109,25 +111,38 @@ export function PageHeader({
   eyebrow,
   title,
   description,
+  titleBadge,
   action,
-  actionAlign = "end",
+  actionAlign = "center",
   className,
 }: PageHeaderProps) {
+  const alignCls =
+    actionAlign === "start"
+      ? "sm:items-start"
+      : actionAlign === "end"
+        ? "sm:items-end"
+        : "sm:items-center";
+
   return (
     <header
-      className={`flex flex-col gap-4 border-b border-neutral-200 pb-5 sm:flex-row ${
-        actionAlign === "start" ? "sm:items-start" : "sm:items-end"
-      } sm:justify-between ${className ?? ""}`.trim()}
+      className={`flex flex-col gap-3 sm:flex-row ${alignCls} sm:justify-between ${className ?? ""}`.trim()}
     >
       <div className="min-w-0">
-        <p className="font-display text-sm font-semibold uppercase tracking-[0.14em] text-primary-dark">
+        <p className="inline-flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.14em] text-primary-dark">
+          <span
+            aria-hidden="true"
+            className="inline-block h-2 w-2 rounded-full bg-primary"
+          />
           {eyebrow}
         </p>
-        <h1 className="mt-1 font-display text-3xl font-bold uppercase leading-[1.06] tracking-[0.01em] text-neutral-900 lg:text-4xl">
-          {title}
-        </h1>
+        <div className="mt-1 flex flex-wrap items-center gap-3">
+          <h1 className="font-display text-3xl font-bold uppercase leading-[1.06] tracking-[0.01em] text-neutral-900 lg:text-4xl">
+            {title}
+          </h1>
+          {titleBadge}
+        </div>
         {description ? (
-          <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-neutral-600 text-balance">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-700 text-balance">
             {description}
           </p>
         ) : null}
@@ -138,18 +153,60 @@ export function PageHeader({
 }
 
 /* --------------------------------------------------------------------------
- * StatusBadge — high-contrast status indicator with optional non-color dot
+ * StatusBadge — WCAG 1.4.1 non-color semantic micro-icons + high-contrast text
  * ------------------------------------------------------------------------ */
 
 const DOT_COLORS: Record<BadgeTone, string> = {
-  primary: "bg-primary",
-  accent: "bg-accent",
-  success: "bg-emerald-700",
-  warning: "bg-amber-700",
-  danger: "bg-red-700",
-  neutral: "bg-neutral-600",
-  inverted: "bg-white",
+  primary: "text-primary-dark",
+  accent: "text-accent-dark",
+  success: "text-emerald-900",
+  warning: "text-amber-900",
+  danger: "text-red-900",
+  neutral: "text-neutral-700",
+  inverted: "text-white",
 };
+
+function StatusGlyph({ tone }: { tone: BadgeTone }) {
+  const cls = `h-3 w-3 flex-shrink-0 ${DOT_COLORS[tone]}`;
+  if (tone === "success") {
+    return (
+      <svg className={cls} fill="none" stroke="currentColor" strokeWidth={2.8} viewBox="0 0 16 16" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3.5 8.5l3 3 6-6.5" />
+      </svg>
+    );
+  }
+  if (tone === "warning") {
+    return (
+      <svg className={cls} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx={8} cy={8} r={5.75} />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M8 5v3.25l2 1.25" />
+      </svg>
+    );
+  }
+  if (tone === "danger") {
+    return (
+      <svg className={cls} fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 16 16" aria-hidden="true">
+        <path strokeLinecap="round" d="M4.5 4.5l7 7m0-7l-7 7" />
+      </svg>
+    );
+  }
+  if (tone === "primary") {
+    return (
+      <svg className={cls} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 16 16" aria-hidden="true">
+        <rect x={2.25} y={3.25} width={11.5} height={10.5} rx={2} />
+        <path strokeLinecap="round" d="M5.25 1.75v2.5M10.75 1.75v2.5M2.25 6.5h11.5" />
+      </svg>
+    );
+  }
+  return (
+    <span
+      aria-hidden="true"
+      className={`h-1.5 w-1.5 flex-shrink-0 rounded-full ${
+        tone === "inverted" ? "bg-white" : tone === "accent" ? "bg-accent" : "bg-neutral-700"
+      }`}
+    />
+  );
+}
 
 export function StatusBadge({
   tone = "neutral",
@@ -164,12 +221,7 @@ export function StatusBadge({
 }) {
   return (
     <span className={badgeClasses(tone, className)}>
-      {dot ? (
-        <span
-          aria-hidden="true"
-          className={`h-1.5 w-1.5 flex-shrink-0 rounded-full ${DOT_COLORS[tone]}`}
-        />
-      ) : null}
+      {dot ? <StatusGlyph tone={tone} /> : null}
       {children}
     </span>
   );
@@ -177,7 +229,8 @@ export function StatusBadge({
 
 /* --------------------------------------------------------------------------
  * StatTile — KPI card with condensed display numeral + tabular-nums
- * (clean rounded surface without border-l-4 corner distortion)
+ * Uses calm white elevation across all tiles (amber value accent only when
+ * warning > 0) to prevent competing colored card spam above the fold.
  * ------------------------------------------------------------------------ */
 
 export interface StatTileProps {
@@ -185,6 +238,9 @@ export interface StatTileProps {
   value: string | number;
   hint?: ReactNode;
   accent?: "primary" | "warning" | "neutral";
+  /** Optional proportional telemetry segments (OpenDota-inspired bar inside tile). */
+  segments?: readonly MeterSegment[];
+  segmentsAriaLabel?: string;
 }
 
 export function StatTile({
@@ -192,44 +248,44 @@ export function StatTile({
   value,
   hint,
   accent = "neutral",
+  segments,
+  segmentsAriaLabel,
 }: StatTileProps) {
   const valueTone =
     accent === "warning"
-      ? "text-amber-800"
-      : accent === "primary"
-        ? "text-primary-dark"
-        : "text-neutral-900";
+      ? "text-amber-900"
+      : "text-neutral-900";
 
   return (
     <div
       className={cardClasses(
         accent === "warning" ? "warning" : "default",
-        "flex h-full flex-col p-4 lg:p-5",
+        `flex h-full flex-col p-4 lg:p-5 ${
+          accent === "warning" ? "border-amber-600/75 bg-amber-50/85" : ""
+        }`.trim(),
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wider text-neutral-600">
+        <p className="text-xs font-semibold uppercase tracking-wider text-neutral-700">
           {label}
         </p>
-        {accent === "warning" ? (
-          <span
-            aria-hidden="true"
-            className="h-2 w-2 flex-shrink-0 rounded-full bg-amber-600"
-          />
-        ) : accent === "primary" ? (
-          <span
-            aria-hidden="true"
-            className="h-2 w-2 flex-shrink-0 rounded-full bg-primary"
-          />
-        ) : null}
       </div>
       <p
-        className={`mt-2 font-display text-3xl font-bold leading-none tracking-[0.01em] tabular-nums lg:text-4xl ${valueTone}`}
+        className={`mt-2.5 font-display text-3xl font-bold leading-none tracking-[0.01em] tabular-nums lg:text-4xl ${valueTone}`}
       >
         {value}
       </p>
+      {segments && segments.length > 0 ? (
+        <SegmentedMeter
+          segments={segments}
+          ariaLabel={segmentsAriaLabel ?? `Distribusi ${label}`}
+          className="mt-3"
+        />
+      ) : null}
       {hint ? (
-        <p className="mt-2 text-[13px] leading-snug text-neutral-600">{hint}</p>
+        <p className="mt-auto pt-2.5 text-[13px] leading-snug text-neutral-700">
+          {hint}
+        </p>
       ) : null}
     </div>
   );
@@ -443,13 +499,29 @@ export function EmptyState({
 }) {
   return (
     <div
-      className={`rounded-2xl border border-dashed border-neutral-400 bg-white px-5 py-8 text-center ${className ?? ""}`.trim()}
+      className={`flex flex-col items-center justify-center rounded-2xl border border-dashed border-neutral-300 bg-white px-5 py-8 text-center ${className ?? ""}`.trim()}
     >
+      <span
+        aria-hidden="true"
+        className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary-dark"
+      >
+        <svg
+          className="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+          viewBox="0 0 24 24"
+        >
+          <circle cx={12} cy={12} r={8} />
+          <circle cx={12} cy={12} r={2.5} />
+          <path strokeLinecap="round" d="M12 4v5.5M4.5 12H9.5M14.5 12h5" />
+        </svg>
+      </span>
       {title ? (
         <p className="text-sm font-bold text-neutral-900">{title}</p>
       ) : null}
       <p
-        className={`${title ? "mt-1" : ""} text-sm leading-relaxed text-neutral-600`}
+        className={`${title ? "mt-1" : ""} max-w-md text-sm leading-relaxed text-neutral-600`}
       >
         {description}
       </p>

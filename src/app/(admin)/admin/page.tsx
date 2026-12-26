@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import {
   getDomainSummary,
@@ -9,48 +8,262 @@ import {
   getSesi,
   getSiswa,
 } from "@/lib/domain";
-import { formatDate, formatIDR } from "@/lib/format";
-import { getPackageById } from "@/lib/catalog-data";
 import {
-  EmptyState,
-  PageHeader,
-  StatTile,
-  StatusBadge,
-} from "@/components/ui";
+  getBranches,
+  getBranchesByCluster,
+  getClusters,
+} from "@/lib/catalog-data";
+import { formatIDR } from "@/lib/format";
 import {
-  cardClasses,
-  FOCUS_RING,
-  formatPaymentMethod,
-  getEnrollmentBucket,
-  getEnrollmentStatusUI,
-  getPaymentStatusUI,
-} from "@/lib/ui";
-import PembayaranActionButtons from "./PembayaranActionButtons";
+  CorridorPulseCard,
+  PortalHeroBand,
+  type CorridorMetric,
+} from "@/components/portal";
+import { StatTile } from "@/components/ui";
+import { FOCUS_RING, getEnrollmentBucket } from "@/lib/ui";
 import { OnboardingChecklist } from "./onboarding-checklist";
+import {
+  AdminPaymentHistory,
+  AdminPendingQueue,
+  AdminRecentStudents,
+  AdminUpcomingSessions,
+} from "./admin-sections";
 
 export const metadata: Metadata = {
   title: "Dasbor Admin — Kursus Mengemudi Pulung",
 };
 
+interface AdminKpiCounts {
+  totalSiswa: number;
+  aktifSiswaCount: number;
+  menungguSiswaCount: number;
+  selesaiSiswaCount: number;
+  totalInstruktur: number;
+  instrukturBranchCount: number;
+  totalBranches: number;
+  terjadwalCount: number;
+  tersediaCount: number;
+  pendingCount: number;
+  pendingTotalIdr: number;
+  verifiedPaymentsCount: number;
+}
+
+function AdminMobileKpiRibbon({ counts }: { counts: AdminKpiCounts }) {
+  const hasPending = counts.pendingCount > 0;
+  return (
+    <div
+      aria-label="Ringkasan cepat operasional"
+      className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:hidden"
+    >
+      <div className="rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 shadow-xs">
+        <p className="font-display text-2xl font-bold leading-none tabular-nums text-neutral-900">
+          {counts.totalSiswa}
+        </p>
+        <p className="mt-1 text-xs font-bold text-neutral-900">
+          Siswa Terdaftar
+        </p>
+        <p className="text-[11px] font-medium text-neutral-700">
+          {counts.aktifSiswaCount} aktif · {counts.menungguSiswaCount} tunggu · {counts.selesaiSiswaCount} selesai
+        </p>
+      </div>
+      <div className="rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 shadow-xs">
+        <p className="font-display text-2xl font-bold leading-none tabular-nums text-neutral-900">
+          {counts.totalInstruktur}
+        </p>
+        <p className="mt-1 text-xs font-bold text-neutral-900">
+          Instruktur Aktif
+        </p>
+        <p className="text-[11px] font-medium text-neutral-700">
+          {counts.instrukturBranchCount} dari {counts.totalBranches} cabang
+        </p>
+      </div>
+      <div className="rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 shadow-xs">
+        <p className="font-display text-2xl font-bold leading-none tabular-nums text-neutral-900">
+          {counts.terjadwalCount + counts.tersediaCount}
+        </p>
+        <p className="mt-1 text-xs font-bold text-neutral-900">
+          Slot Latihan
+        </p>
+        <p className="text-[11px] font-medium text-neutral-700">
+          {counts.terjadwalCount} terjadwal · {counts.tersediaCount} tersedia
+        </p>
+      </div>
+      <a
+        href="#pending-heading"
+        className={`rounded-xl border px-3.5 py-2.5 shadow-xs transition ${FOCUS_RING.light} ${
+          hasPending
+            ? "border-amber-700 bg-amber-50 hover:bg-amber-100/70"
+            : "border-neutral-200 bg-white"
+        }`}
+      >
+        <p
+          className={`font-display text-2xl font-bold leading-none tabular-nums ${
+            hasPending ? "text-amber-950" : "text-neutral-900"
+          }`}
+        >
+          {counts.pendingCount}
+        </p>
+        <p
+          className={`mt-1 text-xs font-bold ${
+            hasPending ? "text-amber-950" : "text-neutral-700"
+          }`}
+        >
+          {hasPending ? "Perlu Verifikasi" : "Antrean Bersih"}
+        </p>
+        <p className="text-[11px] font-semibold tabular-nums text-amber-900">
+          {hasPending ? `${formatIDR(counts.pendingTotalIdr)} · Lihat ↓` : "Semua terverifikasi"}
+        </p>
+      </a>
+    </div>
+  );
+}
+
+function AdminDesktopKpiGrid({ counts }: { counts: AdminKpiCounts }) {
+  return (
+    <section
+      aria-labelledby="stats-heading"
+      className="t-enter-delay-1 hidden lg:block"
+    >
+      <h2 id="stats-heading" className="sr-only">
+        Ringkasan operasional
+      </h2>
+      <div className="grid grid-cols-4 gap-3.5">
+        <StatTile
+          label="Total Siswa"
+          value={counts.totalSiswa}
+          accent="primary"
+          segments={[
+            { id: "aktif", label: "Aktif", value: counts.aktifSiswaCount, tone: "primary" },
+            { id: "menunggu", label: "Menunggu", value: counts.menungguSiswaCount, tone: "warning" },
+            { id: "selesai", label: "Selesai", value: counts.selesaiSiswaCount, tone: "success" },
+          ]}
+          segmentsAriaLabel={`${counts.aktifSiswaCount} aktif, ${counts.menungguSiswaCount} menunggu, ${counts.selesaiSiswaCount} selesai`}
+          hint={
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium text-neutral-700">
+              <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-primary" />
+                <span>{counts.aktifSiswaCount} aktif</span>
+              </span>
+              <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber-500" />
+                <span>{counts.menungguSiswaCount} menunggu</span>
+              </span>
+              <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-600" />
+                <span>{counts.selesaiSiswaCount} selesai</span>
+              </span>
+            </span>
+          }
+        />
+        <StatTile
+          label="Instruktur"
+          value={counts.totalInstruktur}
+          segments={[
+            { id: "covered", label: "Cabang aktif", value: counts.instrukturBranchCount, tone: "primary" },
+            {
+              id: "uncovered",
+              label: "Belum terisi",
+              value: Math.max(0, counts.totalBranches - counts.instrukturBranchCount),
+              tone: "neutral",
+            },
+          ]}
+          segmentsAriaLabel={`Cakupan instruktur ${counts.instrukturBranchCount} dari ${counts.totalBranches} cabang Surabaya`}
+          hint={
+            <span className="flex flex-wrap items-center gap-x-1.5 text-[11px] font-medium text-neutral-700">
+              <span className="font-semibold text-neutral-900">
+                aktif di {counts.instrukturBranchCount} cabang
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="tabular-nums">
+                {counts.instrukturBranchCount}/{counts.totalBranches} lokasi
+              </span>
+            </span>
+          }
+        />
+        <StatTile
+          label="Slot Jadwal"
+          value={counts.terjadwalCount + counts.tersediaCount}
+          segments={[
+            { id: "booked", label: "Terjadwal", value: counts.terjadwalCount, tone: "primary" },
+            { id: "open", label: "Tersedia", value: counts.tersediaCount, tone: "success" },
+          ]}
+          segmentsAriaLabel={`${counts.terjadwalCount} slot terjadwal dan ${counts.tersediaCount} slot tersedia`}
+          hint={
+            <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-medium text-neutral-700">
+              <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-primary" />
+                <span>{counts.terjadwalCount} terjadwal</span>
+              </span>
+              <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-600" />
+                <span>{counts.tersediaCount} tersedia</span>
+              </span>
+            </span>
+          }
+        />
+        <StatTile
+          label="Perlu Verifikasi"
+          value={counts.pendingCount}
+          accent={counts.pendingCount > 0 ? "warning" : "neutral"}
+          segments={[
+            { id: "pending", label: "Menunggu", value: counts.pendingCount, tone: "warning" },
+            { id: "done", label: "Terverifikasi", value: counts.verifiedPaymentsCount, tone: "neutral" },
+          ]}
+          segmentsAriaLabel={`${counts.pendingCount} menunggu dari ${counts.pendingCount + counts.verifiedPaymentsCount} transaksi`}
+          hint={
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold tabular-nums text-amber-950">
+              {counts.pendingCount > 0 ? (
+                <>
+                  <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber-600" />
+                  <span>
+                    {counts.pendingCount} menunggu cek · {formatIDR(counts.pendingTotalIdr)}
+                  </span>
+                </>
+              ) : (
+                "Semua pembayaran lunas"
+              )}
+            </span>
+          }
+        />
+      </div>
+    </section>
+  );
+}
+
 export default function AdminDashboardPage() {
   const summary = getDomainSummary();
-  const instrukturBranchCount = new Set(
-    getInstruktur().map((i) => i.branchId),
-  ).size;
+  const allInstruktur = getInstruktur();
+  const allBranches = getBranches();
+  const coveredBranchIds = new Set(allInstruktur.map((i) => i.branchId));
+  const instrukturBranchCount = coveredBranchIds.size;
+  const uncoveredBranchIds = new Set(
+    allBranches.filter((b) => !coveredBranchIds.has(b.id)).map((b) => b.id),
+  );
   const pendingPayments = getPembayaranByStatus("pending");
+  const pendingTotalIdr = pendingPayments.reduce(
+    (sum, p) => sum + p.amountIdr,
+    0,
+  );
   const allPayments = getPembayaran();
   const nonPendingPayments = allPayments.filter((p) => p.status !== "pending");
+  const verifiedPaymentsCount = allPayments.filter(
+    (p) => p.status === "terverifikasi",
+  ).length;
   const allSiswa = getSiswa();
-  const recentSiswa = allSiswa.slice(0, 5);
+  const recentSiswa = [...allSiswa]
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, 5);
   const allSesi = getSesi();
   const terjadwalCount = allSesi.filter((s) => s.status === "dipesan").length;
   const tersediaCount = allSesi.filter((s) => s.status === "tersedia").length;
+  const upcomingBookedSesi = allSesi
+    .filter((s) => s.status === "dipesan")
+    .sort((a, b) => a.date.localeCompare(b.date));
 
   const effectiveStatusById = new Map(
     allSiswa.map((s) => [s.id, getEffectiveEnrollmentStatus(s.id)]),
   );
 
-  // Reconcile student counts with /admin/siswa filter definitions so KPIs match directory chips exactly
   let aktifSiswaCount = 0;
   let menungguSiswaCount = 0;
   let selesaiSiswaCount = 0;
@@ -65,324 +278,120 @@ export default function AdminDashboardPage() {
     }
   }
 
+  const counts: AdminKpiCounts = {
+    totalSiswa: summary.totalSiswa,
+    aktifSiswaCount,
+    menungguSiswaCount,
+    selesaiSiswaCount,
+    totalInstruktur: summary.totalInstruktur,
+    instrukturBranchCount,
+    totalBranches: allBranches.length,
+    terjadwalCount,
+    tersediaCount,
+    pendingCount: summary.pembayaranMenungguKonfirmasi,
+    pendingTotalIdr,
+    verifiedPaymentsCount,
+  };
+
+  const corridors: CorridorMetric[] = getClusters().map((cluster, idx) => {
+    const clusterBranches = getBranchesByCluster(cluster.id);
+    const branchIds = new Set(clusterBranches.map((b) => b.id));
+    const siswaCount = allSiswa.filter((s) => branchIds.has(s.branchId)).length;
+    const clusterInstruktur = allInstruktur.filter((i) =>
+      branchIds.has(i.branchId),
+    );
+    const coveredBranchesCount = new Set(
+      clusterInstruktur.map((i) => i.branchId),
+    ).size;
+    return {
+      id: cluster.id,
+      code: idx === 0 ? "A" : "B",
+      name: idx === 0 ? "Koridor A · MERR / Selatan" : "Koridor B · Manyar / Pusat",
+      branches: clusterBranches.map((b) => (b.isMain ? `${b.name} ★` : b.name)),
+      branchCoverage: clusterBranches.map((b) => ({
+        name: b.name,
+        isMain: b.isMain,
+        instructorCount: clusterInstruktur.filter((i) => i.branchId === b.id).length,
+      })),
+      siswaCount,
+      instrukturCount: clusterInstruktur.length,
+      coveredBranchesCount,
+      whatsapp: cluster.whatsapp,
+    };
+  });
+
   return (
-    <div className="flex flex-col gap-6 lg:gap-8">
-      <PageHeader
-        eyebrow="Ringkasan Operasional"
+    <div className="flex flex-col gap-4 sm:gap-6 lg:gap-7">
+      {/* Compact mobile heading keeps KPIs + pending queue immediately above fold + explicit Pratinjau safety pill */}
+      <header className="flex items-end justify-between gap-2 md:hidden">
+        <div className="min-w-0">
+          <p className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-primary-dark">
+            Ringkasan Operasional · Surabaya
+          </p>
+          <h1 className="mt-0.5 font-display text-2xl font-bold uppercase leading-tight text-neutral-900">
+            Dasbor Admin
+          </h1>
+        </div>
+        <span className="flex-shrink-0 rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 font-display text-[11px] font-bold uppercase tracking-wider text-primary-dark">
+          Mode Pratinjau
+        </span>
+      </header>
+
+      <PortalHeroBand
+        className="hidden md:block"
+        eyebrow="Ringkasan Operasional · Surabaya"
         title="Dasbor Admin"
-        description="Pantau antrean konfirmasi pembayaran, status peserta terbaru, dan jadwal instruktur Kursus Mengemudi Pulung."
+        description="Pantau antrean konfirmasi pembayaran, peserta terbaru, dan jadwal instruktur Pulung."
+        aside={
+          <div className="flex flex-col gap-0.5 text-left text-white">
+            <p className="font-display text-xs font-bold uppercase tracking-wider text-white">
+              Operasional Surabaya
+            </p>
+            <p className="font-display text-xl font-bold leading-tight text-white">
+              {allBranches.length} Cabang · {corridors.length} Koridor
+            </p>
+            <p className="text-xs font-medium text-white">
+              Senin–Sabtu · 08:00–17:00 WIB
+            </p>
+          </div>
+        }
       />
 
-      {/* Slim collapsible onboarding bar — keeps KPIs & queue above the fold */}
-      <OnboardingChecklist />
+      <AdminMobileKpiRibbon counts={counts} />
+      <AdminDesktopKpiGrid counts={counts} />
 
-      {/* Pending payment jump banner (visible text matches accessible name — WCAG 2.5.3) */}
-      {pendingPayments.length > 0 ? (
-        <a
-          href="#pending-heading"
-          className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3.5 text-sm font-semibold text-amber-950 transition hover:bg-amber-100/80 ${FOCUS_RING.light}`}
-        >
-          <span className="flex items-center gap-3">
-            <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-amber-200/90 text-amber-950">
-              <svg
-                className="h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0"
-                />
-              </svg>
-            </span>
-            <span>
-              {pendingPayments.length} pembayaran menunggu verifikasi admin
-            </span>
-          </span>
-          <span className="text-[13px] font-bold text-amber-900">
-            Tinjau antrean <span aria-hidden="true">↓</span>
-          </span>
-        </a>
-      ) : null}
-
-      {/* Balanced 4-tile KPI strip (every tile has a hint, zero border-l-4 distortion) */}
-      <section aria-labelledby="stats-heading">
-        <h2 id="stats-heading" className="sr-only">
-          Ringkasan operasional
-        </h2>
-        <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
-          <StatTile
-            label="Total Siswa"
-            value={summary.totalSiswa}
-            hint={
-              <span className="flex flex-col gap-0.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-1.5">
-                <span className="whitespace-nowrap">{aktifSiswaCount} aktif</span>
-                <span className="hidden sm:inline" aria-hidden="true">
-                  ·
-                </span>
-                <span className="whitespace-nowrap">
-                  {menungguSiswaCount} menunggu
-                </span>
-                <span className="hidden sm:inline" aria-hidden="true">
-                  ·
-                </span>
-                <span className="whitespace-nowrap">
-                  {selesaiSiswaCount} selesai
-                </span>
-              </span>
-            }
-            accent="primary"
+      {/* Natural content-hugging 2-column desktop workspace (zero stretched hollow voids) */}
+      <div className="t-enter-delay-2 grid grid-cols-1 items-start gap-5 sm:gap-6 lg:grid-cols-[1.12fr_0.88fr] lg:gap-7">
+        <div className="flex flex-col gap-5 sm:gap-6">
+          <AdminPendingQueue
+            pendingPayments={pendingPayments}
+            allSiswa={allSiswa}
+            uncoveredBranchIds={uncoveredBranchIds}
           />
-          <StatTile
-            label="Instruktur"
-            value={summary.totalInstruktur}
-            hint={`aktif di ${instrukturBranchCount} cabang`}
-          />
-          <StatTile
-            label="Slot Aktif"
-            value={terjadwalCount + tersediaCount}
-            hint={
-              <span className="flex flex-col gap-0.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-1.5">
-                <span className="whitespace-nowrap">
-                  {terjadwalCount} terjadwal
-                </span>
-                <span className="hidden sm:inline" aria-hidden="true">
-                  ·
-                </span>
-                <span className="whitespace-nowrap">
-                  {tersediaCount} tersedia
-                </span>
-              </span>
-            }
-          />
-          <StatTile
-            label="Verifikasi"
-            value={summary.pembayaranMenungguKonfirmasi}
-            hint="pembayaran menunggu cek"
-            accent={
-              summary.pembayaranMenungguKonfirmasi > 0 ? "warning" : "neutral"
-            }
+          <AdminPaymentHistory
+            payments={nonPendingPayments}
+            allSiswa={allSiswa}
           />
         </div>
-      </section>
 
-      {/* Main 2-column operational workspace */}
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1.12fr_0.88fr]">
-        {/* Left: Payments queue & history */}
-        <div className="flex flex-col gap-8">
-          <section aria-labelledby="pending-heading">
-            <div className="mb-3 flex min-h-11 sm:min-h-9 items-center justify-between gap-2">
-              <h2
-                id="pending-heading"
-                className="scroll-mt-24 font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900"
-              >
-                Antrean Pembayaran
-              </h2>
-              <StatusBadge
-                tone={pendingPayments.length > 0 ? "warning" : "neutral"}
-                dot
-              >
-                {pendingPayments.length} antrean
-              </StatusBadge>
-            </div>
-
-            {pendingPayments.length === 0 ? (
-              <EmptyState description="Tidak ada pembayaran menunggu konfirmasi." />
-            ) : (
-              <ul className="flex flex-col gap-3.5">
-                {pendingPayments.map((payment) => {
-                  const siswa = allSiswa.find(
-                    (s) => s.id === payment.siswaId,
-                  );
-                  const pkg = getPackageById(payment.packageId);
-                  return (
-                    <li
-                      key={payment.id}
-                      className={cardClasses("warning-outline", "p-5")}
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          {siswa ? (
-                            <Link
-                              href={`/admin/siswa/${siswa.id}`}
-                              className={`rounded-sm text-base font-bold text-neutral-900 hover:text-primary-dark hover:underline ${FOCUS_RING.light}`}
-                            >
-                              {siswa.fullName}
-                            </Link>
-                          ) : (
-                            <p className="text-base font-bold text-neutral-900">
-                              Siswa tidak dikenal
-                            </p>
-                          )}
-                          <p className="mt-1 text-[13px] leading-snug text-neutral-700">
-                            {pkg.name}
-                          </p>
-                          <p className="mt-0.5 text-[13px] text-neutral-600">
-                            {formatPaymentMethod(payment.method)} ·{" "}
-                            {formatDate(payment.createdAt)}
-                          </p>
-                        </div>
-                        <span className="flex-shrink-0 font-display text-2xl font-bold leading-none tabular-nums text-neutral-900">
-                          {formatIDR(payment.amountIdr)}
-                        </span>
-                      </div>
-                      <PembayaranActionButtons pembayaranId={payment.id} />
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-
-          {nonPendingPayments.length > 0 ? (
-            <section aria-labelledby="history-heading">
-              <h2
-                id="history-heading"
-                className="mb-3 font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900"
-              >
-                Riwayat Pembayaran
-              </h2>
-              <ul className="flex flex-col gap-3">
-                {nonPendingPayments.map((payment) => {
-                  const siswa = allSiswa.find(
-                    (s) => s.id === payment.siswaId,
-                  );
-                  const pkg = getPackageById(payment.packageId);
-                  const payUi = getPaymentStatusUI(payment.status);
-                  return (
-                    <li
-                      key={payment.id}
-                      className={cardClasses(
-                        "default",
-                        "flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5",
-                      )}
-                    >
-                      <div className="min-w-0">
-                        {siswa ? (
-                          <Link
-                            href={`/admin/siswa/${siswa.id}`}
-                            className={`rounded-sm text-sm font-bold text-neutral-900 hover:text-primary-dark hover:underline ${FOCUS_RING.light}`}
-                          >
-                            {siswa.fullName}
-                          </Link>
-                        ) : (
-                          <p className="text-sm font-bold text-neutral-900">
-                            Siswa tidak dikenal
-                          </p>
-                        )}
-                        <p className="mt-0.5 text-[13px] text-neutral-700">
-                          {pkg.name}
-                        </p>
-                        <p className="mt-0.5 text-[13px] text-neutral-600">
-                          {formatPaymentMethod(payment.method)} ·{" "}
-                          {formatDate(payment.createdAt)}
-                        </p>
-                      </div>
-                      <div className="flex flex-shrink-0 flex-col items-end gap-1.5">
-                        <span className="font-display text-xl font-bold leading-none tabular-nums text-neutral-900">
-                          {formatIDR(payment.amountIdr)}
-                        </span>
-                        <StatusBadge tone={payUi.tone} dot>
-                          {payUi.label}
-                        </StatusBadge>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ) : null}
-        </div>
-
-        {/* Right: Recent students (canonical semantic StatusBadges) + Quick module links */}
-        <div className="flex flex-col gap-8">
-          <section aria-labelledby="siswa-heading">
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <h2
-                id="siswa-heading"
-                className="font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900"
-              >
-                Siswa Terbaru
-              </h2>
-              <Link
-                href="/admin/siswa"
-                className={`inline-flex min-h-11 sm:min-h-9 items-center gap-1 rounded-md px-1 text-[13px] font-semibold text-primary-dark hover:text-primary hover:underline ${FOCUS_RING.light}`}
-              >
-                Lihat semua <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-            <ul className="flex flex-col gap-2.5">
-              {recentSiswa.map((siswa) => {
-                const pkg = getPackageById(siswa.packageId);
-                const effectiveStatus =
-                  effectiveStatusById.get(siswa.id) ?? siswa.enrollmentStatus;
-                const statusUi = getEnrollmentStatusUI(effectiveStatus);
-                return (
-                  <li key={siswa.id}>
-                    <Link
-                      href={`/admin/siswa/${siswa.id}`}
-                      className={`${cardClasses("interactive", "flex items-start justify-between gap-3 p-4")} ${FOCUS_RING.light}`}
-                    >
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold text-neutral-900">
-                          {siswa.fullName}
-                        </p>
-                        <p className="mt-0.5 text-[13px] text-neutral-700">
-                          {pkg.name}
-                        </p>
-                        <p className="mt-0.5 text-[13px] text-neutral-600">
-                          Daftar {formatDate(siswa.createdAt)}
-                        </p>
-                      </div>
-                      <StatusBadge
-                        tone={statusUi.tone}
-                        dot
-                        className="flex-shrink-0"
-                      >
-                        {statusUi.label}
-                      </StatusBadge>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-
-          <section aria-labelledby="kelola-heading">
-            <h2
-              id="kelola-heading"
-              className="mb-3 font-display text-xl font-bold uppercase tracking-[0.02em] text-neutral-900"
-            >
-              Kelola Cepat
-            </h2>
-            <div className="grid grid-cols-2 gap-3">
-              {(
-                [
-                  ["/admin/siswa", "Data Siswa"],
-                  ["/admin/jadwal-instruktur", "Jadwal Instruktur"],
-                  ["/admin/jadwal-siswa", "Jadwal Siswa"],
-                  ["/admin/ekspor", "Ekspor Excel"],
-                ] as const
-              ).map(([href, label]) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className={`${cardClasses("interactive", "flex min-h-12 items-center justify-between gap-2 px-4 py-3 text-sm font-semibold text-neutral-900 hover:text-primary-dark")} ${FOCUS_RING.light}`}
-                >
-                  <span>{label}</span>
-                  <span aria-hidden="true" className="text-primary-dark">
-                    →
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
+        <div className="flex flex-col gap-5 sm:gap-6">
+          <AdminRecentStudents
+            recentSiswa={recentSiswa}
+            effectiveStatusById={effectiveStatusById}
+          />
+          <CorridorPulseCard
+            corridors={corridors}
+            manageHref="/admin/jadwal-instruktur"
+          />
+          <AdminUpcomingSessions
+            sessions={upcomingBookedSesi}
+            allSiswa={allSiswa}
+          />
         </div>
       </div>
+
+      {/* Slim collapsible onboarding guide placed quietly below operational triage */}
+      <OnboardingChecklist />
     </div>
   );
 }

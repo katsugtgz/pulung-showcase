@@ -3,6 +3,16 @@
  * ICU-independent: output is stable across Node/ICU versions.
  */
 
+const INDONESIAN_DAYS = [
+  "Minggu",
+  "Senin",
+  "Selasa",
+  "Rabu",
+  "Kamis",
+  "Jumat",
+  "Sabtu",
+] as const;
+
 const INDONESIAN_MONTHS = [
   "Januari",
   "Februari",
@@ -94,4 +104,16 @@ export function formatDate(iso: string): string {
     throw new TypeError(`formatDate: invalid calendar date ${iso}`);
   }
   return `${day} ${INDONESIAN_MONTHS[month - 1]} ${year}`;
+}
+
+/**
+ * Format a `YYYY-MM-DD` ISO date with Indonesian weekday name, e.g.
+ * "Senin, 20 Juli 2026". Pure & ICU-independent.
+ */
+export function formatDateWithDay(iso: string): string {
+  const longDate = formatDate(iso);
+  const [year, month, day] = iso.split("-").map(Number);
+  const probe = new Date(0);
+  probe.setFullYear(year, month - 1, day);
+  return `${INDONESIAN_DAYS[probe.getDay()]}, ${longDate}`;
 }

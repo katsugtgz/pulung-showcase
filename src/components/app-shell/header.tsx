@@ -12,10 +12,9 @@ const STUDENT_NAV_ITEMS: readonly PortalNavItem[] = TABS.map(
 );
 
 /*
- * AppHeader — composes the shared <PortalHeader/> so student portal navigation
- * uses identical width (max-w-6xl), height, WCAG AAA active pills, and wordmark
- * alignment as /dashboard, /catalog, and /admin. Mobile tab navigation stays in
- * <BottomNav/> while the top bar keeps brand context, Katalog link, and Demo menu.
+ * AppHeader — focused single-role top chrome for Student Portal.
+ * Keeps role boundaries clean (no Panel Admin leak in student nav), surfaces
+ * signed-in student identity on desktop, and pairs with <PortalSideRail/> & <BottomNav/>.
  */
 export function AppHeader() {
   return (
@@ -23,12 +22,23 @@ export function AppHeader() {
       contextLabel="Siswa"
       navLabel="Navigasi utama siswa"
       items={STUDENT_NAV_ITEMS}
-      maxWidthClass="max-w-6xl"
+      identityBadge={
+        <>
+          <span>Rizki Pratama</span>
+          <span aria-hidden="true">·</span>
+          <span className="font-mono">PLG-2026-001</span>
+          <span aria-hidden="true">·</span>
+          <span>Pratinjau</span>
+        </>
+      }
+      hideDesktopUserMenu
+      maxWidthClass="max-w-[1440px]"
+      showDesktopNav={false}
       showMobileNav={false}
       secondaryAction={{
-        href: "/catalog",
-        label: "Katalog Paket",
-        mobileLabel: "Katalog",
+        href: "/",
+        label: "Situs Publik",
+        mobileLabel: "Situs",
       }}
     />
   );

@@ -70,7 +70,7 @@ export function HoverTilt({
 
   return (
     <div ref={rootRef} className={`t-tilt ${className ?? ""}`.trim()}>
-      <div ref={cardRef} className="t-tilt-card">
+      <div ref={cardRef} className="t-tilt-card h-full">
         {children}
         <span aria-hidden="true" className="t-tilt-glare" />
       </div>
