@@ -1,0 +1,111 @@
+.env.example
+  s_f54237dbee2c57::t_b6274f645c16a4 22-25
+README.md
+  s_f54237dbee2c57::t_1f073e8b3b6594 17,73-77,86
+docs/architecture.md
+  s_f54237dbee2c57::t_4f2d4067de9c91 28,38-50,60
+src/app/(admin)/admin/__tests__/page.test.tsx
+  s_461103380a0229::t_d0b22ad0cdfd07 25-26,39-40
+src/app/(admin)/admin/ekspor/page.tsx
+  s_461103380a0229::t_d42d578a55a7e8 4,90-91
+src/app/(admin)/admin/ekspor/unduh/[jenis]/route.ts
+  s_461103380a0229::t_710f22b00ced4f 9,36,80
+src/app/(admin)/admin/jadwal-instruktur/actions.ts
+  s_461103380a0229::t_5e126fea7a2dce 16,27,44,97,141,147,164
+src/app/(admin)/admin/jadwal-instruktur/page.tsx
+  s_461103380a0229::t_448a629b76951b 3,14-15
+src/app/(admin)/admin/jadwal-siswa/actions.ts
+  s_461103380a0229::t_966172ae60b4fb 7,47,64,69,92
+src/app/(admin)/admin/jadwal-siswa/page.tsx
+  s_461103380a0229::t_eccc9893439131 4,15-16
+src/app/(admin)/admin/page.tsx
+  s_461103380a0229::t_6a9d2e9c053717 11,234-235
+src/app/(admin)/admin/pembayaran-actions.ts
+  s_461103380a0229::t_79014f34a66399 10,23,62,68,105
+src/app/(admin)/admin/siswa/[id]/page.tsx
+  s_461103380a0229::t_f6c01a1f1e0494 14,290
+src/app/(admin)/admin/siswa/actions.ts
+  s_461103380a0229::t_4f6b4c3d219676 13,31,76,82,123
+src/app/(admin)/admin/siswa/page.tsx
+  s_461103380a0229::t_d5d2dca0f7cf99 5,24-25
+src/app/(admin)/layout.tsx
+  s_461103380a0229::t_37b5a8118df7f3 5,28
+src/app/(app)/app/cara-pakai/__tests__/page.test.tsx
+  s_461103380a0229::t_5373e58c34b172 25-26
+src/app/(app)/app/cara-pakai/page.tsx
+  s_461103380a0229::t_8bded89525d138 10,152-153
+src/app/(app)/app/invoice/[pembayaranId]/unduh/route.ts
+  s_461103380a0229::t_c30941a46f1d34 5,28,79
+src/app/(app)/app/invoice/page.tsx
+  s_461103380a0229::t_2e7446aa7020da 7,27
+src/app/(app)/app/jadwal/actions.ts
+  s_461103380a0229::t_75f250a167b9d0 5,43,63,69,94
+src/app/(app)/app/jadwal/page.tsx
+  s_461103380a0229::t_49091132b22c19 7,82
+src/app/(app)/app/kartu/page.tsx
+  s_461103380a0229::t_41cfa1ff834c2e 13,606
+src/app/(app)/app/kartu/unduh/route.ts
+  s_461103380a0229::t_8e49363f03ecc1 5,29,63
+src/app/(app)/app/page.tsx
+  s_461103380a0229::t_812bd264d4cfe4 12,165
+src/app/(protected)/catalog/[packageId]/payment/actions.ts
+  s_461103380a0229::t_be08648c25e4b0 6-7,20-21,36,45-46,87
+src/app/(protected)/catalog/[packageId]/payment/page.tsx
+  s_461103380a0229::t_2cf8f0899890d0 18,221
+src/app/(protected)/dashboard/page.tsx
+  s_461103380a0229::t_437eb5c94c4450 4,155
+src/app/(public)/sign-in/[[...sign-in]]/page.tsx
+  s_461103380a0229::t_92acd972ca1fac 4,7,40-41,75-78
+src/app/(public)/sign-up/[[...sign-up]]/page.tsx
+  s_461103380a0229::t_0f6ca7d77f3c48 6,21
+src/app/demo-actions.ts
+  s_461103380a0229::t_1e6340efa31959 1-11
+src/app/layout.tsx
+  s_461103380a0229::t_54bbc9b1128ffd 3,5,27-28,59
+src/components/demo-bar.tsx
+  s_461103380a0229::t_e1f8d9f4c3c345 1-25
+src/components/ui/demo-invite.tsx
+  s_461103380a0229::t_1f9fb2943d9966 1-17
+src/lib/auth/__tests__/caller.test.ts
+  s_461103380a0229::t_cf7ab69682b39b 24-35
+src/lib/auth/caller.ts
+  s_461103380a0229::t_bd357b90f376d5 2,5-7,9-10,12,14-16,22,29,36
+src/lib/auth/siswa-id.ts
+  s_461103380a0229::t_b935ea53278bcb 1-2,12,31
+src/lib/domain/__tests__/visitor-store.test.ts
+  s_461103380a0229::t_5c7a444909d4f5 1-82
+src/lib/domain/store.ts
+  s_461103380a0229::t_477dc079dbbb4d 26,43-49,52-53,55,62
+src/lib/domain/visitor-store.ts
+  s_461103380a0229::t_cb7221b71aacb9 1-116
+src/lib/public-demo.ts
+  s_461103380a0229::t_ed398cfb747b1b 1-16
+src/proxy.ts
+  s_461103380a0229::t_3cadeb248b1b51 3,35-37
+tsconfig.tsbuildinfo
+  s_461103380a0229::t_c1768e4d980815 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "26aa69bf5b8585c59af89292abf461ed9a5fa0f2",
+  "prompts": {},
+  "sessions": {
+    "s_461103380a0229": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "72fc4525-d31c-4848-bc5c-356856290bdd",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Muhammad Naufal Mahdi <053792227@ecampus.ut.ac.id>"
+    },
+    "s_f54237dbee2c57": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5190cd35-bea7-455f-9dec-675e8e48db82",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Muhammad Naufal Mahdi <053792227@ecampus.ut.ac.id>"
+    }
+  }
+}
