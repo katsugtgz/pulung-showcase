@@ -14,7 +14,7 @@
   &nbsp;·&nbsp;
   <a href="#what-it-does">What it does</a>
   &nbsp;·&nbsp;
-  <a href="#try-every-page">Try every page</a>
+  <a href="https://pulung-demo.vercel.app/sign-in"><strong>Try the demo</strong></a>
   &nbsp;·&nbsp;
   <a href="docs/architecture.md">Architecture</a>
 </p>
@@ -70,7 +70,11 @@ Staff can also manage students and instructors, move lessons, and export everyth
 
 ## Try every page
 
-The public site is open to everyone. The student and staff pages on the live site need an account with a role, so the quickest way to click through them is on your own computer. No keys needed:
+[**Open the demo**](https://pulung-demo.vercel.app/sign-in) and choose **Portal Siswa** (student) or **Panel Admin** (staff). There is no account and no password. You get your own copy of the sample data, so confirm payments and book lessons as you like.
+
+On the live site those pages need an account with a role.
+
+To run it on your own computer, no keys needed:
 
 ```bash
 git clone https://github.com/katsugtgz/pulung-showcase.git
@@ -79,7 +83,7 @@ pnpm install
 pnpm dev
 ```
 
-Open `http://localhost:3000/sign-in` and choose **Portal Siswa** (student) or **Panel Admin** (staff). You need Node.js 24 and pnpm.
+Then open `http://localhost:3000/sign-in`. You need Node.js 24 and pnpm.
 
 `pnpm test` runs the tests. Clerk setup, environment variables and the folder layout are in [docs/architecture.md](docs/architecture.md).
 

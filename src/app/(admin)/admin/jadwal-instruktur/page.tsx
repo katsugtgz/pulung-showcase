@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getInstruktur, getSesiByInstruktur } from "@/lib/domain";
+import { openVisitorStore } from "@/lib/domain/visitor-store";
 import { getBranchById } from "@/lib/catalog-data";
 import { formatDate } from "@/lib/format";
 import { PageHeader, StatusBadge } from "@/components/ui";
@@ -10,7 +11,8 @@ export const metadata: Metadata = {
   title: "Jadwal Instruktur — Admin Kursus Mengemudi Pulung",
 };
 
-export default function JadwalInstrukturPage() {
+export default async function JadwalInstrukturPage() {
+  await openVisitorStore();
   const instrukturList = getInstruktur();
 
   const groups = instrukturList.map((instruktur) => {

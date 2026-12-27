@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 import { getPembayaranBySiswa, getSiswaById } from "@/lib/domain";
 import type { Siswa } from "@/lib/domain";
+import { openVisitorStore } from "@/lib/domain/visitor-store";
 import { getPackageById } from "@/lib/catalog-data";
 import { formatDate, formatIDR } from "@/lib/format";
 import { invoiceNumber } from "@/lib/pdf/invoice";
@@ -23,6 +24,7 @@ export const metadata: Metadata = {
 };
 
 export default async function InvoicePage() {
+  await openVisitorStore();
   let userId: string | null = null;
   if (clerkEnabled) {
     const clerkAuth = await auth();

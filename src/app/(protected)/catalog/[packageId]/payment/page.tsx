@@ -15,6 +15,7 @@ import {
   getSesiBySiswa,
   getSiswaById,
 } from "@/lib/domain";
+import { openVisitorStore } from "@/lib/domain/visitor-store";
 import { formatDateWithDay } from "@/lib/format";
 import { PageHeader, StatusBadge } from "@/components/ui";
 import { TransitRouteStepper, type TransitStep } from "@/components/portal";
@@ -217,6 +218,7 @@ function buildPaymentViewModel(pkg: Package, query: PaymentQuery) {
 }
 
 export default async function PaymentPage({ params, searchParams }: Params) {
+  await openVisitorStore();
   const { packageId } = await params;
   const query = searchParams ? await searchParams : {};
   let pkg: Package;

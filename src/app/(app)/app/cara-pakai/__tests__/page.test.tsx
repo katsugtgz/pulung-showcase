@@ -22,8 +22,8 @@ import CaraPakaiPage from "../page";
 afterEach(cleanup);
 
 describe("CaraPakaiPage", () => {
-  it("normalizes domestic cluster WhatsApp numbers via toInternationalDigits for wa.me links", () => {
-    render(<CaraPakaiPage />);
+  it("normalizes domestic cluster WhatsApp numbers via toInternationalDigits for wa.me links", async () => {
+    render(await CaraPakaiPage());
 
     const waLink = screen.getByRole("link", {
       name: /Surabaya Selatan & Timur/i,

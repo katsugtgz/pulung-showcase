@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/caller";
 import { pindahkanSesi, batalkanSesi } from "@/lib/jadwal-booking";
 import { getSesiById } from "@/lib/domain";
+import { visitorAction } from "@/lib/domain/visitor-store";
 
 /*
  * Server actions untuk manajemen jadwal siswa oleh admin (Slice 20).
@@ -43,7 +44,7 @@ function mapDomainError(msg: string): string {
  * Pindahkan booking dari satu slot ke slot lain.
  * Validasi anti-bentrok dilakukan oleh engine jadwal-booking.
  */
-export async function pindahkanSesiAction(
+export const pindahkanSesiAction = visitorAction(async function pindahkanSesiAction(
   fromSesiId: string,
   toSesiId: string,
 ): Promise<JadwalSiswaActionResult> {
@@ -60,12 +61,12 @@ export async function pindahkanSesiAction(
     }
     return { ok: false, error: "Gagal memindahkan jadwal. Coba lagi." };
   }
-}
+});
 
 /**
  * Batalkan booking sesi — bebaskan slot kembali ke tersedia.
  */
-export async function batalkanSesiAdminAction(
+export const batalkanSesiAdminAction = visitorAction(async function batalkanSesiAdminAction(
   sesiId: string,
 ): Promise<JadwalSiswaActionResult> {
   if (!(await requireAdmin())) {
@@ -88,4 +89,4 @@ export async function batalkanSesiAdminAction(
     }
     return { ok: false, error: "Gagal membatalkan jadwal. Coba lagi." };
   }
-}
+});

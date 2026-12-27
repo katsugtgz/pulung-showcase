@@ -21,6 +21,18 @@ describe("caller guards", () => {
     expect(authMock).not.toHaveBeenCalled();
   });
 
+  it("lets anyone use the public demo, but never a site with real sign-in", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("PULUNG_PUBLIC_DEMO", "1");
+    vi.stubEnv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "");
+    expect(await requireAdmin()).toBe(true);
+    expect(await getCallerUserId()).toBe("local-preview");
+
+    vi.stubEnv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "pk_test_x");
+    expect(await requireAdmin()).toBe(false);
+    expect(await getCallerUserId()).toBeNull();
+  });
+
   it.each([
     ["production without a key", "production", ""],
     ["development with a key", "development", "pk_test_x"],

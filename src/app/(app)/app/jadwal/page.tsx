@@ -4,6 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 import { getSesiBySiswa, getInstrukturById, getSiswaById } from "@/lib/domain";
 import type { Siswa } from "@/lib/domain";
 import { getBookableSesi } from "@/lib/jadwal-booking";
+import { openVisitorStore } from "@/lib/domain/visitor-store";
 import { getBranchById, getBranchCluster, getPackageById } from "@/lib/catalog-data";
 import { formatDateWithDay } from "@/lib/format";
 import { toInternationalDigits } from "@/lib/wa-router";
@@ -78,6 +79,7 @@ function groupByDate(sesiList: SesiDisplay[]) {
 }
 
 export default async function JadwalSiswaPage() {
+  await openVisitorStore();
   let userId: string | null = null;
   if (clerkEnabled) {
     const clerkAuth = await auth();

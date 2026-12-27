@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { auth } from "@clerk/nextjs/server";
 import { getDomainSummary, getSesi, getSiswa } from "@/lib/domain";
+import { openVisitorStore } from "@/lib/domain/visitor-store";
 import {
   getBranches,
   getBranchesByCluster,
@@ -151,6 +152,7 @@ function DashboardQuickAccessCard({
 }
 
 export default async function DashboardPage() {
+  await openVisitorStore();
   const clerkEnabled = Boolean(
     process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
   );

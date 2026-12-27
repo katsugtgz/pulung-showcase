@@ -9,6 +9,7 @@ import {
   getSiswaById,
 } from "@/lib/domain";
 import type { EnrollmentStatus, Siswa } from "@/lib/domain";
+import { openVisitorStore } from "@/lib/domain/visitor-store";
 import {
   getBranchById,
   getPackageById,
@@ -161,6 +162,7 @@ function StudentEnrollmentStepperCard({
 }
 
 export default async function SiswaDashboardPage() {
+  await openVisitorStore();
   const userId = clerkEnabled ? (await auth()).userId : null;
   const siswaId = getMySiswaId(userId);
   const siswa = loadSiswaOrNotFound(siswaId);

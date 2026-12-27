@@ -25,7 +25,7 @@ The [README](../README.md) covers what the site does. This page covers how it is
 
 ## Data
 
-Students, instructors, lessons and payments are sample data held in memory (`src/lib/`). They reset when the server restarts. QRIS payments are simulated, and no money moves.
+Students, instructors, lessons and payments are sample data held in memory (`src/lib/`). They reset when the server restarts, except in the public demo below. QRIS payments are simulated, and no money moves.
 
 ## Signing in
 
@@ -35,6 +35,19 @@ Sign-in uses Clerk. The role (`admin` or `siswa`) lives in the user's public met
 |---|---|---|
 | `pnpm dev` | Every page opens on the sample data | Role required |
 | Production build | Refuses to start | Role required |
+| Public demo (`PULUNG_PUBLIC_DEMO=1`) | Every page opens on the sample data | Role required, the flag is ignored |
+
+## Public demo
+
+[pulung-demo.vercel.app](https://pulung-demo.vercel.app/sign-in) is a second deployment of this repository with `PULUNG_PUBLIC_DEMO=1` and no Clerk keys. The live site is not affected by it.
+
+Each visitor gets their own copy of the sample data, kept in a cookie (`src/lib/domain/visitor-store.ts`), so nobody sees another visitor's edits. When you add a page, route or action that uses the domain store:
+
+- a page or layout calls `await openVisitorStore()` first
+- a route handler is wrapped in `withVisitorStore`
+- a server action that changes data is wrapped in `visitorAction`
+
+If you forget, the page shows the starting data in the demo. It never shows someone else's.
 
 ## Environment variables
 
@@ -44,6 +57,7 @@ Copy `.env.example` to `.env.local`.
 |---|---|
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk publishable key |
 | `CLERK_SECRET_KEY` | Clerk secret key |
+| `PULUNG_PUBLIC_DEMO` | `1` opens every page without an account. Ignored when a Clerk key is set |
 | `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | Sign-in route (default `/sign-in`) |
 | `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | Sign-up route (default `/sign-up`) |
 | `NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL` | Post-sign-in redirect (default `/dashboard`) |

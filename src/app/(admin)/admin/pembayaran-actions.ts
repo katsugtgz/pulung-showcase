@@ -7,6 +7,7 @@ import {
   tolakPembayaranFlow,
 } from "@/lib/pembayaran-flow";
 import { getPembayaranById } from "@/lib/domain";
+import { visitorAction } from "@/lib/domain/visitor-store";
 import { todayYmd } from "@/lib/format";
 
 /* Server actions untuk konfirmasi / penolakan pembayaran di panel admin. */
@@ -19,7 +20,7 @@ export type PembayaranActionResult =
  * konfirmasiPembayaranAction — memverifikasi pembayaran pending dan
  * memajukan enrollment siswa ke terkonfirmasi.
  */
-export async function konfirmasiPembayaranAction(
+export const konfirmasiPembayaranAction = visitorAction(async function konfirmasiPembayaranAction(
   pembayaranId: string,
 ): Promise<PembayaranActionResult> {
   if (!pembayaranId || typeof pembayaranId !== "string") {
@@ -58,13 +59,13 @@ export async function konfirmasiPembayaranAction(
   revalidatePath(`/catalog/${packageId}/payment`);
 
   return { ok: true };
-}
+});
 
 /**
  * tolakPembayaranAction — menolak pembayaran pending. Enrollment siswa tidak
  * diubah; siswa dapat mencoba kembali dengan membuat pembayaran baru.
  */
-export async function tolakPembayaranAction(
+export const tolakPembayaranAction = visitorAction(async function tolakPembayaranAction(
   pembayaranId: string,
 ): Promise<PembayaranActionResult> {
   if (!pembayaranId || typeof pembayaranId !== "string") {
@@ -101,4 +102,4 @@ export async function tolakPembayaranAction(
   revalidatePath(`/catalog/${packageId}/payment`);
 
   return { ok: true };
-}
+});

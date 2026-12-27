@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { bookSesi, batalkanSesi } from "@/lib/jadwal-booking";
+import { visitorAction } from "@/lib/domain/visitor-store";
 import { getCallerUserId } from "@/lib/auth/caller";
 import { getMySiswaId } from "@/lib/auth/siswa-id";
 
@@ -39,7 +40,7 @@ function mapBentrokMessage(msg: string): string {
  * Pesan slot sesi untuk siswa yang sedang login.
  * Validasi anti-bentrok dilakukan oleh engine jadwal-booking.
  */
-export async function bookSesiAction(
+export const bookSesiAction = visitorAction(async function bookSesiAction(
   sesiId: string,
 ): Promise<JadwalActionResult> {
   const userId = await getCallerUserId();
@@ -59,13 +60,13 @@ export async function bookSesiAction(
     }
     return { ok: false, error: "Gagal memesan jadwal. Coba lagi." };
   }
-}
+});
 
 /**
  * Batalkan booking sesi siswa yang sedang login. Engine jadwal-booking
  * memverifikasi kepemilikan (sesi.siswaId === siswaId) sebelum membebaskan.
  */
-export async function batalkanSesiAction(
+export const batalkanSesiAction = visitorAction(async function batalkanSesiAction(
   sesiId: string,
 ): Promise<JadwalActionResult> {
   const userId = await getCallerUserId();
@@ -90,4 +91,4 @@ export async function batalkanSesiAction(
     }
     return { ok: false, error: "Gagal membatalkan jadwal. Coba lagi." };
   }
-}
+});

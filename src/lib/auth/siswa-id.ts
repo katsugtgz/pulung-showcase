@@ -1,3 +1,5 @@
+import { isPublicDemo } from "@/lib/public-demo";
+
 /**
  * Resolve the demo siswa id for the currently signed-in Clerk user.
  *
@@ -7,6 +9,7 @@
  *
  * - In development (`NODE_ENV !== "production"`) it keeps the legacy demo
  *   behaviour and returns `"siswa-001"` so the seeded data renders unchanged.
+ * - The public demo (lib/public-demo.ts) does the same.
  * - In production it derives a deterministic, per-user siswa id from the
  *   Clerk userId: `siswa-clerk-${userId}`. Two different Clerk users no
  *   longer collide on the same siswa row.
@@ -25,7 +28,7 @@
  *                contexts where a siswa id is not yet meaningful).
  */
 export function getMySiswaId(userId: string | null): string {
-  if (process.env.NODE_ENV !== "production") {
+  if (process.env.NODE_ENV !== "production" || isPublicDemo()) {
     return "siswa-001";
   }
   return `siswa-clerk-${userId ?? "anonymous"}`;

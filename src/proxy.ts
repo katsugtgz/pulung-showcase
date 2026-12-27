@@ -1,5 +1,6 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 import { NextResponse, type NextMiddleware, type NextRequest } from "next/server";
+import { isPublicDemo } from "@/lib/public-demo";
 
 /*
  * Env-gated Clerk proxy with custom RBAC role guards.
@@ -31,8 +32,9 @@ const clerkEnabled = Boolean(
 
 // Production safety gate (C6): without this, a prod deploy missing the
 // Clerk key falls through to `passthrough` and every /admin + /app route is
-// wide open. Fail fast at module load instead.
-if (process.env.NODE_ENV === "production" && !clerkEnabled) {
+// wide open. Fail fast at module load instead. The public demo has only sample
+// data and is open on purpose.
+if (process.env.NODE_ENV === "production" && !clerkEnabled && !isPublicDemo()) {
   throw new Error(
     "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY must be set in production",
   );

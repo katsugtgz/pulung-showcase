@@ -10,6 +10,7 @@ import {
   updateSiswa,
 } from "@/lib/domain";
 import type { EnrollmentStatus } from "@/lib/domain";
+import { visitorAction } from "@/lib/domain/visitor-store";
 
 /*
  * Server actions untuk manajemen siswa oleh admin (Slice 18).
@@ -27,7 +28,7 @@ export type SiswaActionResult =
 /**
  * Perbarui data dasar siswa: nama lengkap, paket, dan cabang.
  */
-export async function updateSiswaAction(
+export const updateSiswaAction = visitorAction(async function updateSiswaAction(
   siswaId: string,
   patch: { fullName?: string; packageId?: string; branchId?: string },
 ): Promise<SiswaActionResult> {
@@ -72,13 +73,13 @@ export async function updateSiswaAction(
       error: `Gagal memperbarui data siswa: ${err instanceof Error ? err.message : String(err)}`,
     };
   }
-}
+});
 
 /**
  * Majukan status pendaftaran siswa satu langkah maju.
  * Hanya status yang diizinkan oleh mesin status yang bisa dipilih.
  */
-export async function advanceEnrollmentStatusAction(
+export const advanceEnrollmentStatusAction = visitorAction(async function advanceEnrollmentStatusAction(
   siswaId: string,
   to: EnrollmentStatus,
 ): Promise<SiswaActionResult> {
@@ -119,4 +120,4 @@ export async function advanceEnrollmentStatusAction(
       error: `Gagal memperbarui status: ${err instanceof Error ? err.message : String(err)}`,
     };
   }
-}
+});
