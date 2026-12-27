@@ -7,6 +7,7 @@ import {
 } from "@/lib/catalog-data";
 import { getEffectiveEnrollmentStatus, getSiswaById } from "@/lib/domain";
 import type { EnrollmentStatus } from "@/lib/domain";
+import { openVisitorStore } from "@/lib/domain/visitor-store";
 import { getMySiswaId } from "@/lib/auth/siswa-id";
 import { toInternationalDigits } from "@/lib/wa-router";
 import { ForwardArrowIcon, WhatsappIcon } from "@/components/landing/icons";
@@ -148,7 +149,8 @@ function PolicyIcon({ kind }: { kind: "card" | "calendar" | "map" }) {
   );
 }
 
-export default function CaraPakaiPage() {
+export default async function CaraPakaiPage() {
+  await openVisitorStore();
   const clusters = getClusters();
   const { activeStepIdx, studentClusterId } = getStudentProgressContext();
 

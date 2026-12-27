@@ -22,8 +22,8 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("AdminDashboardPage", () => {
-  it("menampilkan KPI Instruktur dengan jumlah cabang aktif instruktur yang sebenarnya (3, bukan 5)", () => {
-    render(<AdminDashboardPage />);
+  it("menampilkan KPI Instruktur dengan jumlah cabang aktif instruktur yang sebenarnya (3, bukan 5)", async () => {
+    render(await AdminDashboardPage());
 
     const instrukturLabel = screen.getByText("Instruktur");
     const instrukturTile = instrukturLabel.closest("div")?.parentElement;
@@ -36,8 +36,8 @@ describe("AdminDashboardPage", () => {
     expect(screen.queryByText(/aktif di 5 cabang/i)).not.toBeInTheDocument();
   });
 
-  it("menghitung bucket status siswa efektif secara konsisten dengan direktori siswa", () => {
-    render(<AdminDashboardPage />);
+  it("menghitung bucket status siswa efektif secara konsisten dengan direktori siswa", async () => {
+    render(await AdminDashboardPage());
 
     const siswaLabel = screen.getByText("Total Siswa");
     const siswaTile = siswaLabel.closest("div")?.parentElement;

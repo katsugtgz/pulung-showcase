@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getEffectiveEnrollmentStatus, getSiswa } from "@/lib/domain";
 import type { EnrollmentStatus } from "@/lib/domain";
+import { openVisitorStore } from "@/lib/domain/visitor-store";
 import { getPackageById, getBranchById } from "@/lib/catalog-data";
 import { formatDate } from "@/lib/format";
 import { PageHeader } from "@/components/ui";
@@ -20,7 +21,8 @@ const PRIORITY_RANK: Record<EnrollmentStatus, number> = {
   selesai: 4,
 };
 
-export default function AdminSiswaPage() {
+export default async function AdminSiswaPage() {
+  await openVisitorStore();
   const siswaList = getSiswa();
   // Surface actionable pending approvals first while preserving chronological tie-breaking
   const rows: SiswaDirectoryRow[] = siswaList

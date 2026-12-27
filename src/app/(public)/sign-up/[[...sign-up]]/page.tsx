@@ -3,6 +3,7 @@ import { getBranches, getPackages } from "@/lib/catalog-data";
 import { formatIDR } from "@/lib/format";
 import { authCardAppearance } from "@/components/auth-provider";
 import { AuthShell } from "@/components/ui/auth-shell";
+import { DemoInvite } from "@/components/ui/demo-invite";
 import { DemoSignUpWorkspace } from "./demo-signup-form";
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
@@ -17,6 +18,7 @@ export default function SignUpPage() {
         alternateLabel="Masuk di sini"
       >
         <SignUp appearance={authCardAppearance} />
+        <DemoInvite />
       </AuthShell>
     );
   }

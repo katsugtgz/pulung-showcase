@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getPembayaran, getSesi, getSiswa } from "@/lib/domain";
+import { openVisitorStore } from "@/lib/domain/visitor-store";
 import { PageHeader, StatusBadge } from "@/components/ui";
 import { buttonClasses, cardClasses } from "@/lib/ui";
 
@@ -86,7 +87,8 @@ function ExportCard({
   );
 }
 
-export default function EksporPage() {
+export default async function EksporPage() {
+  await openVisitorStore();
   const siswaCount = getSiswa().length;
   const sesiCount = getSesi().length;
   const pembayaranCount = getPembayaran().length;

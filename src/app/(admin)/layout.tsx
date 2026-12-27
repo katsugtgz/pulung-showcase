@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { AuthProvider } from "@/components/auth-provider";
 import { AdminShell } from "@/components/admin-shell";
+import { openVisitorStore } from "@/lib/domain/visitor-store";
 
 /*
  * Pelindung rute untuk grup (admin): /admin/*. Memeriksa role 'admin' dari
@@ -24,6 +25,7 @@ export default async function AdminLayout({
       redirect("/");
     }
   }
+  await openVisitorStore();
   return (
     <AuthProvider>
       <AdminShell>{children}</AdminShell>

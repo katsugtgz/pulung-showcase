@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getSesi, getSiswaById, getInstrukturById } from "@/lib/domain";
 import { getBookableSesi } from "@/lib/jadwal-booking";
+import { openVisitorStore } from "@/lib/domain/visitor-store";
 import { getBranchById } from "@/lib/catalog-data";
 import { formatDate } from "@/lib/format";
 import { PageHeader, StatTile } from "@/components/ui";
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
   title: "Jadwal Siswa — Admin Kursus Mengemudi Pulung",
 };
 
-export default function JadwalSiswaPage() {
+export default async function JadwalSiswaPage() {
+  await openVisitorStore();
   const bookedSesi: BookedSesiDisplay[] = [];
   for (const s of getSesi()) {
     if (s.status !== "dipesan") continue;

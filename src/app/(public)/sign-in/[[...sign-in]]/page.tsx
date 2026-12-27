@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { SignIn } from "@clerk/nextjs";
 import { getDomainSummary } from "@/lib/domain";
+import { openVisitorStore } from "@/lib/domain/visitor-store";
 import { authCardAppearance } from "@/components/auth-provider";
 import { AuthShell, DemoAuthCardFrame } from "@/components/ui/auth-shell";
+import { DemoInvite } from "@/components/ui/demo-invite";
 import { ForwardArrowIcon } from "@/components/landing/icons";
 import { FOCUS_RING } from "@/lib/ui";
 
@@ -35,7 +37,8 @@ function RoleIcon({ icon }: { icon: RoleShortcut["icon"] }) {
   );
 }
 
-export default function SignInPage() {
+export default async function SignInPage() {
+  await openVisitorStore();
   const summary = getDomainSummary();
 
   const shortcuts: readonly RoleShortcut[] = [
@@ -69,7 +72,10 @@ export default function SignInPage() {
       alternateLabel="Daftar sekarang"
     >
       {clerkEnabled ? (
-        <SignIn appearance={authCardAppearance} />
+        <>
+          <SignIn appearance={authCardAppearance} />
+          <DemoInvite />
+        </>
       ) : (
         <DemoAuthCardFrame
           eyebrow="Akses Portal"

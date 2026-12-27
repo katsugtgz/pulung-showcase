@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Barlow_Condensed, Inter } from "next/font/google";
+import { DemoBar } from "@/components/demo-bar";
 import { getSeoCopy } from "@/lib/copy";
+import { isPublicDemo } from "@/lib/public-demo";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -22,6 +24,8 @@ export const metadata: Metadata = {
   title: seo.title,
   description: seo.description,
   keywords: [...seo.keywords],
+  // The demo repeats the real site, so keep it out of search results.
+  ...(isPublicDemo() ? { robots: { index: false, follow: false } } : {}),
   openGraph: {
     title: seo.ogTitle,
     description: seo.ogDescription,
@@ -52,6 +56,7 @@ export default function RootLayout({
         <noscript>
           <style>{`.t-reveal{opacity:1!important;transform:none!important;filter:none!important}.t-sticky-cta{translate:none!important;transform:none!important;pointer-events:auto!important;box-shadow:0 -4px 16px rgba(15,23,42,0.2)!important}`}</style>
         </noscript>
+        <DemoBar />
         {children}
       </body>
     </html>

@@ -10,6 +10,7 @@ import {
   getSiswaById,
 } from "@/lib/domain";
 import type { Siswa } from "@/lib/domain";
+import { openVisitorStore } from "@/lib/domain/visitor-store";
 import { getBranchById, getPackageById } from "@/lib/catalog-data";
 import { formatDate, formatDateWithDay } from "@/lib/format";
 import { invoiceNumber } from "@/lib/pdf/invoice";
@@ -602,6 +603,7 @@ function buildNextSessionDetail(siswaId: string) {
 }
 
 export default async function KartuSiswaPage() {
+  await openVisitorStore();
   const userId = clerkEnabled ? (await auth()).userId : null;
   const siswaId = getMySiswaId(userId);
   let siswa: Siswa;

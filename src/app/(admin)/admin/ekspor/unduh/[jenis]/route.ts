@@ -6,6 +6,7 @@ import {
   generateJadwalXlsx,
   generatePembayaranXlsx,
 } from "@/lib/excel-export";
+import { withVisitorStore } from "@/lib/domain/visitor-store";
 
 /*
  * GET /admin/ekspor/unduh/[jenis] — serves admin Excel exports as .xlsx downloads.
@@ -32,7 +33,7 @@ const VALID_JENIS = new Set(["siswa", "jadwal", "pembayaran"]);
 
 type Jenis = "siswa" | "jadwal" | "pembayaran";
 
-export async function GET(
+export const GET = withVisitorStore(async function GET(
   _req: Request,
   { params }: { params: Promise<{ jenis: string }> },
 ): Promise<NextResponse> {
@@ -76,4 +77,4 @@ export async function GET(
       "Content-Disposition": `attachment; filename="pulung-${type}.xlsx"`,
     },
   });
-}
+});

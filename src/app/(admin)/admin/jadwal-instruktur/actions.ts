@@ -13,6 +13,7 @@ import {
 import { timeRangesOverlap } from "@/lib/jadwal-booking";
 import { mapDomainError } from "./labels";
 import type { AddSesiInput, Sesi, SesiStatus } from "@/lib/domain";
+import { visitorAction } from "@/lib/domain/visitor-store";
 
 /*
  * Server actions untuk kelola jadwal instruktur (Slice 19).
@@ -23,7 +24,7 @@ import type { AddSesiInput, Sesi, SesiStatus } from "@/lib/domain";
 export type SesiActionResult = { ok: true } | { ok: false; error: string };
 
 /** Buat slot sesi baru. Branch diambil dari instruktur yang dipilih. */
-export async function tambahSesiAction(
+export const tambahSesiAction = visitorAction(async function tambahSesiAction(
   input: AddSesiInput,
 ): Promise<SesiActionResult> {
   if (!(await requireAdmin())) {
@@ -40,7 +41,7 @@ export async function tambahSesiAction(
     }
     return { ok: false, error: "Gagal menambah sesi. Coba lagi." };
   }
-}
+});
 
 /** Patch mutable fields pada sesi yang ada (tanggal, waktu, status). */
 export interface UpdateSesiInput {
@@ -93,7 +94,7 @@ function assertRescheduleNoBentrok(
   }
 }
 
-export async function updateSesiAction(
+export const updateSesiAction = visitorAction(async function updateSesiAction(
   id: string,
   patch: UpdateSesiInput,
 ): Promise<SesiActionResult> {
@@ -137,13 +138,13 @@ export async function updateSesiAction(
     }
     return { ok: false, error: "Gagal mengubah sesi. Coba lagi." };
   }
-}
+});
 
 /**
  * Hapus slot sesi. Melempar Indonesian error jika status "dipesan" —
  * sesuai domain removeSesi yang melempar TypeError untuk slot terbooking.
  */
-export async function removeSesiAction(
+export const removeSesiAction = visitorAction(async function removeSesiAction(
   id: string,
 ): Promise<SesiActionResult> {
   if (!(await requireAdmin())) {
@@ -160,4 +161,4 @@ export async function removeSesiAction(
     }
     return { ok: false, error: "Gagal menghapus sesi. Coba lagi." };
   }
-}
+});

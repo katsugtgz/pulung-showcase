@@ -11,6 +11,7 @@ import {
   type Pembayaran,
   type Sesi,
 } from "@/lib/domain";
+import { openVisitorStore } from "@/lib/domain/visitor-store";
 import {
   getBranchCluster,
   getPackageById,
@@ -286,6 +287,7 @@ function SiswaSessionsCard({
 }
 
 export default async function AdminSiswaDetailPage({ params }: PageProps) {
+  await openVisitorStore();
   const { id } = await params;
 
   let siswa;

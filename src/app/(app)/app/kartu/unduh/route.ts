@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import { getSiswaById } from "@/lib/domain";
+import { withVisitorStore } from "@/lib/domain/visitor-store";
 import { generateKartuSiswaPdf } from "@/lib/pdf/kartu-siswa";
 import { getMySiswaId } from "@/lib/auth/siswa-id";
 
@@ -25,7 +26,7 @@ const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 // Statuses that do not yet have a confirmed enrollment → block download.
 const BLOCKED_STATUSES = new Set(["menunggu_bayar", "menunggu_konfirmasi"]);
 
-export async function GET(): Promise<NextResponse> {
+export const GET = withVisitorStore(async function GET(): Promise<NextResponse> {
   let userId: string | null = null;
   if (clerkEnabled) {
     const clerkAuth = await auth();
@@ -59,4 +60,4 @@ export async function GET(): Promise<NextResponse> {
       "Content-Disposition": 'attachment; filename="kartu-siswa-pulung.pdf"',
     },
   });
-}
+});

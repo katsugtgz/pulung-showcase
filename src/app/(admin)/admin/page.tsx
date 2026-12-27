@@ -8,6 +8,7 @@ import {
   getSesi,
   getSiswa,
 } from "@/lib/domain";
+import { openVisitorStore } from "@/lib/domain/visitor-store";
 import {
   getBranches,
   getBranchesByCluster,
@@ -230,7 +231,8 @@ function AdminDesktopKpiGrid({ counts }: { counts: AdminKpiCounts }) {
   );
 }
 
-export default function AdminDashboardPage() {
+export default async function AdminDashboardPage() {
+  await openVisitorStore();
   const summary = getDomainSummary();
   const allInstruktur = getInstruktur();
   const allBranches = getBranches();

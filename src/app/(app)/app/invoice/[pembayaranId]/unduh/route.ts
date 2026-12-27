@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { notFound, redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import { getPembayaranById } from "@/lib/domain";
+import { withVisitorStore } from "@/lib/domain/visitor-store";
 import { generateInvoicePdf, invoiceNumber } from "@/lib/pdf/invoice";
 import { getMySiswaId } from "@/lib/auth/siswa-id";
 
@@ -24,7 +25,7 @@ import { getMySiswaId } from "@/lib/auth/siswa-id";
 
 const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
-export async function GET(
+export const GET = withVisitorStore(async function GET(
   _request: Request,
   { params }: { params: Promise<{ pembayaranId: string }> },
 ): Promise<NextResponse> {
@@ -75,4 +76,4 @@ export async function GET(
       "Content-Disposition": `attachment; filename="${safeName}"`,
     },
   });
-}
+});
